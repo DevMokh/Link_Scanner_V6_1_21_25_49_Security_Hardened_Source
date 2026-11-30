@@ -33,11 +33,13 @@ void main() {
       repository: ThreatIntelRepository.forTest(),
     );
 
-    expect(results, hasLength(2));
+    expect(results, hasLength(3));
+    expect(results.last.source, 'قاعدة التهديدات (Firestore)');
+    expect(results.last.status, IntelStatus.notConfigured);
     expect(results.first.source, 'عمر الدومين (RDAP)');
     expect(results.first.status, IntelStatus.skipped);
-    expect(results.last.source, 'PhishTank');
-    expect(results.last.status, IntelStatus.clean);
+    expect(results[1].source, 'PhishTank');
+    expect(results[1].status, IntelStatus.clean);
     expect(hosts, <String>['checkurl.phishtank.com']);
   });
 
@@ -62,7 +64,9 @@ void main() {
       repository: ThreatIntelRepository.forTest(),
     );
 
-    expect(results, hasLength(2));
+    expect(results, hasLength(3));
+    expect(results.last.source, 'قاعدة التهديدات (Firestore)');
+    expect(results.last.status, IntelStatus.notConfigured);
     expect(results.map((e) => e.status), contains(IntelStatus.clean));
     expect(hosts.toSet(), <String>{'rdap.org', 'checkurl.phishtank.com'});
   });
@@ -86,11 +90,13 @@ void main() {
       repository: ThreatIntelRepository.forTest(),
     );
 
-    expect(results, hasLength(2));
+    expect(results, hasLength(3));
+    expect(results.last.source, 'قاعدة التهديدات (Firestore)');
+    expect(results.last.status, IntelStatus.notConfigured);
     expect(results.first.source, 'عمر الدومين (RDAP)');
     expect(results.first.status, IntelStatus.clean);
-    expect(results.last.source, 'PhishTank');
-    expect(results.last.status, IntelStatus.error);
+    expect(results[1].source, 'PhishTank');
+    expect(results[1].status, IntelStatus.error);
   });
 
 }
