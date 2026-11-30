@@ -284,7 +284,7 @@ jobs:
             [ -f pubspec.lock ] && cp pubspec.lock "$keep/pubspec.lock" || true
             [ -f analysis_options.yaml ] && cp analysis_options.yaml "$keep/analysis_options.yaml" || true
             [ -d test ] && cp -r test "$keep/test" || true
-            flutter create . --platforms=android --org com.cobrashield --project-name cobra_shield
+            flutter create . --platforms=android --org com.company --project-name linkscannerv8
             rm -rf lib pubspec.yaml pubspec.lock analysis_options.yaml test
             cp -r "$keep/lib" lib
             cp "$keep/pubspec.yaml" pubspec.yaml
@@ -300,8 +300,8 @@ jobs:
         run: |
           APP=android/app/src/main
           cp android_overlay/AndroidManifest.xml "$APP/AndroidManifest.xml"
-          mkdir -p "$APP/kotlin/com/cobrashield/cobra_shield"
-          cp android_overlay/MainActivity.kt "$APP/kotlin/com/cobrashield/cobra_shield/MainActivity.kt"
+          mkdir -p "$APP/kotlin/com/company/linkscannerv8"
+          cp android_overlay/MainActivity.kt "$APP/kotlin/com/company/linkscannerv8/MainActivity.kt"
           cp android_overlay/TesseractOcr.kt "$APP/kotlin/com/cobrashield/cobra_shield/TesseractOcr.kt"
           cp android_overlay/proguard-rules.pro android/app/proguard-rules.pro
           for d in android_overlay/res/mipmap-*; do
