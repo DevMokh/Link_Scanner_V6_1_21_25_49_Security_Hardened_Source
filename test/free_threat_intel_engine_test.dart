@@ -17,7 +17,7 @@ void main() {
     OnlineIntel.resetPhishTankRateLimitForTesting();
   });
 
-  test('الوضع المجاني يستعلم من PhishTank فقط عند تخطي RDAP', () async {
+  test('الوضع المجاني يستعلم من PhishTank وFirestore عند تخطي RDAP', () async {
     final hosts = <String>[];
     httpOverride = (method, uri, {headers, body}) async {
       hosts.add(uri.host);
