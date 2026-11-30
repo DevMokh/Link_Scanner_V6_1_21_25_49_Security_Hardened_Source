@@ -25,7 +25,7 @@ class FirestoreThreatLookup {
 
   static String _safeLabel(Object? value, String fallback) {
     if (value is! String) return fallback;
-    final cleaned = value.replaceAll('\\n', ' ').replaceAll('\\r', ' ').replaceAll('\\t', ' ').trim();
+    final cleaned = value.replaceAll(String.fromCharCode(10), ' ').replaceAll(String.fromCharCode(13), ' ').replaceAll(String.fromCharCode(9), ' ').trim();
     if (cleaned.isEmpty) return fallback;
     return cleaned.length > 72 ? cleaned.substring(0, 72) : cleaned;
   }
