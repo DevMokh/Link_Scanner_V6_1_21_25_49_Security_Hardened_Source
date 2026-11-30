@@ -1,4 +1,5 @@
 import 'online_intel.dart';
+import 'firestore_threat_lookup.dart';
 import 'threat_intel_repository.dart';
 
 /// Free-only reputation orchestration used by the advanced scanner.
@@ -55,6 +56,15 @@ class FreeThreatIntelEngine {
       cleanTtl: const Duration(minutes: 15),
       hitTtl: const Duration(hours: 6),
       fetch: () => OnlineIntel.phishTank(url),
+    )));
+
+    // Firestore receives only a SHA-256 URL fingerprint, never the raw URL.
+    requests.add(_isolate('قاعدة التهديدات (Firestore)', () => cache.lookup(
+      sourceId: 'firestore_threats_v1',
+      target: url,
+      cleanTtl: const Duration(minutes: 10),
+      hitTtl: const Duration(hours: 2),
+      fetch: () => FirestoreThreatLookup.inspect(url),
     )));
 
     // Future.wait preserves source order; each future is isolated separately.
