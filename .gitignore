@@ -1,0 +1,49 @@
+# Flutter / Dart generated state
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+
+# Android generated locally by Flutter / IDE. CI regenerates this folder from source.
+/android/
+
+# Local Android SDK and signing material
+local.properties
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+
+# Python test/runtime artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+ENV/
+
+# Local configuration and secrets; keep examples tracked
+.env
+.env.*
+!.env.example
+
+# Locally generated test credentials and downloaded sandbox profile
+/test/fixtures/test_key.pem
+/test/fixtures/test_cert.pem
+/sandbox_service/deploy/seccomp_profile.json
+
+# IDE / OS noise
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
