@@ -112,7 +112,7 @@ class HomeDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Link Scanner V5',
+                  _t('كاشف الروابط', 'LINK SCANNER'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -124,8 +124,8 @@ class HomeDashboard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   _t(
-                    'ذكاء أمني دقيق • حماية الروابط',
-                    'PRECISION INTELLIGENCE • LINK PROTECTION',
+                    'افحص قبل ما تفتح • خصوصيتك أولاً',
+                    'INSPECT BEFORE OPENING • PRIVACY FIRST',
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -177,7 +177,7 @@ class HomeDashboard extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  'SYSTEM SHIELD STATUS',
+                  _t('محرك التحليل المحلي', 'LOCAL ANALYSIS ENGINE'),
                   style: TextStyle(
                     color: C.textSecondary,
                     fontSize: 9.5,
@@ -186,8 +186,8 @@ class HomeDashboard extends StatelessWidget {
                   ),
                 ),
               ),
-              const StatusBadge(
-                label: 'LOCAL ENGINE READY',
+              StatusBadge(
+                label: _t('جاهز للفحص', 'READY TO SCAN'),
                 color: C.statusSafe,
               ),
             ],
@@ -222,7 +222,7 @@ class HomeDashboard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _t('الحماية جاهزة', 'PROTECTION READY'),
+                      _t('جاهز لتحليل الروابط', 'READY TO INSPECT LINKS'),
                       style: const TextStyle(
                         color: C.textPrimary,
                         fontSize: 18,
@@ -252,8 +252,8 @@ class HomeDashboard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             _t(
-                              'NetGuard مدمج بطبقة الاتصال',
-                              'NetGuard protects outbound probes',
+                              'اتصال محمي أثناء الفحص',
+                              'Protected network requests',
                             ),
                             style: const TextStyle(
                               color: C.statusCyan,
@@ -612,7 +612,7 @@ class HomeDashboard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  SectionTitle(_t('مؤشرات السجل', 'HISTORY TELEMETRY')),
+                  SectionTitle(_t('ملخص نشاطك', 'YOUR SCAN SUMMARY')),
                   Row(
                     children: [
                       _stat(
@@ -661,7 +661,7 @@ class HomeDashboard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SectionTitle(_t('وحدات التحليل', 'ANALYSIS MODULES')),
+                  SectionTitle(_t('أدوات الفحص', 'INSPECTION TOOLS')),
                   Text(
                     _t(
                       'كل أدوات الفحص الأساسية في مكان واحد.',
@@ -745,7 +745,7 @@ class HomeDashboard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 17),
-                  SectionTitle(_t('التدريب والمعرفة', 'TRAINING & KNOWLEDGE')),
+                  SectionTitle(_t('التوعية الأمنية', 'SECURITY AWARENESS')),
                   Row(
                     children: [
                       Expanded(
@@ -778,7 +778,7 @@ class HomeDashboard extends StatelessWidget {
                   const SizedBox(height: 16),
                   if (items.isNotEmpty) ...[
                     SectionTitle(
-                      _t('النشاط الأخير', 'RECENT ACTIVITY'),
+                      _t('آخر الفحوصات', 'RECENT SCANS'),
                       trailing: TextButton(
                         onPressed: () => onTab(3),
                         child: Text(_t('عرض الكل', 'VIEW ALL')),
