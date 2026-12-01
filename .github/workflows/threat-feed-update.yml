@@ -1,0 +1,36 @@
+name: Update Firestore threat intelligence
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-threat-feed
+  cancel-in-progress: false
+
+jobs:
+  import-feeds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Firebase Admin SDK
+        run: python -m pip install --disable-pip-version-check "firebase-admin>=6.5,<8"
+
+      - name: Import OpenPhish and URLhaus indicators
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: python scripts/import_threat_feeds.py

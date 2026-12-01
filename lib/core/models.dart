@@ -421,6 +421,13 @@ class ScanResult {
     }
     if (parts != null) {
       b.writeln('المضيف (Hostname): ${parts!.host}');
+      // Share/export reports expose both IDN representations when they differ.
+      if (parts!.unicodeHost.isNotEmpty && parts!.unicodeHost != parts!.host) {
+        b.writeln('المضيف (Unicode): ${parts!.unicodeHost}');
+      }
+      if (parts!.asciiHost.isNotEmpty && parts!.asciiHost != parts!.host) {
+        b.writeln('المضيف (Punycode): ${parts!.asciiHost}');
+      }
       if (parts!.registrableDomain.isNotEmpty) {
         b.writeln('الدومين المسجّل (Registrable): ${parts!.registrableDomain}');
       }

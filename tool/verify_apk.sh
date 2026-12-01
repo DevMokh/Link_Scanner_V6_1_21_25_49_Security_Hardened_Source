@@ -57,7 +57,7 @@ pkg_line=$(printf '%s\n' "$badging" | grep -m1 '^package:') || fail "no package 
 got_name=$(printf '%s\n' "$pkg_line" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
 got_code=$(printf '%s\n' "$pkg_line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
 got_pkg=$(printf '%s\n' "$pkg_line" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-[ "$got_pkg" = "com.cobrashield.cobra_shield" ] || fail "unexpected package id: $got_pkg"
+[ "$got_pkg" = "com.company.linkscannerv8" ] || fail "unexpected package id: $got_pkg"
 [ "$got_name" = "$want_name" ] || fail "versionName mismatch: APK=$got_name pubspec=$want_name"
 [ "$got_code" = "$want_code" ] || fail "versionCode mismatch: APK=$got_code pubspec=$want_code"
 ok "package $got_pkg version $got_name+$got_code"

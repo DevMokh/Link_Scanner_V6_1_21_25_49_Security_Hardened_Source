@@ -61,7 +61,7 @@ class UrlAnalyzer {
 
   static final RegExp _ipv4Like = RegExp(r'^[0-9.]+$');
   static final RegExp _emailQueryValue = RegExp(
-    r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}',
+    r'^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$',
     caseSensitive: false,
   );
   static const Set<String> _secretQueryKeys = <String>{
@@ -448,6 +448,21 @@ class UrlAnalyzer {
         ? pathLower.substring(0, pathLower.length - 1)
         : pathLower;
 
+    // The normalizer has already performed bounded percent-decoding (max 6
+    // rounds). Report traversal segments as context only: a server may
+    // normalize or reject them, so their presence is not proof of file access.
+    final traversalSegments = _pathTraversalSegmentCount(n.path);
+    if (traversalSegments > 0) {
+      f.add(Finding(
+        code: 'path_traversal_segments',
+        severity: Severity.info,
+        title: 'مقاطع انتقال للخلف داخل المسار',
+        detail:
+            'اكتشفنا $traversalSegments مقطعًا من نوع .. بعد تطبيع المسار وفك الترميز المحدود. قد تتجاهل الخوادم هذه المقاطع أو ترفضها؛ وجودها لا يثبت الوصول إلى ملفات أو تنفيذ هجوم.',
+        points: 0,
+      ));
+    }
+
     if (isLocalHost) {
       f.add(const Finding(
         code: 'local_host',
@@ -689,7 +704,7 @@ class UrlAnalyzer {
             family: kFamilyWeak,
             title: 'دومين فرعي متعدد',
             detail:
-                'الدومين المسجّل هنا هو "$domain" وفق قائمة اللاحقات العامة المضمّنة؛ وليس بالضرورة آخر جزأين من الاسم. كل ما قبله تسميات فرعية يحددها صاحب الموقع.',
+                'الدومين المسجّل هنا هو "$domain" وفق قائمة اللاحقات العامة المضمّنة؛ وما يسبقه تسميات فرعية يحددها صاحب الموقع.',
             points: 3,
           ));
         }
@@ -1595,6 +1610,16 @@ class UrlAnalyzer {
     return out.join('.');
   }
 
+  /// Count exact parent-directory path segments after URL normalization.
+  /// Backslashes are treated as separators for special URLs.
+  static int _pathTraversalSegmentCount(String path) {
+    final normalized = path.replaceAll(String.fromCharCode(92), '/');
+    return normalized
+        .split('/')
+        .where((segment) => segment == '..')
+        .length;
+  }
+
   /// Detect privacy-sensitive query content without ever copying values into
   /// a finding. These are informational signals, not phishing evidence, so
   /// they deliberately contribute zero risk points.
@@ -1624,7 +1649,13 @@ class UrlAnalyzer {
           _emailQueryKeys.contains(key) || key.endsWith('_email');
       if (secretKey) secretKeys.add(key);
       if (emailKey) emailKeys.add(key);
-      if (_emailQueryValue.hasMatch(value)) emailValueFound = true;
+      final parsedValue = Uri.tryParse(value);
+      final isUriAuthority = parsedValue != null &&
+          parsedValue.hasScheme &&
+          parsedValue.host.isNotEmpty;
+      if (!isUriAuthority && _emailQueryValue.hasMatch(value)) {
+        emailValueFound = true;
+      }
     }
 
     final findings = <Finding>[];
