@@ -10,6 +10,9 @@ def test_ci_runs_python_vulnerability_audit_and_osv_before_apk_build():
     assert "fastapi==0.165.0" in runtime
     assert "starlette==1.10.0" in runtime
     assert "pytest==9.0.3" in development
+    for fixed_pin in ("anyio==4.14.2", "certifi==2026.10.18", "h11==0.16.0", "idna==3.15"):
+        assert fixed_pin in runtime
+    assert "Pygments==2.20.0" in development
     assert 'google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1' in workflow
     assert 'download-artifact: pubspec-lock' in workflow
     assert 'needs: [verify, osv-scan]' in workflow
