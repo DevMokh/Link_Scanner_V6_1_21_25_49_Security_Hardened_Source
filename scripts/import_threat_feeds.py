@@ -119,7 +119,6 @@ def main() -> int:
             "confidence": item["confidence"],
             "source": item["source"],
             "threatType": item["threatType"],
-            "firstSeenAt": firestore.SERVER_TIMESTAMP,
             "lastSeenAt": firestore.SERVER_TIMESTAMP,
         }
         batch.set(ref, payload, merge=True)
