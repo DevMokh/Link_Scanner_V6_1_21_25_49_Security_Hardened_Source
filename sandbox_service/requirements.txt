@@ -1,8 +1,8 @@
 fastapi==0.165.0
 starlette==1.10.0
-uvicorn[standard]==0.34.0
+uvicorn[standard]==0.54.0
 playwright==1.65.2
-pydantic==2.10.6
+pydantic==2.14.4
 
 # Explicitly pin vulnerable transitive dependencies to OSV-fixed releases.
 anyio==4.14.2
