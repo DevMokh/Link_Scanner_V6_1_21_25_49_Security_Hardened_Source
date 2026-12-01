@@ -378,7 +378,7 @@ class PageBehaviorInspector {
       }
     }
     return _ExternalScriptResult(
-      code: collected.join('\\n'),
+      code: collected.join('\n'),
       truncated: truncated,
       incomplete: incomplete,
     );
