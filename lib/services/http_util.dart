@@ -124,7 +124,13 @@ Future<HttpResult> httpRequest(
           throw const HttpException('redirect location too long');
         }
         final next = current.resolve(loc);
-        if (next.host != current.host) sendHeaders = null; // مفيش تسريب مفاتيح لمضيف تاني
+        // Treat scheme, host, and port as one security origin. A redirect to
+        // another port on the same hostname is a different service and must
+        // not receive API keys or other caller-supplied headers.
+        final sameOrigin = next.scheme.toLowerCase() == current.scheme.toLowerCase() &&
+            next.host.toLowerCase() == current.host.toLowerCase() &&
+            next.port == current.port;
+        if (!sameOrigin) sendHeaders = null;
         if (code == 301 || code == 302 || code == 303) {
           if (verb != 'GET' && verb != 'HEAD') verb = 'GET';
           payload = null;
@@ -134,13 +140,21 @@ Future<HttpResult> httpRequest(
       }
       final chunks = <int>[];
       var truncated = false;
-      await for (final c in res.timeout(slice())) {
-        chunks.addAll(c);
-        if (chunks.length > maxBytes) {
-          truncated = true;
-          break;
+      Future<void> readResponseBody() async {
+        await for (final c in res) {
+          final remaining = maxBytes - chunks.length;
+          if (c.length > remaining) {
+            if (remaining > 0) chunks.addAll(c.take(remaining));
+            truncated = true;
+            break;
+          }
+          chunks.addAll(c);
         }
       }
+
+      // A Stream.timeout is an inactivity timeout and resets after each chunk.
+      // Bound the complete body read by the remaining total request deadline.
+      await readResponseBody().timeout(slice());
       final responseHeaders = <String, String>{};
       res.headers.forEach((name, values) {
         if (values.isNotEmpty) {
