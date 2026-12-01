@@ -49,8 +49,8 @@ SecurityContext? httpSecurityContextForTesting;
 ///
 /// التحويلات (3xx) بتتتبع يدويًا (حتى [maxRedirects]) وكل وجهة بتتفحص قبل الاتصال: https فقط،
 /// بدون user@، وبدون عنوان داخلي/محلي ([NetGuard.blockReason])، والاتصال نفسه مثبّت على
-/// العنوان اللي اتحقق منه ([NetGuard.pinnedClient]). لو التحويلة راحت لمضيف تاني بنشيل
-/// الـ headers المخصصة (زي x-apikey) عشان المفتاح ما يتسربش لجهة تانية.
+/// العنوان اللي اتحقق منه ([NetGuard.pinnedClient]). عند تغيير الأصل تُحذف الترويسات المخصصة،
+/// وأي تحويلة تحافظ على طريقة غير GET/HEAD تُرفض حتى لا يتسرب جسم POST/PUT إلى مضيف آخر.
 /// المهلة [timeout] لكل خطوة، و[totalTimeout] للعملية كلها.
 Future<HttpResult> httpRequest(
   String method,
@@ -135,11 +135,24 @@ Future<HttpResult> httpRequest(
             next.scheme.toLowerCase() == current.scheme.toLowerCase() &&
             next.host.toLowerCase() == current.host.toLowerCase() &&
             next.port == current.port;
-        if (!sameOrigin) sendHeaders = null;
-        if (code == 301 || code == 302 || code == 303) {
-          if (verb != 'GET' && verb != 'HEAD') verb = 'GET';
-          payload = null;
+        final rewriteToGet =
+            (code == 301 || code == 302 || code == 303) &&
+            verb != 'GET' &&
+            verb != 'HEAD';
+        final nextVerb = rewriteToGet ? 'GET' : verb;
+        final nextPayload = rewriteToGet ? null : payload;
+        if (!sameOrigin) {
+          // Header stripping alone is insufficient: 307/308 preserve the
+          // method and body, which may contain credentials or private data.
+          sendHeaders = null;
+          if (nextVerb != 'GET' && nextVerb != 'HEAD') {
+            throw const HttpException(
+              'cross-origin redirect preserving a non-read method was refused',
+            );
+          }
         }
+        verb = nextVerb;
+        payload = nextPayload;
         current = next;
         continue;
       }
