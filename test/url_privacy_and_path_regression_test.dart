@@ -1,3 +1,4 @@
+import 'package:cobra_shield/core/models.dart';
 import 'package:cobra_shield/services/url_analyzer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
