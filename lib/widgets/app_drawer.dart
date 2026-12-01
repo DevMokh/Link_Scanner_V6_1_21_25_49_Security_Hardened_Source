@@ -210,7 +210,7 @@ class AppDrawer extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'v$kAppVersion ($kAppBuild)',
+                              'v$kAppVersion',
                               style: const TextStyle(
                                 color: C.muted,
                                 fontSize: 9,
