@@ -96,21 +96,24 @@ class HistoryStore extends ChangeNotifier {
     if (_items.length > maxItems) {
       _items.removeRange(maxItems, _items.length);
     }
+    final save = _save();
     notifyListeners();
-    await _save();
+    await save;
   }
 
   Future<void> remove(int id) async {
     _mutationVersion++;
     _items.removeWhere((item) => item.id == id);
+    final save = _save();
     notifyListeners();
-    await _save();
+    await save;
   }
 
   Future<void> clear() async {
     _mutationVersion++;
     _items.clear();
+    final save = _save();
     notifyListeners();
-    await _save();
+    await save;
   }
 }
