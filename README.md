@@ -1,8 +1,12 @@
 # كاشف الروابط | Link Scanner
 
-> تحديث CI: تم إصلاح خطوة نقل `pubspec.lock` لتفشل برسالة واضحة إذا لم ينتجها `flutter pub get`. هذا تعديل في مسار البناء فقط، ولا يعني أن APK اجتاز CI بعد. راجع `CI_WORKFLOW_FIX_AR.md`.
+## Latest CI-verified source candidate — 1.21.25+49
 
-## Latest source candidate — 1.21.25+49 (not CI-verified)
+- آخر تحقق ناجح: GitHub Actions run `46561304942` على commit `9c41fecdf2a7a261aec7a3115a89ef6cb0771c65` بتاريخ 1 ديسمبر 2026.
+- اجتاز `dart format` و`flutter analyze` و**887 اختبار Flutter**، واختبارات خدمة Python (**72 passed**) وفحوص Unicode وAndroid overlay، و`pip-audit` وOSV Scanner.
+- بُني APK تجريبي Debug بنجاح، واجتاز فحص سلامة ZIP والـ Manifest والصلاحيات والإصدار والتوقيع. بصمة APK: `5aca783053aa52ed196b29108983da6bc22648bb3b6ea93fb3e50f16e3a5ea15`.
+- ملف APK متاح مؤقتًا من [GitHub Actions artifact](https://github.com/DevMokh/Link_Scanner_V6_1_21_25_49_Security_Hardened_Source/actions/runs/46561304942/artifacts/15446250782) حتى 8 ديسمبر 2026. هذا توقيع Debug وليس إصدارًا نهائيًا؛ خطوة توقيع Release تخطّت لعدم توافر أسرار التوقيع.
+- لا تزال اختبارات Docker/Chromium وجدار الشبكة على VM فعلية مطلوبة قبل نشر خدمة الفحص الديناميكي. نجاح CI لا يثبت خلو التطبيق من كل الثغرات.
 
 - Tightens the remote Chromium privacy boundary: every network request must stay on the exact original origin (scheme, host, and port). Cross-origin scripts, frames, API calls, and redirects are blocked before DNS; the dynamic result is marked partial when this affects rendering.
 - Adds throttling for invalid Bearer tokens, keeps valid-key access independent from the failed-auth bucket, hardens reverse-proxy response headers, and scans Python/Dart dependency manifests in CI with pinned pip-audit and OSV-Scanner workflows.
