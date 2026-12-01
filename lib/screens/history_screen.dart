@@ -204,11 +204,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Row(
               children: [
                 Text(
-                  _t('الدرجة', 'Score'),
+                  _t(
+                    item.hasFinalScore ? 'الدرجة النهائية' : 'الدرجة غير متاحة',
+                    item.hasFinalScore ? 'Final score' : 'Score unavailable',
+                  ),
                   style: const TextStyle(color: C.textSecondary),
                 ),
                 const Spacer(),
-                MonospaceText('${item.score}/100', color: color),
+                MonospaceText(
+                  item.hasFinalScore ? '${item.score}/100' : '—',
+                  color: color,
+                ),
               ],
             ),
             const SizedBox(height: 7),
