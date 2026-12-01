@@ -349,8 +349,10 @@ class PageBehaviorInspector {
         }
         final bytes = <int>[];
         var scriptTruncated = false;
-        Future<void> readScriptBody() async {
-          await for (final chunk in response) {
+        final iterator = StreamIterator<List<int>>(response);
+        try {
+          while (await iterator.moveNext().timeout(timeout())) {
+            final chunk = iterator.current;
             final remaining = _maxExternalScriptBytes - bytes.length;
             if (chunk.length > remaining) {
               if (remaining > 0) bytes.addAll(chunk.take(remaining));
@@ -363,9 +365,11 @@ class PageBehaviorInspector {
               break;
             }
           }
+        } finally {
+          // Cancel the stream on size limit, timeout, or error; never leave an
+          // untrusted script response draining in the background.
+          await iterator.cancel();
         }
-
-        await readScriptBody().timeout(timeout());
         if (scriptTruncated) {
           truncated = true;
           incomplete = true;
@@ -399,8 +403,10 @@ class PageBehaviorInspector {
     final res = await req.close().timeout(timeout());
     final chunks = <int>[];
     var truncated = false;
-    Future<void> readPageBody() async {
-      await for (final chunk in res) {
+    final iterator = StreamIterator<List<int>>(res);
+    try {
+      while (await iterator.moveNext().timeout(timeout())) {
+        final chunk = iterator.current;
         final remaining = _maxBytes - chunks.length;
         if (chunk.length > remaining) {
           if (remaining > 0) chunks.addAll(chunk.take(remaining));
@@ -413,11 +419,9 @@ class PageBehaviorInspector {
           break;
         }
       }
+    } finally {
+      await iterator.cancel();
     }
-
-    // Stream.timeout resets on every chunk; this Future timeout bounds the
-    // complete body read so a slow-trickle server cannot extend the scan.
-    await readPageBody().timeout(timeout());
     return _PageResponse(
       status: res.statusCode,
       body: utf8.decode(chunks, allowMalformed: true),
