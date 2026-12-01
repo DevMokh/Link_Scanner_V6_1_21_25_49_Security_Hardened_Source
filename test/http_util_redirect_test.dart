@@ -112,7 +112,7 @@ void main() {
     expect(hits, 4); // الطلب الأصلي + 3 تحويلات
   });
 
-  test('رد أكبر من الحد: truncated', () async {
+  test('رد أكبر من الحد: يتم قطع الجسم عند الحد بالضبط', () async {
     handler = (req) async {
       req.response.statusCode = 200;
       req.response.write('x' * 5000);
@@ -120,6 +120,72 @@ void main() {
     };
     final r = await httpRequest('GET', url(), maxBytes: 1000);
     expect(r.truncated, isTrue);
+    expect(r.body.length, 1000);
+  });
+
+  test('لا يسرّب الترويسات إلى منفذ آخر على نفس المضيف', () async {
+    final ctx = SecurityContext()
+      ..useCertificateChain('test/fixtures/test_cert.pem')
+      ..usePrivateKey('test/fixtures/test_key.pem');
+    final secondServer = await HttpServer.bindSecure(
+      InternetAddress.loopbackIPv4,
+      0,
+      ctx,
+    );
+    final receivedHeader = Completer<String?>();
+    secondServer.listen((req) async {
+      if (!receivedHeader.isCompleted) {
+        receivedHeader.complete(req.headers.value('x-api-key'));
+      }
+      req.response.statusCode = 200;
+      req.response.write('ok');
+      await req.response.close();
+    });
+
+    handler = (req) => redirect(
+      req,
+      'https://localhost:${secondServer.port}/next',
+    );
+    try {
+      final result = await httpRequest(
+        'GET',
+        url('/start'),
+        headers: const <String, String>{'x-api-key': 'sensitive-test-value'},
+      );
+      expect(result.status, 200);
+      expect(await receivedHeader.future, isNull);
+    } finally {
+      await secondServer.close(force: true);
+    }
+  });
+
+  test('مهلة كلية تمنع الخادم من إبقاء الرد مفتوحًا بإرسال أجزاء متتابعة', () async {
+    handler = (req) async {
+      try {
+        req.response.statusCode = 200;
+        req.response.write('a');
+        await req.response.flush();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        req.response.write('b');
+        await req.response.flush();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        req.response.write('c');
+        await req.response.flush();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await req.response.close();
+      } on SocketException {
+        // The client intentionally closes the connection at its total deadline.
+      }
+    };
+    await expectLater(
+      httpRequest(
+        'GET',
+        url(),
+        timeout: const Duration(seconds: 2),
+        totalTimeout: const Duration(milliseconds: 250),
+      ),
+      throwsA(isA<TimeoutException>()),
+    );
   });
 
   test('httpRequest يرفض أي رابط غير https', () {
