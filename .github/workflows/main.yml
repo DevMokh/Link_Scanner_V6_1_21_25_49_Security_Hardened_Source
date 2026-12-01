@@ -117,9 +117,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # توحيد تنسيق Dart داخل بيئة التحقق فقط؛ لا يتم دفع أي تغييرات تلقائيًا.
-      - name: Format code
-        run: dart format lib test tool
+      # التحقق من التنسيق دون تعديل ملفات الـ runner؛ أي ملف غير منسق يفشل بوابة الجودة.
+      - name: Verify Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
 
       # إلزامي: أخطاء وتحذيرات بتوقف البناء. (--no-fatal-infos بس: الملاحظات الأسلوبية بتظهر في اللوج
       # ومبتوقفش، لكن مفيش أي إخفاء للتحذيرات.)
