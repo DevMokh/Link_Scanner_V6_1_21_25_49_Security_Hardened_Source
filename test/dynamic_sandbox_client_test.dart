@@ -37,6 +37,37 @@ void main() {
     expect(report.findings.single.family, isEmpty);
   });
 
+
+  test('response body has one total deadline against slow-drip chunks', () async {
+    final slowStream = Stream<List<int>>.periodic(
+      const Duration(milliseconds: 60),
+      (index) => <int>[index],
+    ).take(3);
+
+    await expectLater(
+      readBoundedResponseForTesting(
+        slowStream,
+        maxBytes: 16,
+        timeout: const Duration(milliseconds: 100),
+      ),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
+
+  test('response body cancels and rejects data above the byte cap', () async {
+    await expectLater(
+      readBoundedResponseForTesting(
+        Stream<List<int>>.fromIterable([
+          List<int>.filled(4, 1),
+          List<int>.filled(4, 2),
+        ]),
+        maxBytes: 6,
+        timeout: const Duration(seconds: 1),
+      ),
+      throwsFormatException,
+    );
+  });
+
   test('rejects unsupported schema and incomplete payload', () {
     expect(
       () => DynamicSandboxReport.fromJson('https://example.org/', {
