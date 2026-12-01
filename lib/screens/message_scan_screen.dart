@@ -106,35 +106,103 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
   }
 
   Widget _inputPanel() {
-    return Panel(
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      radius: 18,
+      borderColor: alpha(C.accentPrimary, 0.22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: alpha(C.accentPrimary, 0.13),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.28)),
+                ),
+                child: const Icon(
+                  Icons.mark_email_read_rounded,
+                  color: C.accentPrimary,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'حلّل الرسالة قبل ما تتفاعل معاها',
+                      style: TextStyle(
+                        color: C.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'SMS أو واتساب أو بريد إلكتروني',
+                      style: TextStyle(
+                        color: C.textSecondary,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const SectionTitle('محتوى الرسالة'),
           TextField(
             controller: _ctrl,
             minLines: 5,
-            maxLines: 9,
-            style: const TextStyle(color: C.text, fontSize: 14.5, height: 1.5),
+            maxLines: 10,
+            textDirection: TextDirection.rtl,
+            textAlignVertical: TextAlignVertical.top,
+            autocorrect: false,
+            enableSuggestions: false,
+            style: const TextStyle(
+              color: C.textPrimary,
+              fontSize: 14,
+              height: 1.55,
+            ),
             decoration: fieldDecoration(
-              hint: 'الصق نص الرسالة المشبوهة هنا (SMS / واتساب / إيميل)...',
+              hint: 'الصق نص الرسالة المشبوهة هنا...',
               suffix: IconButton(
-                icon: const Icon(Icons.close_rounded, color: C.muted),
+                tooltip: 'مسح النص',
+                icon: const Icon(Icons.close_rounded, color: C.textSecondary),
                 onPressed: _clear,
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 9),
+          const Text(
+            'أمثلة توضيحية للاختبار فقط — استخدمها دون فتح أي رابط.',
+            style: TextStyle(
+              color: C.textSecondary,
+              fontSize: 10.5,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 7),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
                 for (final s in _samples)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsetsDirectional.only(end: 7),
                     child: ActionChip(
-                      label: Text(s.key, style: const TextStyle(fontSize: 12)),
-                      backgroundColor: C.surface2,
-                      side: const BorderSide(color: C.line),
+                      label: Text(s.key, style: const TextStyle(fontSize: 11)),
+                      backgroundColor: C.backgroundSecondary,
+                      side: BorderSide(color: C.borderGlass),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       onPressed: () {
                         _ctrl.text = s.value;
                         _scan();
@@ -144,31 +212,21 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: PrimaryButton(
-                  onPressed: _scan,
-                  icon: Icons.mark_email_unread_rounded,
-                  label: 'حلّل الرسالة',
-                  height: 50,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: OutlinedButton.icon(
-                  onPressed: _paste,
-                  style: outlineButtonStyle(),
-                  icon: const Icon(Icons.content_paste_rounded, size: 18),
-                  label: const Text('لصق'),
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          PrimaryButton(
+            onPressed: _scan,
+            icon: Icons.radar_rounded,
+            label: 'حلّل الرسالة',
+            height: 52,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _paste,
+            style: outlineButtonStyle(),
+            icon: const Icon(Icons.content_paste_rounded, size: 17),
+            label: const Text('لصق من الحافظة'),
+          ),
+          const SizedBox(height: 7),
           OutlinedButton.icon(
             onPressed: () {
               Navigator.of(context).push(
@@ -178,14 +236,34 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
               );
             },
             style: outlineButtonStyle(),
-            icon: const Icon(Icons.image_search_rounded, size: 20),
-            label: const Text('افحص من صورة (سكرين شوت)'),
+            icon: const Icon(Icons.image_search_rounded, size: 18),
+            label: const Text('افحص من صورة أو لقطة شاشة'),
           ),
-          const SizedBox(height: 8),
-          const Text(
-            'التحليل محلي بالكامل ولا يُحفظ نص الرسالة في السجل.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: C.muted, fontSize: 12),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+            decoration: BoxDecoration(
+              color: alpha(C.statusSafe, 0.07),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: alpha(C.statusSafe, 0.18)),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lock_outline_rounded, color: C.statusSafe, size: 15),
+                SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    'التحليل محلي على الجهاز. نص الرسالة لا يُرسل للخادم ولا يُحفظ في السجل.',
+                    style: TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 10.5,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -200,7 +278,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: C.surface,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: alpha(c, 0.4)),
         ),
         child: ExpansionTile(
