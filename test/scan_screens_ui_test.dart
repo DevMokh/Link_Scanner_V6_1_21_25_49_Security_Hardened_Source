@@ -79,12 +79,14 @@ void main() {
     );
 
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
-    await tester.pumpAndSettle();
+    // HistoryScreen contains visual surfaces that may keep scheduling frames;
+    // these assertions need only the initial frame and one state-update frame.
+    await tester.pump(const Duration(milliseconds: 100));
 
     final filter = find.text('يحتاج مراجعة');
-    await tester.ensureVisible(filter);
+    expect(filter, findsOneWidget);
     await tester.tap(filter);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('partial.example'), findsOneWidget);
     expect(find.text('failed.example'), findsOneWidget);
@@ -101,11 +103,13 @@ void main() {
 
     final tabs = <int>[];
     await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     await tester.tap(find.text('فحص رابط'));
+    await tester.pump();
     expect(tabs, <int>[1]);
     await tester.tap(find.text('تحليل رسالة'));
+    await tester.pump();
     expect(tabs, <int>[1, 2]);
   });
 }
