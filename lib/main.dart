@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'core/theme.dart';
+import 'services/firebase_bootstrap.dart';
 import 'services/history_store.dart';
 import 'services/legacy_data_cleanup.dart';
 import 'services/progress_store.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
     HistoryStore.instance.load(),
     SettingsStore.instance.load(),
     ProgressStore.instance.load(),
+    FirebaseBootstrap.initialize(),
   ]);
   runApp(const LinkScannerApp());
   // إزالة ملفات القاعدة القديمة بعد ظهور الواجهة، دون تعطيل بدء التشغيل.
