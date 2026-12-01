@@ -39,7 +39,6 @@ void main() {
     expect(report.findings.single.family, isEmpty);
   });
 
-
   test(
     'response body has one total deadline against slow-drip chunks',
     () async {
