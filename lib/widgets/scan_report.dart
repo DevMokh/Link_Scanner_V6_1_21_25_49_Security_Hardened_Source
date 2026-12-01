@@ -43,10 +43,9 @@ class ScanSummaryCard extends StatelessWidget {
     // الإدخال غير الصالح وفشل التحليل: مفيش درجة خطر أصلًا، فمش بنرسم عدّاد.
     final showGauge = result.hasScore;
     return GlassCard(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 10),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
       borderColor: alpha(color, 0.52),
       radius: 24,
-      glowColor: color,
       child: Column(
         children: [
           if (heading != null)
@@ -153,7 +152,7 @@ class FindingTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           color: alpha(C.surface2, 0.72),
           child: IntrinsicHeight(
