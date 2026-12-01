@@ -28,7 +28,8 @@ class HistoryStore extends ChangeNotifier {
     if (active != null) return active;
 
     final operation = _loadFromStorage();
-    final shared = operation.whenComplete(() {
+    late final Future<void> shared;
+    shared = operation.whenComplete(() {
       if (identical(_loadInFlight, shared)) _loadInFlight = null;
     });
     _loadInFlight = shared;
