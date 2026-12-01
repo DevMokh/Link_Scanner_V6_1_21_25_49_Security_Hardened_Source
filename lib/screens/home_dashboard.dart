@@ -157,139 +157,91 @@ class HomeDashboard extends StatelessWidget {
 
   Widget _shieldCard(String detail, int total) {
     return GlassCard(
-      padding: const EdgeInsets.all(17),
-      radius: 24,
-      borderColor: alpha(C.statusCyan, 0.30),
-      glowColor: C.accentPrimary,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: <Color>[
-          alpha(C.accentPrimary, 0.13),
-          alpha(C.statusCyan, 0.045),
-          alpha(C.surfaceGlass, 0.3),
-        ],
-      ),
+      padding: const EdgeInsets.all(18),
+      radius: 22,
+      borderColor: alpha(C.borderGlass, 0.92),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(
-                  _t('محرك التحليل المحلي', 'LOCAL ANALYSIS ENGINE'),
-                  style: TextStyle(
-                    color: C.textSecondary,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ),
-              StatusBadge(
-                label: _t('جاهز للفحص', 'READY TO SCAN'),
-                color: C.statusSafe,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
               Container(
-                width: 82,
-                height: 82,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: alpha(C.statusSafe, 0.10),
-                  border: Border.all(
-                    color: alpha(C.statusSafe, 0.34),
-                    width: 1.2,
-                  ),
-                  boxShadow: glow(C.statusSafe, opacity: 0.16, blur: 24),
+                  color: alpha(C.accentPrimary, 0.13),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.25)),
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.shield_rounded,
-                    color: C.statusSafe,
-                    size: 48,
-                  ),
+                child: const Icon(
+                  Icons.shield_outlined,
+                  color: C.accentPrimary,
+                  size: 25,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _t('جاهز لتحليل الروابط', 'READY TO INSPECT LINKS'),
+                      _t('مساحة الفحص', 'INSPECTION SPACE'),
                       style: const TextStyle(
                         color: C.textPrimary,
-                        fontSize: 18,
+                        fontSize: 15,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 3),
                     Text(
-                      detail,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      _t('افحص الرابط قبل فتحه', 'Inspect before opening'),
                       style: const TextStyle(
                         color: C.textSecondary,
                         fontSize: 10.5,
-                        height: 1.45,
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.verified_user_outlined,
-                          color: C.statusCyan,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            _t(
-                              'اتصال محمي أثناء الفحص',
-                              'Protected network requests',
-                            ),
-                            style: const TextStyle(
-                              color: C.statusCyan,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
+              StatusBadge(
+                label: _t('محلي', 'ON-DEVICE'),
+                color: C.statusSafe,
+              ),
             ],
           ),
+          const SizedBox(height: 16),
+          Text(
+            detail,
+            style: const TextStyle(
+              color: C.textSecondary,
+              fontSize: 12,
+              height: 1.55,
+            ),
+          ),
           const SizedBox(height: 15),
-          Divider(color: alpha(C.borderGlass, 0.65), height: 1),
+          Divider(color: alpha(C.borderGlass, 0.75), height: 1),
           const SizedBox(height: 12),
           Row(
             children: [
               const Icon(
                 Icons.history_rounded,
                 color: C.textSecondary,
-                size: 15,
+                size: 16,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  _t('عمليات محفوظة على هذا الجهاز', 'ON-DEVICE SCAN HISTORY'),
-                  style: const TextStyle(color: C.textSecondary, fontSize: 9),
+                  _t('فحوصات محفوظة على جهازك', 'SCANS SAVED ON THIS DEVICE'),
+                  style: const TextStyle(
+                    color: C.textSecondary,
+                    fontSize: 10,
+                  ),
                 ),
               ),
               MonospaceText(
                 '$total',
                 color: C.textPrimary,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
             ],
