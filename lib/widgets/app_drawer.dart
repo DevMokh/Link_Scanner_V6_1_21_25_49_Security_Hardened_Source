@@ -94,7 +94,7 @@ class AppDrawer extends StatelessWidget {
                 ),
                 if (selected)
                   const Text(
-                    'ACTIVE',
+                    'محدد',
                     style: TextStyle(
                       color: C.green,
                       fontSize: 8,
@@ -158,7 +158,7 @@ class AppDrawer extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 const Text(
-                                  'PRECISION INTELLIGENCE',
+                                  'حماية الروابط • تحليل محلي',
                                   style: TextStyle(
                                     color: C.muted,
                                     fontFamily: 'monospace',
@@ -196,7 +196,7 @@ class AppDrawer extends StatelessWidget {
                             ),
                             const SizedBox(width: 7),
                             const Text(
-                              'LOCAL ANALYSIS',
+                              'LOCAL-FIRST ANALYSIS',
                               style: TextStyle(
                                 color: C.statusSafe,
                                 fontSize: 9,
