@@ -446,7 +446,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _tile(HistoryItem item) {
-    final color = levelColor(item.level);
+    // Partial/invalid/failed scans are not clean results, even when score is zero.
+    final color = _historyColor(item);
     return Dismissible(
       key: ValueKey<int>(item.id),
       direction: DismissDirection.endToStart,
