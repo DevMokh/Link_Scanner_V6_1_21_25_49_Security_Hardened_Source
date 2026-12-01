@@ -172,7 +172,7 @@ The free-only advanced reputation path now uses RDAP and the PhishTank URL looku
 بعدها يبني APK ويشغّل `tool/verify_apk.sh` للتحقق من الملف والإصدار والأذونات والتوقيع.
 **لا يتم بناء APK أو رفعه عند فشل التحليل أو الاختبارات، ولا يتم رفعه إذا فشل التحقق النهائي.**
 
-إصدارات Actions مضبوطة على Node.js 24، وإصدار Flutter الافتراضي `3.50.0` (يمكن تغييره من `workflow_dispatch`).
+إصدارات Actions مضبوطة على Node.js 24، وإصدار Flutter الافتراضي `3.50.1` (يمكن تغييره من `workflow_dispatch`).
 لو بتستخدم أداة ترفع كل ملف في commit منفصل، الـ concurrency بيلغي الـ runs القديمة ويكمّل آخر واحد بس.
 عند التشغيل اليدوي اختر `build_type`:
 - `debug` (الافتراضي): APK للتجربة، من غير أي مفاتيح توقيع.
