@@ -87,7 +87,9 @@ class StatsCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   blocked == 0
-                      ? 'فحصت $total - لا مؤشرات في النتائج المكتملة'
+                      ? (incomplete == 0
+                            ? 'فحصت $total - لا مؤشرات واضحة'
+                            : 'نتائج بلا مؤشرات: $low - غير مكتمل: $incomplete')
                       : 'كشفت $blocked نتيجة مريبة من أصل $total',
                   style: const TextStyle(
                     color: C.text,
