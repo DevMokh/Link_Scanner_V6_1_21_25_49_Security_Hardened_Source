@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cobra_shield/services/http_util.dart';
@@ -101,6 +102,30 @@ void main() {
       httpRequest('GET', url()),
       throwsA(isA<BlockedTargetException>()),
     );
+  });
+
+  test('تحويلة 307 داخل نفس الأصل تحتفظ بطريقة POST والجسم', () async {
+    final methods = <String>[];
+    final bodies = <String>[];
+    handler = (req) async {
+      if (req.uri.path == '/submit') {
+        return redirect(req, '/collect', code: 307);
+      }
+      methods.add(req.method);
+      bodies.add(await utf8.decoder.bind(req).join());
+      req.response.statusCode = 200;
+      await req.response.close();
+    };
+    final r = await httpRequest(
+      'POST',
+      url('/submit'),
+      headers: const <String, String>{'content-type': 'application/x-www-form-urlencoded'},
+      body: 'name=local-test',
+    );
+    expect(r.status, 200);
+    expect(hits, 2);
+    expect(methods, <String>['POST']);
+    expect(bodies, <String>['name=local-test']);
   });
 
   test('يرفض تحويلة 307 لمضيف مختلف إذا كان الطلب يحمل جسمًا', () async {
