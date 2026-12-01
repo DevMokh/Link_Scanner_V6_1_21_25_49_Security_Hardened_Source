@@ -13,7 +13,7 @@ deduplicates exact URL strings, and writes document IDs as
 the Android client. Raw URLs are not stored in Firestore.
 
 Each document contains `active`, `expiresAt`, `confidence`, `source`,
-`threatType`, `firstSeenAt`, and `lastSeenAt`. Imports use 400-document
+`threatType`, `lastSeenAt`. Imports use 400-document
 batches and merge writes. OpenPhish indicators expire after 3 days; URLhaus
 indicators expire after 7 days. These are feed freshness windows, not a claim
 that a threat is harmless after expiry.
