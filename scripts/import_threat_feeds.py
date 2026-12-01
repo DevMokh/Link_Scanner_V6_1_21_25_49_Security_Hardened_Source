@@ -94,7 +94,7 @@ def collect() -> dict[str, dict]:
     else:
         try:
             urlhaus_text = fetch_text(URLHAUS_EXPORT.format(auth_key=urlhaus_key))
-            csv_text = "\\n".join(
+            csv_text = "\n".join(
                 line for line in urlhaus_text.splitlines()
                 if line.strip() and not line.lstrip().startswith("#")
             )
