@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /threat_indicators/{indicatorId} {
+      // Mobile app can read one known SHA-256 document ID only.
+      // It cannot list, create, update, or delete threat indicators.
+      allow get: if indicatorId.matches('^[a-f0-9]{64}$');
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-package com.cobrashield.cobra_shield
+package com.company.linkscannerv8
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
