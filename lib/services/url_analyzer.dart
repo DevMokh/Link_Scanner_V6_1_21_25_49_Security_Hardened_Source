@@ -61,7 +61,9 @@ class UrlAnalyzer {
 
   static final RegExp _ipv4Like = RegExp(r'^[0-9.]+$');
   static final RegExp _emailQueryValue = RegExp(
-    r'^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}
+    r'^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$',
+    caseSensitive: false,
+  );
   static const Set<String> _secretQueryKeys = <String>{
     'password', 'passwd', 'pwd', 'pass', 'token', 'access_token',
     'refresh_token', 'id_token', 'auth_token', 'oauth_token', 'api_key',
