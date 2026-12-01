@@ -444,10 +444,15 @@ class ScanResult {
       b.writeln('');
       b.writeln('الروابط داخل الرسالة:');
       for (final l in links) {
+        // Share-safe reports must not expose embedded URL paths or query
+        // parameters, which may contain reset tokens or session identifiers.
+        final hostLabel = l.parts?.host.isNotEmpty == true
+            ? l.parts!.host
+            : 'رابط بدون مضيف معروف';
         if (l.hasScore) {
-          b.writeln('* ${l.title} -> ${l.score}/100 (${l.level.label})');
+          b.writeln('* $hostLabel -> ${l.effectiveScore}/100 (${l.displayLevel.label})');
         } else {
-          b.writeln('* ${l.title} -> ${l.headline}');
+          b.writeln('* $hostLabel -> ${l.headline}');
         }
       }
     }
