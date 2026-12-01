@@ -2,13 +2,22 @@ import 'package:cobra_shield/core/models.dart';
 import 'package:cobra_shield/screens/home_dashboard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-HistoryItem _item(int id, ScanKind kind, int score, {DateTime? time}) {
+HistoryItem _item(
+  int id,
+  ScanKind kind,
+  int score, {
+  DateTime? time,
+  Verdict? verdict,
+}) {
   return HistoryItem(
     id: id,
     kind: kind,
     title: 't$id',
     score: score,
     time: time ?? DateTime(2026, 1, 1),
+    scanVerdict:
+        verdict ??
+        (score < kBandMedium ? Verdict.noIndicators : Verdict.suspicious),
   );
 }
 
@@ -17,6 +26,8 @@ void main() {
     test('قائمة فاضية = أصفار (مفيش أرقام تجريبية)', () {
       expect(countThreats(const <HistoryItem>[]), 0);
       expect(countUrlScans(const <HistoryItem>[]), 0);
+      expect(countSafeScans(const <HistoryItem>[]), 0);
+      expect(countIncompleteScans(const <HistoryItem>[]), 0);
     });
 
     test('التهديدات = خطير + احتيال مرجّح فقط', () {
@@ -40,13 +51,26 @@ void main() {
       expect(countUrlScans(items), 2);
     });
 
-    test('الفحوصات دون مؤشرات تُحسب من المستوى المنخفض فقط', () {
+    test('النتيجة دون مؤشرات تُحسب من الحكم النهائي فقط', () {
       final items = <HistoryItem>[
         _item(1, ScanKind.url, 0),
         _item(2, ScanKind.message, kBandMedium),
         _item(3, ScanKind.url, kBandHigh),
       ];
       expect(countSafeScans(items), 1);
+    });
+
+    test('الفحص الجزئي لا يُعرض كأنه آمن حتى لو كانت درجته صفرًا', () {
+      final items = <HistoryItem>[
+        _item(1, ScanKind.url, 0, verdict: Verdict.noIndicators),
+        _item(2, ScanKind.url, 0, verdict: Verdict.partialScan),
+        _item(3, ScanKind.message, 85, verdict: Verdict.partialScan),
+        _item(4, ScanKind.url, 90, verdict: Verdict.suspicious),
+      ];
+
+      expect(countSafeScans(items), 1);
+      expect(countThreats(items), 1);
+      expect(countIncompleteScans(items), 2);
     });
 
     test('حدود المستويات مطابقة لثوابت النماذج', () {

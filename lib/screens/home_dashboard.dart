@@ -33,7 +33,10 @@ String _tipOfDay() {
 int countThreats(List<HistoryItem> items) {
   var n = 0;
   for (final it in items) {
-    if (it.level == RiskLevel.high || it.level == RiskLevel.critical) n++;
+    if (it.hasFinalScore &&
+        (it.level == RiskLevel.high || it.level == RiskLevel.critical)) {
+      n++;
+    }
   }
   return n;
 }
@@ -46,10 +49,20 @@ int countUrlScans(List<HistoryItem> items) {
   return n;
 }
 
+/// لا تُعرض النتيجة على أنها بلا مؤشرات إلا إذا كان هذا هو الحكم المحفوظ فعلًا.
 int countSafeScans(List<HistoryItem> items) {
   var n = 0;
   for (final it in items) {
-    if (it.level == RiskLevel.low) n++;
+    if (it.verdict == Verdict.noIndicators) n++;
+  }
+  return n;
+}
+
+/// تشمل الفحوصات الجزئية، وغير الكافية، والمدخلات غير الصالحة، وأخطاء التحليل.
+int countIncompleteScans(List<HistoryItem> items) {
+  var n = 0;
+  for (final it in items) {
+    if (!it.hasFinalScore) n++;
   }
   return n;
 }
@@ -374,7 +387,9 @@ class HomeDashboard extends StatelessWidget {
   }
 
   Widget _recent(HistoryItem item) {
-    final color = levelColor(item.level);
+    final hasFinalScore = item.hasFinalScore;
+    final color = hasFinalScore ? levelColor(item.level) : C.statusWarning;
+    final resultLabel = hasFinalScore ? item.level.label : item.verdict.label;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GlassCard(
@@ -422,7 +437,7 @@ class HomeDashboard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${item.level.label} • ${agoText(item.time)}',
+                    '$resultLabel • ${agoText(item.time)}',
                     style: TextStyle(
                       color: color,
                       fontSize: 9.2,
@@ -433,13 +448,16 @@ class HomeDashboard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            StatusBadge(label: '${item.score}%', color: color, dot: false),
+            StatusBadge(
+              label: hasFinalScore ? '${item.score}%' : '—',
+              color: color,
+              dot: false,
+            ),
           ],
         ),
       ),
     );
   }
-
   Widget _tipCard() {
     return GlassCard(
       padding: const EdgeInsets.all(14),
@@ -522,6 +540,33 @@ class HomeDashboard extends StatelessWidget {
                       onTab(1);
                     },
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 8, 6, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          color: C.textSecondary,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            _t(
+                              'الرابط لا يُفتح تلقائيًا. و«لا مؤشرات واضحة» ليست ضمانًا للأمان.',
+                              'Links are never opened automatically. "No indicators" is not a safety guarantee.',
+                            ),
+                            style: const TextStyle(
+                              color: C.textSecondary,
+                              fontSize: 9.5,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   GridView.count(
                     crossAxisCount: 4,
@@ -566,7 +611,7 @@ class HomeDashboard extends StatelessWidget {
                         '${countSafeScans(items)}',
                         _t('دون مؤشرات', 'NO FLAGS'),
                         C.statusSafe,
-                        'SAFE',
+                        'CLEAR',
                       ),
                       const SizedBox(width: 8),
                       _stat(
@@ -580,7 +625,7 @@ class HomeDashboard extends StatelessWidget {
                       _stat(
                         Icons.warning_amber_rounded,
                         '${countThreats(items)}',
-                        _t('تهديدات', 'THREATS'),
+                        _t('مخاطر عالية', 'HIGH RISK'),
                         C.statusDanger,
                         'RISK',
                       ),
@@ -606,6 +651,21 @@ class HomeDashboard extends StatelessWidget {
                       fontSize: 9.2,
                     ),
                   ),
+                  if (countIncompleteScans(items) > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _t(
+                        'فحوصات غير مكتملة: ${countIncompleteScans(items)} • لا تُحسب ضمن النتائج دون مؤشرات.',
+                        'Incomplete scans: ${countIncompleteScans(items)} • not counted as clear results.',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: C.statusWarning,
+                        fontSize: 9.2,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   SectionTitle(_t('أدوات الفحص', 'INSPECTION TOOLS')),
                   Text(
