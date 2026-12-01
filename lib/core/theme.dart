@@ -7,17 +7,17 @@ import 'models.dart';
 class C {
   C._();
 
-  static const Color backgroundPrimary = Color(0xFF070B14);
-  static const Color backgroundSecondary = Color(0xFF0F172A);
-  static const Color surfaceGlass = Color(0xA61E293B);
-  static const Color borderGlass = Color(0xFF334155);
-  static const Color accentPrimary = Color(0xFF6366F1);
-  static const Color statusCyan = Color(0xFF06B6D4);
-  static const Color statusSafe = Color(0xFF10B981);
-  static const Color statusWarning = Color(0xFFF59E0B);
-  static const Color statusDanger = Color(0xFFEF4444);
+  static const Color backgroundPrimary = Color(0xFF080D16);
+  static const Color backgroundSecondary = Color(0xFF111B2A);
+  static const Color surfaceGlass = Color(0xF0142031);
+  static const Color borderGlass = Color(0xFF29384B);
+  static const Color accentPrimary = Color(0xFF7482FF);
+  static const Color statusCyan = Color(0xFF58C5D6);
+  static const Color statusSafe = Color(0xFF36B98A);
+  static const Color statusWarning = Color(0xFFE5A94B);
+  static const Color statusDanger = Color(0xFFE56B72);
   static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
+  static const Color textSecondary = Color(0xFF9BAABD);
 
   // Backwards-compatible aliases used throughout the existing application.
   static const Color bg = backgroundPrimary;
@@ -25,7 +25,7 @@ class C {
   static const Color surface2 = backgroundSecondary;
   static const Color line = borderGlass;
   static const Color accent = accentPrimary;
-  static const Color accentDeep = Color(0xFF4F46E5);
+  static const Color accentDeep = Color(0xFF5968E8);
   static const Color secondary = statusCyan;
   static const Color green = statusSafe;
   static const Color amber = statusWarning;
