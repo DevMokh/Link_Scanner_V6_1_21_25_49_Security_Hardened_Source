@@ -111,7 +111,7 @@ class HomeDashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   _t('كاشف الروابط', 'LINK SCANNER'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
