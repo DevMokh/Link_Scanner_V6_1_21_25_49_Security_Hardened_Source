@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -28,6 +30,18 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = DecoratedBox(
+      decoration: BoxDecoration(
+        color: gradient == null ? C.surfaceGlass : null,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: borderColor ?? alpha(C.borderGlass, 0.78),
+          width: 1,
+        ),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
     return Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -38,18 +52,12 @@ class GlassCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: gradient == null ? C.surfaceGlass : null,
-            gradient: gradient,
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: borderColor ?? alpha(C.borderGlass, 0.78),
-              width: 1,
-            ),
-          ),
-          child: Padding(padding: padding, child: child),
-        ),
+        child: blur > 0
+            ? BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: surface,
+              )
+            : surface,
       ),
     );
   }
