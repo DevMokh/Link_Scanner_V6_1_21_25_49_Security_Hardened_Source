@@ -40,8 +40,8 @@ void main() {
   testWidgets('message scan clearly states that message text stays local', (
     tester,
   ) async {
-    await tester.view.setPhysicalSize(const Size(900, 1800));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -53,15 +53,18 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('أمثلة توضيحية للاختبار فقط — استخدمها دون فتح أي رابط.'), findsOneWidget);
+    expect(
+      find.text('أمثلة توضيحية للاختبار فقط — استخدمها دون فتح أي رابط.'),
+      findsOneWidget,
+    );
     expect(find.text('افحص من صورة أو لقطة شاشة'), findsOneWidget);
   });
 
   testWidgets('needs-review filter contains partial and failed scans only', (
     tester,
   ) async {
-    await tester.view.setPhysicalSize(const Size(900, 1800));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -75,9 +78,7 @@ void main() {
       _item(3, 'clear.example', Verdict.noIndicators),
     );
 
-    await tester.pumpWidget(
-      _app(HistoryScreen(onTab: (_) {})),
-    );
+    await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
     await tester.pumpAndSettle();
 
     final filter = find.text('يحتاج مراجعة');
@@ -93,15 +94,13 @@ void main() {
   testWidgets('empty history offers working URL and message navigation', (
     tester,
   ) async {
-    await tester.view.setPhysicalSize(const Size(900, 1800));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final tabs = <int>[];
-    await tester.pumpWidget(
-      _app(HistoryScreen(onTab: tabs.add)),
-    );
+    await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('فحص رابط'));
