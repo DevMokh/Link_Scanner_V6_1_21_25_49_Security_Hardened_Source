@@ -48,6 +48,42 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  String _historyLabel(HistoryItem item) {
+    switch (item.verdict) {
+      case Verdict.confirmedThreat:
+        return _t('تهديد مؤكد', 'Confirmed threat');
+      case Verdict.suspicious:
+        return tr(levelLabelKey(item.level));
+      case Verdict.noIndicators:
+        return _t('لا مؤشرات واضحة', 'No clear indicators');
+      case Verdict.partialScan:
+        return _t('فحص جزئي', 'Partial scan');
+      case Verdict.insufficient:
+        return _t('معلومات غير كافية', 'Insufficient information');
+      case Verdict.invalidInput:
+        return _t('إدخال غير صالح', 'Invalid input');
+      case Verdict.analysisFailed:
+        return _t('فشل التحليل', 'Analysis failed');
+    }
+  }
+
+  Color _historyColor(HistoryItem item) {
+    switch (item.verdict) {
+      case Verdict.confirmedThreat:
+        return C.statusDanger;
+      case Verdict.suspicious:
+        return levelColor(item.level);
+      case Verdict.noIndicators:
+        return C.green;
+      case Verdict.partialScan:
+      case Verdict.insufficient:
+        return C.amber;
+      case Verdict.invalidInput:
+      case Verdict.analysisFailed:
+        return C.muted;
+    }
+  }
+
   bool _matches(HistoryItem item) {
     final query = _search.text.trim().toLowerCase();
     final matchesSearch =
@@ -57,11 +93,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       case _HistoryFilter.all:
         return true;
       case _HistoryFilter.safe:
-        return item.level == RiskLevel.low;
+        return item.verdict == Verdict.noIndicators;
       case _HistoryFilter.suspicious:
-        return item.level == RiskLevel.medium;
+        return item.verdict == Verdict.suspicious &&
+            item.level == RiskLevel.medium;
       case _HistoryFilter.malicious:
-        return item.level == RiskLevel.high || item.level == RiskLevel.critical;
+        return item.verdict == Verdict.confirmedThreat ||
+            (item.verdict == Verdict.suspicious &&
+                (item.level == RiskLevel.high || item.level == RiskLevel.critical));
     }
   }
 
@@ -105,7 +144,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     for (final item in items) {
       buffer.writeln(
         '${fmtTime(item.time)} - ${item.kind == ScanKind.url ? 'رابط' : 'رسالة'} - '
-        '${item.score}/100 (${item.level.label}) - ${item.title}',
+        '${item.hasFinalScore ? '${item.score}/100' : _historyLabel(item)} - ${_historyLabel(item)} - ${item.title}',
       );
     }
     buffer.writeln(
@@ -130,7 +169,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> _showEntry(HistoryItem item) async {
-    final color = levelColor(item.level);
+    final color = _historyColor(item);
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -176,7 +215,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  tr(levelLabelKey(item.level)),
+                  _historyLabel(item),
                   style: TextStyle(color: color, fontWeight: FontWeight.w800),
                 ),
               ],
@@ -445,7 +484,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       border: Border.all(color: alpha(color, 0.28)),
                     ),
                     child: MonospaceText(
-                      '${item.score}',
+                      item.hasFinalScore ? '${item.score}' : '—',
                       color: color,
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
@@ -482,7 +521,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 6),
                         StatusBadge(
-                          label: tr(levelLabelKey(item.level)),
+                          label: _historyLabel(item),
                           color: color,
                           dot: false,
                         ),
