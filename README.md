@@ -2,16 +2,20 @@
 
 ## Latest CI-verified source candidate — 1.21.25+49
 
-- آخر تحقق ناجح: GitHub Actions run `46561304942` على commit `9c41fecdf2a7a261aec7a3115a89ef6cb0771c65` بتاريخ 1 ديسمبر 2026.
-- اجتاز `dart format` و`flutter analyze` و**887 اختبار Flutter**، واختبارات خدمة Python (**72 passed**) وفحوص Unicode وAndroid overlay، و`pip-audit` وOSV Scanner.
-- بُني APK تجريبي Debug بنجاح، واجتاز فحص سلامة ZIP والـ Manifest والصلاحيات والإصدار والتوقيع. بصمة APK: `5aca783053aa52ed196b29108983da6bc22648bb3b6ea93fb3e50f16e3a5ea15`.
-- ملف APK متاح مؤقتًا من [GitHub Actions artifact](https://github.com/DevMokh/Link_Scanner_V6_1_21_25_49_Security_Hardened_Source/actions/runs/46561304942/artifacts/15446250782) حتى 8 ديسمبر 2026. هذا توقيع Debug وليس إصدارًا نهائيًا؛ خطوة توقيع Release تخطّت لعدم توافر أسرار التوقيع.
-- لا تزال اختبارات Docker/Chromium وجدار الشبكة على VM فعلية مطلوبة قبل نشر خدمة الفحص الديناميكي. نجاح CI لا يثبت خلو التطبيق من كل الثغرات.
+- **التحقق النهائي:** GitHub Actions run [46564412054](https://github.com/DevMokh/Link_Scanner_V6_1_21_25_49_Security_Hardened_Source/actions/runs/46564412054) على commit `4ac1da095352c93d749b4a6de3ce6e8aebfd859a` — كل الوظائف انتهت بنجاح.
+- **الاختبارات:** 898 اختبار Flutter ناجح، و72 اختبار Python ناجح. `flutter analyze` و`dart format` نجحا؛ تم فحص 123 ملف Dart ولم يحتج أي ملف لتعديل تنسيق.
+- **الاعتماديات:** `pip-audit` نجح. OSV Scanner فحص 104 حزمة Flutter و9 حزم تشغيل Python و12 حزمة تطوير Python، وكانت النتيجة **No issues found**.
+- **الأداء:** اختبار اصطناعي offline لمحلل الروابط: متوسط 150.61µs وP95 يساوي 355µs؛ القياس ليس وعدًا بزمن كل جهاز.
+- **APK:** تم بناء APK Debug والتحقق من ZIP وManifest وDEX والصلاحيات والتوقيع. الحزمة `com.company.linkscannerv8`، الإصدار `1.21.25+49`، SHA-256: `201957b46c7138ca5bb919d4595423842170c2f64897899e54ca32bdd73b18f7`.
+- [تنزيل APK Debug من GitHub Actions](https://github.com/DevMokh/Link_Scanner_V6_1_21_25_49_Security_Hardened_Source/actions/runs/46564412054/artifacts/15446624385) — صلاحية الملف حتى 8 ديسمبر 2026. هذا **Debug موقّع بمفتاح debug** وليس Release نهائيًا؛ توقيع Release تخطّى لعدم توافر أسرار keystore.
+- **ملاحظات غير حاجبة:** 72 اختبار Python نجحوا مع تحذير deprecation واحد من Starlette/httpx. تحديث جدول Unicode من المصدر الرسمي لم يتاح في هذا التشغيل، فاستُخدم الجدول الاحتياطي المضمّن.
+- **قبل النشر:** ما زالت مطلوبة تجربة Docker/Chromium وجدار IPv4/IPv6 على VM مخصصة فعلية، واختبار APK على أجهزة Android حقيقية. قواعد Firestore في المستودع تحتاج نشرًا/تحققًا منفصلًا. ملف `pubspec.lock` ما زال يُمرّر بين وظائف CI كـ artifact ولم يُثبت بعد داخل المستودع؛ لذلك يلزم تثبيته لتجنب اختلاف حل الاعتماديات بين التشغيلات. نجاح CI لا يثبت خلو التطبيق من كل الثغرات.
 
 - Tightens the remote Chromium privacy boundary: every network request must stay on the exact original origin (scheme, host, and port). Cross-origin scripts, frames, API calls, and redirects are blocked before DNS; the dynamic result is marked partial when this affects rendering.
-- Adds throttling for invalid Bearer tokens, keeps valid-key access independent from the failed-auth bucket, hardens reverse-proxy response headers, and scans Python/Dart dependency manifests in CI with pinned pip-audit and OSV-Scanner workflows.
-- Preserves the existing app identity and features; see `SECURITY_HARDENING_REPORT_1.21.25_AR.md` for scope, test results, and deployment limitations.
-- GitHub Actions verification is recorded above for the previously verified commit. The current branch also contains additional regression fixes; its latest CI run must pass before those newer changes are treated as verified. Docker/Chromium runtime and host-firewall validation on a disposable Linux VM remain required before deployment.
+- Hardens HTTP redirects: custom headers are stripped when origin changes, and cross-origin redirects that preserve request bodies are refused.
+- Bounds network response size and total read time; cancels streams on timeout or overflow.
+- Keeps message text and OCR contents local, redacts URL paths and query values from shared reports, and preserves verdict-aware scan history.
+- Preserves the existing app identity and features; see `SECURITY_HARDENING_REPORT_1.21.25_AR.md` for scope and deployment limitations.
 
 ## Previous source candidate — 1.21.20+44
 - يزيل `.com` و`.app` من قائمة الامتدادات التنفيذية، ويكشف الملفات التنفيذية في معاملات تنزيل صريحة فقط مثل `download.php?file=update.apk`.
