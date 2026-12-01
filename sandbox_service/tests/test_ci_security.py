@@ -5,6 +5,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_ci_runs_python_vulnerability_audit_and_osv_before_apk_build():
     workflow = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
     assert 'pip-audit==2.10.1' in workflow
+    runtime = (ROOT / "sandbox_service/requirements.txt").read_text(encoding="utf-8")
+    development = (ROOT / "sandbox_service/requirements-dev.txt").read_text(encoding="utf-8")
+    assert "fastapi==0.165.0" in runtime
+    assert "starlette==1.10.0" in runtime
+    assert "pytest==9.0.3" in development
     assert 'google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1' in workflow
     assert 'download-artifact: pubspec-lock' in workflow
     assert 'needs: [verify, osv-scan]' in workflow
