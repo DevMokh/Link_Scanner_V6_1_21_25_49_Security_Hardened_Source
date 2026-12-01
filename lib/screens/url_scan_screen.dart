@@ -190,6 +190,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
         title: short,
         score: r.effectiveScore,
         time: DateTime.now(),
+        scanVerdict: r.verdict,
       ),
     );
   }
