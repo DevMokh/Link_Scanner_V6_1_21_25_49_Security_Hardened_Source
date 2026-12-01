@@ -430,7 +430,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 setState(() => _filter = _HistoryFilter.all);
                               },
                               icon: const Icon(Icons.restart_alt_rounded),
-                              label: Text(_t('إعادة ضبط الفلاتر', 'Reset filters')),
+                              label: Text(
+                                _t('إعادة ضبط الفلاتر', 'Reset filters'),
+                              ),
                             ),
                           ],
                         ),
@@ -490,7 +492,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 child: OutlinedButton.icon(
                                   onPressed: () => widget.onTab(1),
                                   style: outlineButtonStyle(),
-                                  icon: const Icon(Icons.link_rounded, size: 16),
+                                  icon: const Icon(
+                                    Icons.link_rounded,
+                                    size: 16,
+                                  ),
                                   label: Text(_t('فحص رابط', 'Scan URL')),
                                 ),
                               ),
@@ -499,8 +504,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 child: OutlinedButton.icon(
                                   onPressed: () => widget.onTab(2),
                                   style: outlineButtonStyle(),
-                                  icon: const Icon(Icons.message_outlined, size: 16),
-                                  label: Text(_t('تحليل رسالة', 'Scan message')),
+                                  icon: const Icon(
+                                    Icons.message_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    _t('تحليل رسالة', 'Scan message'),
+                                  ),
                                 ),
                               ),
                             ],
