@@ -100,6 +100,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
             : 'رسالة (${text.length} حرف)',
         score: r.effectiveScore,
         time: DateTime.now(),
+        scanVerdict: r.verdict,
       ),
     );
   }
