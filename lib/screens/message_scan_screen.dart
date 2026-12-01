@@ -145,10 +145,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                     const SizedBox(height: 3),
                     const Text(
                       'SMS أو واتساب أو بريد إلكتروني',
-                      style: TextStyle(
-                        color: C.textSecondary,
-                        fontSize: 11.5,
-                      ),
+                      style: TextStyle(color: C.textSecondary, fontSize: 11.5),
                     ),
                   ],
                 ),
