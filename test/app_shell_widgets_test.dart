@@ -212,10 +212,10 @@ void main() {
       'الألوان: Cyber-Glass داكن، وIndigo هو اللون الأساسي مع ألوان حالة مستقلة',
       () {
         expect(C.bg.computeLuminance(), lessThan(0.01));
-        expect(C.accent, const Color(0xFF6366F1));
+        expect(C.accent, const Color(0xFF7482FF));
         expect(C.accent.b, greaterThan(C.accent.g));
-        expect(C.surface2, const Color(0xFF0F172A));
-        expect(C.statusCyan, const Color(0xFF06B6D4));
+        expect(C.surface2, const Color(0xFF111B2A));
+        expect(C.statusCyan, const Color(0xFF58C5D6));
         expect(C.green.g, greaterThan(C.green.r));
         expect(C.green.g, greaterThan(C.green.b));
         expect(C.red.r, greaterThan(C.red.g));
@@ -225,7 +225,7 @@ void main() {
         expect(t.scaffoldBackgroundColor, C.bg);
         expect(t.colorScheme.primary, C.accent);
         expect(C.text, const Color(0xFFF8FAFC));
-        expect(C.muted, const Color(0xFF94A3B8));
+        expect(C.muted, const Color(0xFF9BAABD));
       },
     );
   });
