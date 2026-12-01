@@ -51,6 +51,18 @@ class _PageResponse {
   final bool truncated;
 }
 
+class _ExternalScriptResult {
+  const _ExternalScriptResult({
+    required this.code,
+    required this.truncated,
+    required this.incomplete,
+  });
+
+  final String code;
+  final bool truncated;
+  final bool incomplete;
+}
+
 class PageBehaviorInspector {
   PageBehaviorInspector._();
 
@@ -134,11 +146,14 @@ class PageBehaviorInspector {
           bytesRead: utf8.encode(browser.body).length,
           truncated: browser.truncated,
           supported: false,
-          complete: true,
+          complete: !browser.truncated,
+          error: browser.truncated
+              ? 'تم فحص جزء محدود فقط من الاستجابة؛ لم يكتمل فحص المحتوى.'
+              : null,
         );
       }
 
-      final externalScriptCode = await _fetchExternalScripts(
+      final externalScripts = await _fetchExternalScripts(
         client,
         uri,
         browser.body,
@@ -147,8 +162,16 @@ class PageBehaviorInspector {
       final findings = _analyzeHtml(
         browser.body,
         uri,
-        additionalJavaScript: externalScriptCode,
+        additionalJavaScript: externalScripts.code,
       );
+      if (externalScripts.incomplete || externalScripts.truncated) {
+        findings.add(const Finding(
+          code: 'external_script_inspection_incomplete',
+          severity: Severity.info,
+          title: 'تحليل بعض ملفات JavaScript الخارجية غير مكتمل',
+          detail: 'تعذر جلب كل ملفات JavaScript الخارجية أو تم قطع ملف بسبب حد الحجم/الوقت. قد تكون بعض المؤشرات غير ظاهرة.',
+        ));
+      }
       var automationStatus = browser.status;
       var differs = false;
       var challengeMismatch = false;
@@ -211,15 +234,19 @@ class PageBehaviorInspector {
         ));
       }
 
-      if (browser.truncated || secondTruncated) {
+      final contentTruncated = browser.truncated || secondTruncated ||
+          externalScripts.truncated;
+      if (browser.truncated || secondTruncated || externalScripts.truncated) {
         findings.add(const Finding(
           code: 'page_content_truncated',
           severity: Severity.info,
           title: 'تحليل محتوى الصفحة محدود بالحجم',
-          detail: 'تجاوزت الاستجابة حد القراءة الآمن. تم تحليل الجزء الأول فقط، لذلك قد تكون بعض السكربتات أو النماذج غير مرئية.',
+          detail: 'تجاوزت الصفحة أو أحد ملفات JavaScript حد القراءة الآمن. تم تحليل الجزء المتاح فقط، لذلك قد تكون بعض المؤشرات غير مرئية.',
         ));
       }
 
+      final inspectionIncomplete = differentialError != null ||
+          externalScripts.incomplete || contentTruncated;
       return PageBehaviorReport(
         url: uri.toString(),
         findings: List<Finding>.unmodifiable(findings),
@@ -227,10 +254,13 @@ class PageBehaviorInspector {
         automationStatus: automationStatus,
         contentType: browser.contentType.isNotEmpty ? browser.contentType : secondType,
         bytesRead: utf8.encode(browser.body).length + secondBytes,
-        truncated: browser.truncated || secondTruncated,
+        truncated: contentTruncated,
         supported: true,
-        complete: differentialError == null,
-        error: differentialError,
+        complete: !inspectionIncomplete,
+        error: differentialError ??
+            (inspectionIncomplete
+                ? 'بعض موارد الصفحة لم تُفحص بالكامل ضمن حدود الأمان والوقت.'
+                : null),
         behaviorDiffers: differs,
       );
     } on BlockedTargetException catch (e) {
@@ -258,32 +288,48 @@ class PageBehaviorInspector {
     }
   }
 
-  static Future<String> _fetchExternalScripts(
+  static Future<_ExternalScriptResult> _fetchExternalScripts(
     HttpClient client,
     Uri pageUri,
     String html,
     Duration Function() timeout,
   ) async {
     final sources = <Uri>{};
+    var incomplete = false;
+    var truncated = false;
     for (final match in _scriptTag.allMatches(html)) {
       final attrs = _attributes(match.group(1) ?? '');
       final src = attrs['src'];
       if (src == null || src.isEmpty) continue;
       final parsed = Uri.tryParse(src);
-      if (parsed == null) continue;
+      if (parsed == null) {
+        incomplete = true;
+        continue;
+      }
       final resolved = pageUri.resolveUri(parsed);
       // Fetch external source text only over TLS, never follow script redirects,
       // and never evaluate the returned content.
-      if (resolved.scheme != 'https' || resolved.host.isEmpty ||
-          resolved.toString().length > NetGuard.maxUrlLength) continue;
-      if (NetGuard.blockReason(resolved) != null) continue;
+      if (resolved.scheme != 'https' ||
+          resolved.host.isEmpty ||
+          resolved.toString().length > NetGuard.maxUrlLength ||
+          NetGuard.blockReason(resolved) != null) {
+        incomplete = true;
+        continue;
+      }
+      if (sources.contains(resolved)) continue;
+      if (sources.length >= _maxExternalScripts) {
+        incomplete = true;
+        break;
+      }
       sources.add(resolved);
-      if (sources.length >= _maxExternalScripts) break;
     }
 
     final collected = <String>[];
     for (final source in sources) {
-      if (timeout() <= const Duration(milliseconds: 100)) break;
+      if (timeout() <= const Duration(milliseconds: 100)) {
+        incomplete = true;
+        break;
+      }
       try {
         final request = await client.getUrl(source).timeout(timeout());
         request.followRedirects = false;
@@ -291,30 +337,51 @@ class PageBehaviorInspector {
         request.headers.set(HttpHeaders.acceptHeader, 'application/javascript,text/javascript,*/*;q=0.2');
         final response = await request.close().timeout(timeout());
         if (response.statusCode != 200) {
-          await response.drain<void>();
+          await response.listen((_) {}).cancel();
+          incomplete = true;
           continue;
         }
         final mime = response.headers.contentType?.mimeType.toLowerCase() ?? '';
         if (mime.contains('text/html') || mime.contains('application/xhtml')) {
-          await response.drain<void>();
+          await response.listen((_) {}).cancel();
+          incomplete = true;
           continue;
         }
         final bytes = <int>[];
-        await for (final chunk in response.timeout(timeout())) {
-          final remaining = _maxExternalScriptBytes - bytes.length;
-          if (chunk.length > remaining) {
-            if (remaining > 0) bytes.addAll(chunk.take(remaining));
-            break;
+        var scriptTruncated = false;
+        Future<void> readScriptBody() async {
+          await for (final chunk in response) {
+            final remaining = _maxExternalScriptBytes - bytes.length;
+            if (chunk.length > remaining) {
+              if (remaining > 0) bytes.addAll(chunk.take(remaining));
+              scriptTruncated = true;
+              break;
+            }
+            bytes.addAll(chunk);
+            if (bytes.length >= _maxExternalScriptBytes) {
+              scriptTruncated = true;
+              break;
+            }
           }
-          bytes.addAll(chunk);
-          if (bytes.length >= _maxExternalScriptBytes) break;
+        }
+
+        await readScriptBody().timeout(timeout());
+        if (scriptTruncated) {
+          truncated = true;
+          incomplete = true;
         }
         collected.add(utf8.decode(bytes, allowMalformed: true));
       } catch (_) {
-        // One failed third-party script must not stop inspection of the page.
+        // One failed third-party script must not stop inspection of the page,
+        // but the overall result must not claim that all page content was checked.
+        incomplete = true;
       }
     }
-    return collected.join('\n');
+    return _ExternalScriptResult(
+      code: collected.join('\\n'),
+      truncated: truncated,
+      incomplete: incomplete,
+    );
   }
 
   static Future<_PageResponse> _fetch(
@@ -332,19 +399,25 @@ class PageBehaviorInspector {
     final res = await req.close().timeout(timeout());
     final chunks = <int>[];
     var truncated = false;
-    await for (final chunk in res.timeout(timeout())) {
-      final remaining = _maxBytes - chunks.length;
-      if (chunk.length > remaining) {
-        if (remaining > 0) chunks.addAll(chunk.take(remaining));
-        truncated = true;
-        break;
-      }
-      chunks.addAll(chunk);
-      if (chunks.length >= _maxBytes) {
-        truncated = true;
-        break;
+    Future<void> readPageBody() async {
+      await for (final chunk in res) {
+        final remaining = _maxBytes - chunks.length;
+        if (chunk.length > remaining) {
+          if (remaining > 0) chunks.addAll(chunk.take(remaining));
+          truncated = true;
+          break;
+        }
+        chunks.addAll(chunk);
+        if (chunks.length >= _maxBytes) {
+          truncated = true;
+          break;
+        }
       }
     }
+
+    // Stream.timeout resets on every chunk; this Future timeout bounds the
+    // complete body read so a slow-trickle server cannot extend the scan.
+    await readPageBody().timeout(timeout());
     return _PageResponse(
       status: res.statusCode,
       body: utf8.decode(chunks, allowMalformed: true),
