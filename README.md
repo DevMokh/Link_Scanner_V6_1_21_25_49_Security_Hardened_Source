@@ -11,7 +11,7 @@
 - Tightens the remote Chromium privacy boundary: every network request must stay on the exact original origin (scheme, host, and port). Cross-origin scripts, frames, API calls, and redirects are blocked before DNS; the dynamic result is marked partial when this affects rendering.
 - Adds throttling for invalid Bearer tokens, keeps valid-key access independent from the failed-auth bucket, hardens reverse-proxy response headers, and scans Python/Dart dependency manifests in CI with pinned pip-audit and OSV-Scanner workflows.
 - Preserves the existing app identity and features; see `SECURITY_HARDENING_REPORT_1.21.25_AR.md` for scope, test results, and deployment limitations.
-- This is a source candidate only. Flutter/Dart, Docker/Chromium, live firewall tests, and online dependency databases were not available in the editing environment; GitHub Actions and a disposable Linux VM must pass before release.
+- GitHub Actions verification is recorded above for the previously verified commit. The current branch also contains additional regression fixes; its latest CI run must pass before those newer changes are treated as verified. Docker/Chromium runtime and host-firewall validation on a disposable Linux VM remain required before deployment.
 
 ## Previous source candidate — 1.21.20+44
 - يزيل `.com` و`.app` من قائمة الامتدادات التنفيذية، ويكشف الملفات التنفيذية في معاملات تنزيل صريحة فقط مثل `download.php?file=update.apk`.
