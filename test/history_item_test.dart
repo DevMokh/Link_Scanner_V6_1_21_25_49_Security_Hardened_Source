@@ -4,17 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final time = DateTime.utc(2026, 12, 1, 2, 30);
 
-  HistoryItem item({
-    required int score,
-    required Verdict verdict,
-  }) => HistoryItem(
-    id: 42,
-    kind: ScanKind.url,
-    title: 'example.org',
-    score: score,
-    time: time,
-    scanVerdict: verdict,
-  );
+  HistoryItem item({required int score, required Verdict verdict}) =>
+      HistoryItem(
+        id: 42,
+        kind: ScanKind.url,
+        title: 'example.org',
+        score: score,
+        time: time,
+        scanVerdict: verdict,
+      );
 
   test('history round-trip preserves a completed clean scan at score zero', () {
     final restored = HistoryItem.fromJson(

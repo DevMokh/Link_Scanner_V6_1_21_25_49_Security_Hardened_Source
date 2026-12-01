@@ -173,45 +173,42 @@ void main() {
     },
   );
 
-  test(
-    'يرفض تحويل GET الذي يحمل جسمًا عبر 307 إلى أصل مختلف',
-    () async {
-      final ctx = SecurityContext()
-        ..useCertificateChain('test/fixtures/test_cert.pem')
-        ..usePrivateKey('test/fixtures/test_key.pem');
-      final secondServer = await HttpServer.bindSecure(
-        InternetAddress.loopbackIPv4,
-        0,
-        ctx,
-      );
-      var secondHits = 0;
-      secondServer.listen((req) async {
-        secondHits++;
-        await req.drain();
-        req.response.statusCode = 200;
-        await req.response.close();
-      });
+  test('يرفض تحويل GET الذي يحمل جسمًا عبر 307 إلى أصل مختلف', () async {
+    final ctx = SecurityContext()
+      ..useCertificateChain('test/fixtures/test_cert.pem')
+      ..usePrivateKey('test/fixtures/test_key.pem');
+    final secondServer = await HttpServer.bindSecure(
+      InternetAddress.loopbackIPv4,
+      0,
+      ctx,
+    );
+    var secondHits = 0;
+    secondServer.listen((req) async {
+      secondHits++;
+      await req.drain();
+      req.response.statusCode = 200;
+      await req.response.close();
+    });
 
-      handler = (req) async {
-        await req.drain();
-        await redirect(
-          req,
-          'https://localhost:${secondServer.port}/capture',
-          code: 307,
-        );
-      };
-      try {
-        await expectLater(
-          httpRequest('GET', url('/submit'), body: 'private-get-body'),
-          throwsA(isA<HttpException>()),
-        );
-        expect(hits, 1);
-        expect(secondHits, 0);
-      } finally {
-        await secondServer.close(force: true);
-      }
-    },
-  );
+    handler = (req) async {
+      await req.drain();
+      await redirect(
+        req,
+        'https://localhost:${secondServer.port}/capture',
+        code: 307,
+      );
+    };
+    try {
+      await expectLater(
+        httpRequest('GET', url('/submit'), body: 'private-get-body'),
+        throwsA(isA<HttpException>()),
+      );
+      expect(hits, 1);
+      expect(secondHits, 0);
+    } finally {
+      await secondServer.close(force: true);
+    }
+  });
 
   test('لا يسرّب الترويسات إلى منفذ آخر على نفس المضيف', () async {
     final ctx = SecurityContext()

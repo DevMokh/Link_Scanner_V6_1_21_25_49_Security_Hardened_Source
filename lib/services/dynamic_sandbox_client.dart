@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../core/models.dart';
 
-
 /// Read a response stream under one absolute deadline and a strict byte cap.
 /// Stream.timeout() is intentionally avoided because it resets after each chunk.
 @visibleForTesting
@@ -31,7 +30,9 @@ Future<List<int>> readBoundedResponseForTesting(
       if (!hasNext) break;
       final chunk = iterator.current;
       if (bytes.length + chunk.length > maxBytes) {
-        throw const FormatException('Sandbox response exceeded the byte limit.');
+        throw const FormatException(
+          'Sandbox response exceeded the byte limit.',
+        );
       }
       bytes.addAll(chunk);
     }
@@ -219,7 +220,9 @@ class DynamicSandboxClient {
         return remaining > Duration.zero ? remaining : Duration.zero;
       }
 
-      final request = await client.postUrl(endpointUri).timeout(remainingTimeout());
+      final request = await client
+          .postUrl(endpointUri)
+          .timeout(remainingTimeout());
       request.followRedirects = false;
       request.headers.contentType = ContentType.json;
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');

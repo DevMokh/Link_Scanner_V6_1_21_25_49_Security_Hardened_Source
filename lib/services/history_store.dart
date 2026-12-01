@@ -53,9 +53,7 @@ class HistoryStore extends ChangeNotifier {
         for (final entry in decoded) {
           if (entry is! Map) continue;
           try {
-            loaded.add(
-              HistoryItem.fromJson(Map<String, dynamic>.from(entry)),
-            );
+            loaded.add(HistoryItem.fromJson(Map<String, dynamic>.from(entry)));
           } catch (_) {
             // Skip one malformed record without discarding valid history.
           }

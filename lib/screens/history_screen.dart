@@ -101,7 +101,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         return item.verdict == Verdict.confirmedThreat ||
             (item.verdict == Verdict.suspicious &&
                 (item.level == RiskLevel.high ||
-                item.level == RiskLevel.critical));
+                    item.level == RiskLevel.critical));
     }
   }
 

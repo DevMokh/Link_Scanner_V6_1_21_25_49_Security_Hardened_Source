@@ -40,41 +40,47 @@ void main() {
   });
 
 
-  test('response body has one total deadline against slow-drip chunks', () async {
-    final slowStream = Stream<List<int>>.periodic(
-      const Duration(milliseconds: 60),
-      (index) => <int>[index],
-    ).take(3);
+  test(
+    'response body has one total deadline against slow-drip chunks',
+    () async {
+      final slowStream = Stream<List<int>>.periodic(
+        const Duration(milliseconds: 60),
+        (index) => <int>[index],
+      ).take(3);
 
-    await expectLater(
-      readBoundedResponseForTesting(
-        slowStream,
-        maxBytes: 16,
-        timeout: const Duration(milliseconds: 100),
-      ),
-      throwsA(isA<TimeoutException>()),
-    );
-  });
+      await expectLater(
+        readBoundedResponseForTesting(
+          slowStream,
+          maxBytes: 16,
+          timeout: const Duration(milliseconds: 100),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    },
+  );
 
-  test('response body cancels its subscription when the byte cap is hit', () async {
-    final controller = StreamController<List<int>>();
-    var cancelled = false;
-    controller.onCancel = () {
-      cancelled = true;
-    };
+  test(
+    'response body cancels its subscription when the byte cap is hit',
+    () async {
+      final controller = StreamController<List<int>>();
+      var cancelled = false;
+      controller.onCancel = () {
+        cancelled = true;
+      };
 
-    final result = readBoundedResponseForTesting(
-      controller.stream,
-      maxBytes: 6,
-      timeout: const Duration(seconds: 1),
-    );
-    controller
-      ..add(List<int>.filled(4, 1))
-      ..add(List<int>.filled(4, 2));
+      final result = readBoundedResponseForTesting(
+        controller.stream,
+        maxBytes: 6,
+        timeout: const Duration(seconds: 1),
+      );
+      controller
+        ..add(List<int>.filled(4, 1))
+        ..add(List<int>.filled(4, 2));
 
-    await expectLater(result, throwsFormatException);
-    expect(cancelled, isTrue);
-  });
+      await expectLater(result, throwsFormatException);
+      expect(cancelled, isTrue);
+    },
+  );
 
   test('rejects unsupported schema and incomplete payload', () {
     expect(
