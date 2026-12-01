@@ -114,9 +114,13 @@ void main() {
 
   test('رد أكبر من الحد: يتم قطع الجسم عند الحد بالضبط', () async {
     handler = (req) async {
-      req.response.statusCode = 200;
-      req.response.write('x' * 5000);
-      await req.response.close();
+      try {
+        req.response.statusCode = 200;
+        req.response.write('x' * 5000);
+        await req.response.close();
+      } on SocketException {
+        // The client intentionally cancels once the configured byte cap is hit.
+      }
     };
     final r = await httpRequest('GET', url(), maxBytes: 1000);
     expect(r.truncated, isTrue);
