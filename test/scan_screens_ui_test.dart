@@ -36,8 +36,9 @@ HistoryItem _item(int id, String title, Verdict verdict) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    await HistoryStore.instance.clear();
   });
 
   testWidgets('message scan clearly states that message text stays local', (
@@ -48,7 +49,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.runAsync<void>(() => HistoryStore.instance.clear());
     await tester.pumpWidget(_app(const MessageScanScreen()));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -73,18 +73,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.runAsync<void>(() async {
-      await HistoryStore.instance.clear();
-      await HistoryStore.instance.add(
-        _item(1, 'partial.example', Verdict.partialScan),
-      );
-      await HistoryStore.instance.add(
-        _item(2, 'failed.example', Verdict.analysisFailed),
-      );
-      await HistoryStore.instance.add(
-        _item(3, 'clear.example', Verdict.noIndicators),
-      );
-    });
+    await HistoryStore.instance.add(
+      _item(1, 'partial.example', Verdict.partialScan),
+    );
+    await HistoryStore.instance.add(
+      _item(2, 'failed.example', Verdict.analysisFailed),
+    );
+    await HistoryStore.instance.add(
+      _item(3, 'clear.example', Verdict.noIndicators),
+    );
 
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
     await tester.pump(const Duration(milliseconds: 300));
@@ -107,7 +104,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.runAsync<void>(() => HistoryStore.instance.clear());
     final tabs = <int>[];
     await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
     await tester.pump(const Duration(milliseconds: 300));
