@@ -339,10 +339,9 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
 
   Widget _inputPanel() {
     return GlassCard(
-      padding: const EdgeInsets.all(17),
-      radius: 22,
-      borderColor: alpha(C.accentPrimary, 0.34),
-      glowColor: C.accentPrimary,
+      padding: const EdgeInsets.all(16),
+      radius: 18,
+      borderColor: alpha(C.accentPrimary, 0.22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -353,17 +352,14 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: <Color>[C.accent, C.accentDeep],
-                  ),
-                  borderRadius: BorderRadius.circular(7),
+                  color: alpha(C.accentPrimary, 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.28)),
                 ),
                 child: const Icon(
                   Icons.travel_explore_rounded,
-                  color: C.onAccent,
-                  size: 24,
+                  color: C.accentPrimary,
+                  size: 23,
                 ),
               ),
               const SizedBox(width: 12),
@@ -423,8 +419,8 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             builder: (context, value, _) {
               return Container(
                 decoration: BoxDecoration(
-                  color: C.bg,
-                  borderRadius: BorderRadius.circular(7),
+                  color: C.backgroundPrimary,
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: value.text.isNotEmpty
                         ? alpha(C.accent, 0.65)
@@ -473,7 +469,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             label: 'حلّل الرابط الآن',
             icon: Icons.radar_rounded,
             onPressed: _scan,
-            height: 54,
+            height: 52,
           ),
           const SizedBox(height: 10),
           Row(
