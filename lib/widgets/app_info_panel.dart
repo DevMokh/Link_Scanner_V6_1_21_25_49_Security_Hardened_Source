@@ -148,8 +148,8 @@ class AppInfoPanel extends StatelessWidget {
                 ),
               ),
               StatusBadge(
-                label: 'ENTERPRISE-GRADE',
-                color: C.accentPrimary,
+                label: 'PRIVACY FIRST',
+                color: C.statusCyan,
                 dot: false,
               ),
             ],
