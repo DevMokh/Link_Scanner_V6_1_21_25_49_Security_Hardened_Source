@@ -145,9 +145,10 @@ Future<HttpResult> httpRequest(
           // Header stripping alone is insufficient: 307/308 preserve the
           // method and body, which may contain credentials or private data.
           sendHeaders = null;
-          if (nextVerb != 'GET' && nextVerb != 'HEAD') {
+          if ((nextVerb != 'GET' && nextVerb != 'HEAD') ||
+              nextPayload != null) {
             throw const HttpException(
-              'cross-origin redirect preserving a non-read method was refused',
+              'cross-origin redirect preserving a request body or non-read method was refused',
             );
           }
         }
