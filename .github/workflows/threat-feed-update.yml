@@ -33,4 +33,5 @@ jobs:
       - name: Import OpenPhish and URLhaus indicators
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
         run: python scripts/import_threat_feeds.py
