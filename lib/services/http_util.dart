@@ -124,7 +124,21 @@ Future<HttpResult> httpRequest(
           throw const HttpException('redirect location too long');
         }
         final next = current.resolve(loc);
-        if (next.host != current.host) sendHeaders = null; // مفيش تسريب مفاتيح لمضيف تاني
+        final sameOrigin =
+            next.scheme.toLowerCase() == current.scheme.toLowerCase() &&
+            next.host.toLowerCase() == current.host.toLowerCase() &&
+            next.port == current.port;
+        if (!sameOrigin) {
+          // Never forward a request body (for example a submitted URL) to a
+          // different origin through 307/308. 301/302/303 switch a non-GET
+          // request to GET below and therefore discard the body before retry.
+          sendHeaders = null;
+          if (payload != null && code != 301 && code != 302 && code != 303) {
+            throw const HttpException(
+              'cross-origin redirect with a request body was refused',
+            );
+          }
+        }
         if (code == 301 || code == 302 || code == 303) {
           if (verb != 'GET' && verb != 'HEAD') verb = 'GET';
           payload = null;

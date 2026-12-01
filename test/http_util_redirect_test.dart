@@ -103,6 +103,21 @@ void main() {
     );
   });
 
+  test('يرفض تحويلة 307 لمضيف مختلف إذا كان الطلب يحمل جسمًا', () async {
+    handler = (req) => redirect(req, 'https://other.example/collect', code: 307);
+    await expectLater(
+      httpRequest(
+        'POST',
+        url('/submit'),
+        headers: const <String, String>{'content-type': 'application/x-www-form-urlencoded'},
+        body: 'url=https%3A%2F%2Fprivate.example%2Freset%3Ftoken%3Dsecret',
+      ),
+      throwsA(isA<HttpException>()),
+    );
+    // The redirect was received, but no request was sent to the other origin.
+    expect(hits, 1);
+  });
+
   test('حلقة تحويلات: بتقف عند الحد وبترمي استثناء', () async {
     handler = (req) => redirect(req, '/loop');
     await expectLater(
