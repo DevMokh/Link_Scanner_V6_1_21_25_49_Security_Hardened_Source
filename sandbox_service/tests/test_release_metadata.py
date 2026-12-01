@@ -15,7 +15,7 @@ def test_release_version_and_build_are_synchronized_across_app_metadata():
     assert f"const String kAppVersion = '{version}';" in app_info
     assert f"const int kAppBuild = {build};" in app_info
     assert re.search(
-        rf"^## Latest (?:CI-verified )?source candidate — {re.escape(version)}\\+{build}$",
+        rf"^## Latest (?:CI-verified )?source candidate — {re.escape(version)}\+{build}$",
         readme,
         re.M,
     ), "README release candidate heading must match the app version and build"
