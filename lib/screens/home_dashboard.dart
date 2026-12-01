@@ -203,10 +203,7 @@ class HomeDashboard extends StatelessWidget {
                   ],
                 ),
               ),
-              StatusBadge(
-                label: _t('محلي', 'ON-DEVICE'),
-                color: C.statusSafe,
-              ),
+              StatusBadge(label: _t('محلي', 'ON-DEVICE'), color: C.statusSafe),
             ],
           ),
           const SizedBox(height: 16),
@@ -232,10 +229,7 @@ class HomeDashboard extends StatelessWidget {
               Expanded(
                 child: Text(
                   _t('فحوصات محفوظة على جهازك', 'SCANS SAVED ON THIS DEVICE'),
-                  style: const TextStyle(
-                    color: C.textSecondary,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: C.textSecondary, fontSize: 10),
                 ),
               ),
               MonospaceText(
