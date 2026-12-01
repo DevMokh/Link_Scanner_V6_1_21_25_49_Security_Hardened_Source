@@ -458,6 +458,7 @@ class HomeDashboard extends StatelessWidget {
       ),
     );
   }
+
   Widget _tipCard() {
     return GlassCard(
       padding: const EdgeInsets.all(14),
