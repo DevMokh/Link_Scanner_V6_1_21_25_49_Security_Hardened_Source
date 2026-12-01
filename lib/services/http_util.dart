@@ -116,7 +116,9 @@ Future<HttpResult> httpRequest(
           code == 307 ||
           code == 308;
       if (follow && isRedirect && loc != null && loc.isNotEmpty) {
-        await res.drain<void>().timeout(slice());
+        // Redirect bodies are irrelevant; cancel instead of draining an
+        // attacker-controlled response that could be huge or slow.
+        await res.listen((_) {}).cancel();
         if (hop >= maxRedirects) {
           throw const HttpException('too many redirects');
         }
