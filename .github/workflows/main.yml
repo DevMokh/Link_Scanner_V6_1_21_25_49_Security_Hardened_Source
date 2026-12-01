@@ -302,7 +302,7 @@ jobs:
           cp android_overlay/AndroidManifest.xml "$APP/AndroidManifest.xml"
           mkdir -p "$APP/kotlin/com/company/linkscannerv8"
           cp android_overlay/MainActivity.kt "$APP/kotlin/com/company/linkscannerv8/MainActivity.kt"
-          cp android_overlay/TesseractOcr.kt "$APP/kotlin/com/cobrashield/cobra_shield/TesseractOcr.kt"
+          cp android_overlay/TesseractOcr.kt "$APP/kotlin/com/company/linkscannerv8/TesseractOcr.kt"
           cp android_overlay/proguard-rules.pro android/app/proguard-rules.pro
           for d in android_overlay/res/mipmap-*; do
             cp -r "$d" "$APP/res/"
