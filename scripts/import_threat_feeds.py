@@ -45,10 +45,11 @@ def valid_url(value: str) -> str | None:
             return None
         if parsed.username is not None or parsed.password is not None:
             return None
-        # Accessing .port validates malformed and out-of-range ports. Keep the
-        # same accepted port policy as the app's network guard.
+        # Accessing .port validates malformed and out-of-range ports.
+        # Feed ingestion keeps valid non-default ports as threat indicators;
+        # the app's stricter network policy is enforced separately at connect time.
         port = parsed.port
-        if port is not None and port not in (80, 443, 8080, 8443):
+        if port is not None and not 1 <= port <= 65535:
             return None
         if any(ord(ch) < 32 or ch.isspace() for ch in url):
             return None
