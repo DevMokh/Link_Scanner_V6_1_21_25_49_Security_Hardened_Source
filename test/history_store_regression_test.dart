@@ -10,7 +10,9 @@ void main() {
 
   final store = HistoryStore.instance;
 
-  test('repeated and concurrent loads do not duplicate history entries', () async {
+  test(
+    'repeated and concurrent loads do not duplicate history entries',
+    () async {
     SharedPreferences.setMockInitialValues({
       'cobra.history.v1': jsonEncode([
         {
@@ -30,10 +32,13 @@ void main() {
     expect(store.items, hasLength(1));
     expect(store.items.single.verdict, Verdict.partialScan);
 
-    await store.clear();
-  });
+      await store.clear();
+    },
+  );
 
-  test('partial verdict survives serialization without becoming a clean scan', () {
+  test(
+    'partial verdict survives serialization without becoming a clean scan',
+    () {
     final item = HistoryItem(
       id: 2,
       kind: ScanKind.url,
@@ -49,7 +54,9 @@ void main() {
     expect(restored.hasFinalScore, isFalse);
   });
 
-  test('legacy low-score records are not silently treated as clean', () {
+  test(
+    'legacy low-score records are not silently treated as clean',
+    () {
     final restored = HistoryItem.fromJson({
       'id': 3,
       'k': 1,
@@ -62,7 +69,9 @@ void main() {
     expect(restored.hasFinalScore, isFalse);
   });
 
-  test('completed no-indicator verdict remains distinguishable from partial', () {
+  test(
+    'completed no-indicator verdict remains distinguishable from partial',
+    () {
     final restored = HistoryItem.fromJson({
       'id': 4,
       'k': 0,
