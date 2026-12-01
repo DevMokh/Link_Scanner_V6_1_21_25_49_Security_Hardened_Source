@@ -126,6 +126,53 @@ void main() {
     expect(r.body.length, 1000);
   });
 
+  test(
+    'يرفض تحويل POST عبر 307 إلى أصل مختلف حتى لا يتسرب جسم الطلب',
+    () async {
+      final ctx = SecurityContext()
+        ..useCertificateChain('test/fixtures/test_cert.pem')
+        ..usePrivateKey('test/fixtures/test_key.pem');
+      final secondServer = await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        ctx,
+      );
+      var secondHits = 0;
+      secondServer.listen((req) async {
+        secondHits++;
+        await req.drain();
+        req.response.statusCode = 200;
+        await req.response.close();
+      });
+
+      handler = (req) async {
+        await req.drain();
+        await redirect(
+          req,
+          'https://localhost:${secondServer.port}/capture',
+          code: 307,
+        );
+      };
+      try {
+        await expectLater(
+          httpRequest(
+            'POST',
+            url('/submit'),
+            headers: const <String, String>{
+              'x-api-key': 'sensitive-test-value',
+            },
+            body: 'private-request-payload',
+          ),
+          throwsA(isA<HttpException>()),
+        );
+        expect(hits, 1);
+        expect(secondHits, 0);
+      } finally {
+        await secondServer.close(force: true);
+      }
+    },
+  );
+
   test('لا يسرّب الترويسات إلى منفذ آخر على نفس المضيف', () async {
     final ctx = SecurityContext()
       ..useCertificateChain('test/fixtures/test_cert.pem')
