@@ -39,7 +39,9 @@ class HistoryStore extends ChangeNotifier {
   Future<void> _loadFromStorage() async {
     try {
       // Do not race a read against writes already requested by this process.
+      final versionBeforeWait = _mutationVersion;
       await _saveQueue;
+      if (versionBeforeWait != _mutationVersion) return;
       final versionAtReadStart = _mutationVersion;
       final preferences = await SharedPreferences.getInstance();
       final raw = preferences.getString(_key);
