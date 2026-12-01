@@ -17,17 +17,27 @@ class StatsCard extends StatelessWidget {
     var high = 0;
     var urls = 0;
     var msgs = 0;
+    var incomplete = 0;
     for (final it in items) {
-      switch (it.level) {
-        case RiskLevel.low:
+      switch (it.verdict) {
+        case Verdict.noIndicators:
           low++;
           break;
-        case RiskLevel.medium:
-          mid++;
+        case Verdict.suspicious:
+          if (it.level == RiskLevel.medium) {
+            mid++;
+          } else {
+            high++;
+          }
           break;
-        case RiskLevel.high:
-        case RiskLevel.critical:
+        case Verdict.confirmedThreat:
           high++;
+          break;
+        case Verdict.partialScan:
+        case Verdict.insufficient:
+        case Verdict.invalidInput:
+        case Verdict.analysisFailed:
+          incomplete++;
           break;
       }
       if (it.kind == ScanKind.url) {
@@ -77,8 +87,8 @@ class StatsCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   blocked == 0
-                      ? 'فحصت $total ولا حاجة مريبة'
-                      : 'كشفت $blocked حاجة مريبة من أصل $total',
+                      ? 'فحصت $total - لا مؤشرات في النتائج المكتملة'
+                      : 'كشفت $blocked نتيجة مريبة من أصل $total',
                   style: const TextStyle(
                     color: C.text,
                     fontWeight: FontWeight.w800,
@@ -96,15 +106,17 @@ class StatsCard extends StatelessWidget {
                 bar(C.green, low),
                 bar(C.amber, mid),
                 bar(C.red, high),
+                bar(C.muted, incomplete),
               ],
             ),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              stat('نظيف', low, C.green),
+              stat('لا مؤشرات', low, C.green),
               stat('مشبوه', mid, C.amber),
               stat('خطير', high, C.red),
+              stat('غير مكتمل', incomplete, C.muted),
             ],
           ),
           const SizedBox(height: 10),
