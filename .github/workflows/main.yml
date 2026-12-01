@@ -123,7 +123,28 @@ jobs:
 
       # التحقق من تنسيق الملفات المحفوظة دون تعديلها داخل runner.
       - name: Verify Dart formatting
+        id: dart_format
         run: dart format --output=none --set-exit-if-changed lib test tool
+
+      # عند فشل التنسيق نُخرج patch تشخيصيًا كـ artifact؛ لا نعدّل ملفات المستودع
+      # ولا نتجاوز بوابة التنسيق. هذا يسهل مراجعة الإصلاحات من الهاتف.
+      - name: Capture Dart formatting patch
+        if: failure() && steps.dart_format.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          dart format lib test tool
+          git diff --binary -- lib test tool > build/dart-format.patch
+          test -s build/dart-format.patch
+
+      - name: Upload Dart formatting patch
+        if: failure() && steps.dart_format.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dart-format-patch
+          path: build/dart-format.patch
+          if-no-files-found: error
+          retention-days: 3
 
       # إلزامي: أخطاء وتحذيرات بتوقف البناء. (--no-fatal-infos بس: الملاحظات الأسلوبية بتظهر في اللوج
       # ومبتوقفش، لكن مفيش أي إخفاء للتحذيرات.)
