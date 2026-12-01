@@ -50,7 +50,7 @@ SecurityContext? httpSecurityContextForTesting;
 /// التحويلات (3xx) بتتتبع يدويًا (حتى [maxRedirects]) وكل وجهة بتتفحص قبل الاتصال: https فقط،
 /// بدون user@، وبدون عنوان داخلي/محلي ([NetGuard.blockReason])، والاتصال نفسه مثبّت على
 /// العنوان اللي اتحقق منه ([NetGuard.pinnedClient]). عند تغيير الأصل تُحذف الترويسات المخصصة،
-/// وأي تحويلة تحافظ على طريقة غير GET/HEAD تُرفض حتى لا يتسرب جسم POST/PUT إلى مضيف آخر.
+/// وأي تحويلة تحفظ جسم الطلب أو طريقة غير GET/HEAD تُرفض حتى لا يتسرب محتوى الطلب إلى مضيف آخر.
 /// المهلة [timeout] لكل خطوة، و[totalTimeout] للعملية كلها.
 Future<HttpResult> httpRequest(
   String method,
