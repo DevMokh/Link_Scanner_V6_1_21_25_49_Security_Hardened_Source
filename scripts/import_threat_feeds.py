@@ -16,19 +16,22 @@ from datetime import datetime, timedelta, timezone
 from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
 
-OPENPHISH_URL = "https://openphish.com/feed.txt"
-URLHAUS_URL = "https://urlhaus.abuse.ch/downloads/csv_recent/"
+OPENPHISH_URLS = (
+    "https://openphish.com/feed.txt",
+    "https://raw.githubusercontent.com/openphish/public_feed/main/feed.txt",
+)
+URLHAUS_EXPORT = "https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/recent.csv"
 MAX_FEED_BYTES = 20 * 1024 * 1024
 MAX_URL_LENGTH = 8192
 BATCH_SIZE = 400
 
 
 def fetch_text(url: str) -> str:
-    request = Request(url, headers={"User-Agent": "LinkScanner-ThreatFeed/1.0"})
+    request = Request(url, headers={"User-Agent": "LinkScanner-ThreatFeed/1.1"})
     with urlopen(request, timeout=45) as response:
         raw = response.read(MAX_FEED_BYTES + 1)
     if len(raw) > MAX_FEED_BYTES:
-        raise RuntimeError(f"Feed exceeded {MAX_FEED_BYTES} bytes: {url}")
+        raise RuntimeError(f"Feed exceeded {MAX_FEED_BYTES} bytes")
     return raw.decode("utf-8-sig", errors="replace")
 
 
@@ -42,8 +45,6 @@ def valid_url(value: str) -> str | None:
             return None
         if parsed.username is not None or parsed.password is not None:
             return None
-        # Reject control characters and whitespace rather than silently changing
-        # the value: the client hashes the exact trimmed URL.
         if any(ord(ch) < 32 or ch.isspace() for ch in url):
             return None
         return url
@@ -54,39 +55,81 @@ def valid_url(value: str) -> str | None:
 def collect() -> dict[str, dict]:
     items: dict[str, dict] = {}
     now = datetime.now(timezone.utc)
+    successful_sources: list[str] = []
+    errors: list[str] = []
 
-    # OpenPhish community feed: one phishing URL per line.
-    openphish = fetch_text(OPENPHISH_URL)
-    for line in openphish.splitlines():
-        url = valid_url(line)
-        if url:
-            items[url] = {
-                "source": "OpenPhish Community Feed",
-                "threatType": "phishing",
-                "confidence": 0.90,
-                "expiresAt": now + timedelta(days=3),
-            }
+    # OpenPhish community feed. Try the official endpoint, then its public
+    # GitHub mirror if the primary endpoint is unavailable.
+    openphish_text = None
+    for feed_url in OPENPHISH_URLS:
+        try:
+            openphish_text = fetch_text(feed_url)
+            if openphish_text.strip():
+                successful_sources.append("OpenPhish Community Feed")
+                break
+        except Exception as exc:
+            errors.append(f"OpenPhish endpoint failed ({feed_url}): {exc}")
+    if openphish_text:
+        for line in openphish_text.splitlines():
+            url = valid_url(line)
+            if url:
+                items[url] = {
+                    "source": "OpenPhish Community Feed",
+                    "threatType": "phishing",
+                    "confidence": 0.90,
+                    "expiresAt": now + timedelta(days=3),
+                }
+    else:
+        print("WARNING: OpenPhish feed unavailable.", file=sys.stderr)
 
-    # URLhaus recent CSV. Its first line is a comment; DictReader handles
-    # the documented CSV header after it is removed.
-    urlhaus = fetch_text(URLHAUS_URL)
-    csv_text = "\n".join(
-        line for line in urlhaus.splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
+    # URLhaus retired its unauthenticated CSV download. Its current export
+    # requires a free abuse.ch Auth-Key stored separately in GitHub Secrets.
+    urlhaus_key = os.environ.get("URLHAUS_AUTH_KEY", "").strip()
+    if not urlhaus_key:
+        print(
+            "WARNING: URLhaus skipped: add the separate GitHub secret "
+            "URLHAUS_AUTH_KEY to enable this source.",
+            file=sys.stderr,
+        )
+    else:
+        try:
+            urlhaus_text = fetch_text(URLHAUS_EXPORT.format(auth_key=urlhaus_key))
+            csv_text = "\\n".join(
+                line for line in urlhaus_text.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            )
+            reader = csv.DictReader(io.StringIO(csv_text))
+            count_before = len(items)
+            for row in reader:
+                url = valid_url(row.get("url", ""))
+                if not url:
+                    continue
+                items[url] = {
+                    "source": "abuse.ch URLhaus",
+                    "threatType": "malware",
+                    "confidence": 0.95,
+                    "expiresAt": now + timedelta(days=7),
+                }
+            successful_sources.append("abuse.ch URLhaus")
+            print(
+                f"URLhaus parsed {len(items) - count_before} new unique URLs "
+                "(including overlaps may be fewer)."
+            )
+        except Exception as exc:
+            errors.append(f"URLhaus feed failed: {exc}")
+            print(f"WARNING: URLhaus feed unavailable: {exc}", file=sys.stderr)
+
+    if not successful_sources:
+        details = "; ".join(errors) if errors else "No feed returned data."
+        raise RuntimeError(f"All threat feeds failed. {details}")
+    if not items:
+        raise RuntimeError("Threat feeds responded, but no valid URLs were collected.")
+
+    print(
+        "Feed collection summary: "
+        + ", ".join(successful_sources)
+        + f"; unique indicators={len(items)}"
     )
-    reader = csv.DictReader(io.StringIO(csv_text))
-    for row in reader:
-        url = valid_url(row.get("url", ""))
-        if not url:
-            continue
-        threat = (row.get("threat") or "malware").strip().lower()
-        items[url] = {
-            "source": "abuse.ch URLhaus",
-            "threatType": "malware",
-            "confidence": 0.95,
-            "expiresAt": now + timedelta(days=7),
-        }
-
     return items
 
 
@@ -97,13 +140,18 @@ def main() -> int:
         return 2
 
     try:
-        from firebase_admin import credentials, firestore, initialize_app
         service_account = json.loads(secret)
+        from firebase_admin import credentials, firestore, initialize_app
         initialize_app(credentials.Certificate(service_account))
         db = firestore.client()
+    except Exception as exc:
+        print(f"ERROR: Firebase initialization failed: {exc}", file=sys.stderr)
+        return 1
+
+    try:
         indicators = collect()
     except Exception as exc:
-        print(f"ERROR: feed collection or Firebase initialization failed: {exc}", file=sys.stderr)
+        print(f"ERROR: threat feed collection failed: {exc}", file=sys.stderr)
         return 1
 
     now = datetime.now(timezone.utc)
@@ -136,7 +184,7 @@ def main() -> int:
         "unique_urls": len(indicators),
         "written_documents": written,
         "collection": "threat_indicators",
-        "sources": ["OpenPhish Community Feed", "abuse.ch URLhaus"],
+        "sources": sorted({item["source"] for item in indicators.values()}),
         "raw_urls_stored": False,
         "finished_at": now.isoformat(),
     }, ensure_ascii=False, indent=2))
