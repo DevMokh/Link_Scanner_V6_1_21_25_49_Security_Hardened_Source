@@ -100,7 +100,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       case _HistoryFilter.malicious:
         return item.verdict == Verdict.confirmedThreat ||
             (item.verdict == Verdict.suspicious &&
-                (item.level == RiskLevel.high || item.level == RiskLevel.critical));
+                (item.level == RiskLevel.high ||
+                item.level == RiskLevel.critical));
     }
   }
 
@@ -142,9 +143,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _export(List<HistoryItem> items) async {
     final buffer = StringBuffer('سجل فحوصات كاشف الروابط | Link Scanner\n\n');
     for (final item in items) {
+      final verdictLabel = _historyLabel(item);
+      final scoreLabel = item.hasFinalScore
+          ? '${item.score}/100 ($verdictLabel)'
+          : verdictLabel;
       buffer.writeln(
         '${fmtTime(item.time)} - ${item.kind == ScanKind.url ? 'رابط' : 'رسالة'} - '
-        '${item.hasFinalScore ? '${item.score}/100' : _historyLabel(item)} - ${_historyLabel(item)} - ${item.title}',
+        '$scoreLabel - ${item.title}',
       );
     }
     buffer.writeln(
