@@ -8,12 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(Widget child) {
-  return MaterialApp(
-    theme: buildTheme(),
-    locale: const Locale('ar'),
-    home: Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(body: child),
+  // These tests assert content and callbacks, not animation timing.
+  return TickerMode(
+    enabled: false,
+    child: MaterialApp(
+      theme: buildTheme(),
+      locale: const Locale('ar'),
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(body: child),
+      ),
     ),
   );
 }
@@ -32,9 +36,8 @@ HistoryItem _item(int id, String title, Verdict verdict) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() async {
+  setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await HistoryStore.instance.clear();
   });
 
   testWidgets('message scan clearly states that message text stays local', (
@@ -45,7 +48,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await tester.runAsync<void>(() => HistoryStore.instance.clear());
     await tester.pumpWidget(_app(const MessageScanScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(
       find.text(
@@ -68,20 +73,21 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await HistoryStore.instance.add(
-      _item(1, 'partial.example', Verdict.partialScan),
-    );
-    await HistoryStore.instance.add(
-      _item(2, 'failed.example', Verdict.analysisFailed),
-    );
-    await HistoryStore.instance.add(
-      _item(3, 'clear.example', Verdict.noIndicators),
-    );
+    await tester.runAsync<void>(() async {
+      await HistoryStore.instance.clear();
+      await HistoryStore.instance.add(
+        _item(1, 'partial.example', Verdict.partialScan),
+      );
+      await HistoryStore.instance.add(
+        _item(2, 'failed.example', Verdict.analysisFailed),
+      );
+      await HistoryStore.instance.add(
+        _item(3, 'clear.example', Verdict.noIndicators),
+      );
+    });
 
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
-    // HistoryScreen contains visual surfaces that may keep scheduling frames;
-    // these assertions need only the initial frame and one state-update frame.
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
 
     final filter = find.text('يحتاج مراجعة');
     expect(filter, findsOneWidget);
@@ -101,15 +107,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await tester.runAsync<void>(() => HistoryStore.instance.clear());
     final tabs = <int>[];
     await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.text('فحص رابط'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(tabs, <int>[1]);
     await tester.tap(find.text('تحليل رسالة'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(tabs, <int>[1, 2]);
   });
 }
