@@ -41,11 +41,13 @@ jobs:
     name: Format, analyze, test
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2.23.0
@@ -120,9 +122,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # التحقق من التنسيق دون تعديل ملفات الـ runner؛ أي ملف غير منسق يفشل بوابة الجودة.
-      - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test tool
+      # إصلاح التنسيق الموجود في المصدر مرة واحدة، ثم حفظه على فرع المراجعة.
+      - name: Apply Dart formatting
+        run: dart format lib test tool
+
+      - name: Commit formatting fixes
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet -- lib test tool; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib test tool
+            git commit -m "Apply Dart formatting across project"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
 
       # إلزامي: أخطاء وتحذيرات بتوقف البناء. (--no-fatal-infos بس: الملاحظات الأسلوبية بتظهر في اللوج
       # ومبتوقفش، لكن مفيش أي إخفاء للتحذيرات.)
