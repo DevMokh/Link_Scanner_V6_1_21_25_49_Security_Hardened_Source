@@ -77,9 +77,13 @@ void main() {
       responseBody = '<html><body>ok</body></html>';
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
-        request.response.headers.contentType = ContentType.html;
-        request.response.write(responseBody);
-        await request.response.close();
+        try {
+          request.response.headers.contentType = ContentType.html;
+          request.response.write(responseBody);
+          await request.response.close();
+        } on SocketException {
+          // The inspector intentionally cancels oversized responses early.
+        }
       });
     });
 
