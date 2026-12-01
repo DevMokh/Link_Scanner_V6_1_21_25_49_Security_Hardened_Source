@@ -195,18 +195,22 @@ class AppDrawer extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 7),
-                            const Text(
-                              'LOCAL-FIRST ANALYSIS',
-                              style: TextStyle(
-                                color: C.statusSafe,
-                                fontSize: 9,
-                                fontFamily: 'monospace',
-                                fontWeight: FontWeight.w900,
+                            Expanded(
+                              child: Text(
+                                'LOCAL-FIRST ANALYSIS',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: C.statusSafe,
+                                  fontSize: 9,
+                                  fontFamily: 'monospace',
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Text(
-                              'v$kAppVersion',
+                              'v$kAppVersion ($kAppBuild)',
                               style: const TextStyle(
                                 color: C.muted,
                                 fontSize: 9,
