@@ -25,12 +25,13 @@ class HttpResult {
 
 /// بديل للشبكة في الاختبارات فقط: لو اتحدد، [httpRequest] بيستدعيه بدل ما يتصل بالإنترنت.
 /// (بعد التحقق من https عشان الاختبارات تغطي القاعدة دي كمان).
-typedef HttpOverride = Future<HttpResult> Function(
-  String method,
-  Uri uri, {
-  Map<String, String>? headers,
-  String? body,
-});
+typedef HttpOverride =
+    Future<HttpResult> Function(
+      String method,
+      Uri uri, {
+      Map<String, String>? headers,
+      String? body,
+    });
 
 @visibleForTesting
 HttpOverride? httpOverride;
@@ -87,7 +88,7 @@ Future<HttpResult> httpRequest(
     var verb = method;
     var payload = body;
     var sendHeaders = headers;
-    for (var hop = 0;; hop++) {
+    for (var hop = 0; ; hop++) {
       if (!current.isScheme('https')) {
         throw const HttpException('redirect to a non-https URL was refused');
       }
@@ -110,7 +111,8 @@ Future<HttpResult> httpRequest(
       final res = await req.close().timeout(slice());
       final code = res.statusCode;
       final loc = res.headers.value(HttpHeaders.locationHeader);
-      final isRedirect = code == 301 ||
+      final isRedirect =
+          code == 301 ||
           code == 302 ||
           code == 303 ||
           code == 307 ||
@@ -129,7 +131,8 @@ Future<HttpResult> httpRequest(
         // Treat scheme, host, and port as one security origin. A redirect to
         // another port on the same hostname is a different service and must
         // not receive API keys or other caller-supplied headers.
-        final sameOrigin = next.scheme.toLowerCase() == current.scheme.toLowerCase() &&
+        final sameOrigin =
+            next.scheme.toLowerCase() == current.scheme.toLowerCase() &&
             next.host.toLowerCase() == current.host.toLowerCase() &&
             next.port == current.port;
         if (!sameOrigin) sendHeaders = null;

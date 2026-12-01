@@ -40,18 +40,26 @@ class BatchInput {
 
   /// أي بادئة URI صريحة، حتى لو كانت غير مدعومة أو خطيرة مثل javascript: وdata:.
   /// التحقق من صلاحيتها يتم لاحقًا داخل UrlAnalyzer/UrlValidator.
-  static final RegExp _schemeLike =
-      RegExp(r'^[a-z][a-z0-9+.-]*:', caseSensitive: false);
-  static final RegExp _windowsDrivePath =
-      RegExp(r'^[a-z]:[\\/]', caseSensitive: false);
+  static final RegExp _schemeLike = RegExp(
+    r'^[a-z][a-z0-9+.-]*:',
+    caseSensitive: false,
+  );
+  static final RegExp _windowsDrivePath = RegExp(
+    r'^[a-z]:[\\/]',
+    caseSensitive: false,
+  );
 
   /// مضيف رقمي بدون نقط (0x7f000001 أو 3232235777) متبوع بمسار أو منفذ.
-  static final RegExp _hexHost =
-      RegExp(r'^0x[0-9a-f]{6,8}(?:[/:?#\\]|$)', caseSensitive: false);
+  static final RegExp _hexHost = RegExp(
+    r'^0x[0-9a-f]{6,8}(?:[/:?#\\]|$)',
+    caseSensitive: false,
+  );
   static final RegExp _decimalHost = RegExp(r'^\d{8,10}[/:?#\\]');
 
-  static final RegExp _emailShape =
-      RegExp(r'^[^\s@/:\\?#]+@[^\s@/:\\?#]+\.[a-z]{2,}$', caseSensitive: false);
+  static final RegExp _emailShape = RegExp(
+    r'^[^\s@/:\\?#]+@[^\s@/:\\?#]+\.[a-z]{2,}$',
+    caseSensitive: false,
+  );
 
   /// إيميل حقيقي (ahmed@gmail.com). لو الجزء قبل @ مكتوب كاسم موقع (paypal.com@evil.com)
   /// فده رابط مموّه مش إيميل.
@@ -90,10 +98,10 @@ class BatchInput {
       final open = ch == ')'
           ? '('
           : ch == ']'
-              ? '['
-              : ch == '}'
-                  ? '{'
-                  : null;
+          ? '['
+          : ch == '}'
+          ? '{'
+          : null;
       if (open != null && _count(tok, end, ch) > _count(tok, end, open)) {
         end--;
         continue;

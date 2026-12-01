@@ -56,14 +56,18 @@ class NetworkIntelligence {
     final uri = Uri.tryParse(rawUrl);
     if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
       return NetworkIntelligenceReport(
-        host: '', addresses: const <String>[], findings: const <Finding>[],
+        host: '',
+        addresses: const <String>[],
+        findings: const <Finding>[],
         error: 'عنوان الوجهة غير صالح.',
       );
     }
     final blocked = NetGuard.blockReason(uri);
     if (blocked != null) {
       return NetworkIntelligenceReport(
-        host: uri.host, addresses: const <String>[], findings: const <Finding>[],
+        host: uri.host,
+        addresses: const <String>[],
+        findings: const <Finding>[],
         error: 'منع NetGuard فحص الشبكة: $blocked',
       );
     }
@@ -75,6 +79,7 @@ class NetworkIntelligence {
       if (left <= Duration.zero) return const Duration(milliseconds: 1);
       return left < _timeout ? left : _timeout;
     }
+
     List<InternetAddress> resolved;
     try {
       resolved = await InternetAddress.lookup(uri.host).timeout(slice());
@@ -82,18 +87,25 @@ class NetworkIntelligence {
       NetGuard.pickSafeAddress(resolved);
     } on BlockedTargetException catch (e) {
       return NetworkIntelligenceReport(
-        host: uri.host, addresses: const <String>[], findings: const <Finding>[],
+        host: uri.host,
+        addresses: const <String>[],
+        findings: const <Finding>[],
         error: 'منع NetGuard عنوان DNS: ${e.reason}',
       );
     } catch (_) {
       return NetworkIntelligenceReport(
-        host: uri.host, addresses: const <String>[], findings: const <Finding>[],
+        host: uri.host,
+        addresses: const <String>[],
+        findings: const <Finding>[],
         error: 'تعذر حل اسم الموقع عبر DNS. لا يعني ذلك أنه آمن أو ضار.',
       );
     }
 
     final safeAddress = NetGuard.pickSafeAddress(resolved);
-    final addresses = resolved.map((a) => a.address).toSet().toList(growable: false);
+    final addresses = resolved
+        .map((a) => a.address)
+        .toSet()
+        .toList(growable: false);
     final network = await _lookupRipe(safeAddress.address, slice);
     String? certSubject;
     String? certIssuer;
@@ -121,67 +133,92 @@ class NetworkIntelligence {
           certEnd = certificate.endValidity;
           final now = DateTime.now().toUtc();
           if (certEnd.isBefore(now) || certStart.isAfter(now)) {
-            findings.add(Finding(
-              code: 'tls_certificate_validity',
-              severity: Severity.warn,
-              title: 'شهادة TLS خارج فترة الصلاحية',
-              detail: 'فترة الشهادة من ${certStart.toIso8601String()} إلى ${certEnd.toIso8601String()}. تحقق من إعداد الموقع قبل إدخال بيانات.',
-            ));
+            findings.add(
+              Finding(
+                code: 'tls_certificate_validity',
+                severity: Severity.warn,
+                title: 'شهادة TLS خارج فترة الصلاحية',
+                detail:
+                    'فترة الشهادة من ${certStart.toIso8601String()} إلى ${certEnd.toIso8601String()}. تحقق من إعداد الموقع قبل إدخال بيانات.',
+              ),
+            );
           } else {
-            findings.add(const Finding(
-              code: 'tls_certificate_present',
-              severity: Severity.info,
-              title: 'تم التحقق من مصافحة TLS',
-              detail: 'اكتملت مصافحة TLS وتحقق النظام من الشهادة. وجود شهادة صالحة لا يثبت أن محتوى الموقع آمن.',
-            ));
+            findings.add(
+              const Finding(
+                code: 'tls_certificate_present',
+                severity: Severity.info,
+                title: 'تم التحقق من مصافحة TLS',
+                detail:
+                    'اكتملت مصافحة TLS وتحقق النظام من الشهادة. وجود شهادة صالحة لا يثبت أن محتوى الموقع آمن.',
+              ),
+            );
           }
         }
       } on TlsException catch (e) {
-        findings.add(Finding(
-          code: 'tls_handshake_failed',
-          severity: Severity.warn,
-          title: 'تعذر التحقق من شهادة TLS',
-          detail: 'فشلت مصافحة TLS أو مطابقة الشهادة: ${e.message}. هذا يحتاج حذرًا لكنه ليس دليل تصيّد بمفرده.',
-        ));
+        findings.add(
+          Finding(
+            code: 'tls_handshake_failed',
+            severity: Severity.warn,
+            title: 'تعذر التحقق من شهادة TLS',
+            detail:
+                'فشلت مصافحة TLS أو مطابقة الشهادة: ${e.message}. هذا يحتاج حذرًا لكنه ليس دليل تصيّد بمفرده.',
+          ),
+        );
       } on SocketException catch (e) {
-        findings.add(Finding(
-          code: 'tls_connection_unavailable',
-          severity: Severity.info,
-          title: 'تعذر إكمال فحص TLS',
-          detail: 'تعذر فتح اتصال TLS: ${e.message}. قد يكون المنفذ مغلقًا أو الموقع غير متاح.',
-        ));
+        findings.add(
+          Finding(
+            code: 'tls_connection_unavailable',
+            severity: Severity.info,
+            title: 'تعذر إكمال فحص TLS',
+            detail:
+                'تعذر فتح اتصال TLS: ${e.message}. قد يكون المنفذ مغلقًا أو الموقع غير متاح.',
+          ),
+        );
       } on TimeoutException {
-        findings.add(const Finding(
-          code: 'tls_probe_timeout',
-          severity: Severity.info,
-          title: 'انتهت مهلة فحص TLS',
-          detail: 'لم تكتمل مصافحة TLS ضمن المهلة. لا يمكن استنتاج الأمان أو الضرر من ذلك.',
-        ));
+        findings.add(
+          const Finding(
+            code: 'tls_probe_timeout',
+            severity: Severity.info,
+            title: 'انتهت مهلة فحص TLS',
+            detail:
+                'لم تكتمل مصافحة TLS ضمن المهلة. لا يمكن استنتاج الأمان أو الضرر من ذلك.',
+          ),
+        );
       } catch (_) {
-        findings.add(const Finding(
-          code: 'tls_probe_unknown',
-          severity: Severity.info,
-          title: 'تعذر قراءة تفاصيل TLS',
-          detail: 'اكتمل حل DNS لكن تعذر جمع تفاصيل الشهادة في هذه المحاولة.',
-        ));
+        findings.add(
+          const Finding(
+            code: 'tls_probe_unknown',
+            severity: Severity.info,
+            title: 'تعذر قراءة تفاصيل TLS',
+            detail: 'اكتمل حل DNS لكن تعذر جمع تفاصيل الشهادة في هذه المحاولة.',
+          ),
+        );
       } finally {
-        try { secure?.destroy(); } catch (_) {}
-        try { raw?.destroy(); } catch (_) {}
+        try {
+          secure?.destroy();
+        } catch (_) {}
+        try {
+          raw?.destroy();
+        } catch (_) {}
       }
     }
 
-    if (network.asn != null || network.prefix != null || network.holder != null) {
-      findings.add(Finding(
-        code: 'network_registration_context',
-        severity: Severity.info,
-        title: 'تم جمع بيانات شبكة الوجهة',
-        detail: <String>[
-          if (network.asn != null) 'ASN ${network.asn}',
-          if (network.prefix != null) 'Prefix ${network.prefix}',
-          if (network.holder != null) network.holder!,
-          if (network.country != null) 'الدولة ${network.country}',
-        ].join(' • '),
-      ));
+    if (network.asn != null ||
+        network.prefix != null ||
+        network.holder != null) {
+      findings.add(
+        Finding(
+          code: 'network_registration_context',
+          severity: Severity.info,
+          title: 'تم جمع بيانات شبكة الوجهة',
+          detail: <String>[
+            if (network.asn != null) 'ASN ${network.asn}',
+            if (network.prefix != null) 'Prefix ${network.prefix}',
+            if (network.holder != null) network.holder!,
+            if (network.country != null) 'الدولة ${network.country}',
+          ].join(' • '),
+        ),
+      );
     }
 
     return NetworkIntelligenceReport(
@@ -211,7 +248,11 @@ class NetworkIntelligence {
     try {
       final response = await httpRequest(
         'GET',
-        Uri.https('stat.ripe.net', '/data/network-info/data.json', <String, String>{'resource': ip}),
+        Uri.https(
+          'stat.ripe.net',
+          '/data/network-info/data.json',
+          <String, String>{'resource': ip},
+        ),
         headers: const <String, String>{'accept': 'application/json'},
         timeout: timeout(),
         totalTimeout: timeout(),
@@ -229,7 +270,10 @@ class NetworkIntelligence {
       final asn = asns is List && asns.isNotEmpty ? '${asns.first}' : null;
       final prefix = data['prefix']?.toString();
       if (asn == null || asn.isEmpty) {
-        return _RipeNetwork(prefix: prefix, message: 'لم يتم العثور على ASN معلن للعنوان.');
+        return _RipeNetwork(
+          prefix: prefix,
+          message: 'لم يتم العثور على ASN معلن للعنوان.',
+        );
       }
 
       String? holder;
@@ -237,7 +281,11 @@ class NetworkIntelligence {
       try {
         final overview = await httpRequest(
           'GET',
-          Uri.https('stat.ripe.net', '/data/as-overview/data.json', <String, String>{'resource': 'AS$asn'}),
+          Uri.https(
+            'stat.ripe.net',
+            '/data/as-overview/data.json',
+            <String, String>{'resource': 'AS$asn'},
+          ),
           headers: const <String, String>{'accept': 'application/json'},
           timeout: timeout(),
           totalTimeout: timeout(),
@@ -255,7 +303,10 @@ class NetworkIntelligence {
         // ASN/prefix remain useful if holder metadata is unavailable.
       }
       return _RipeNetwork(
-        asn: asn, prefix: prefix, holder: holder, country: country,
+        asn: asn,
+        prefix: prefix,
+        holder: holder,
+        country: country,
         message: 'بيانات الشبكة من RIPEstat؛ لا تمثل تقييمًا لسمعة الموقع.',
       );
     } catch (_) {
@@ -265,7 +316,13 @@ class NetworkIntelligence {
 }
 
 class _RipeNetwork {
-  const _RipeNetwork({this.asn, this.prefix, this.holder, this.country, this.message});
+  const _RipeNetwork({
+    this.asn,
+    this.prefix,
+    this.holder,
+    this.country,
+    this.message,
+  });
   final String? asn;
   final String? prefix;
   final String? holder;

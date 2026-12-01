@@ -21,19 +21,25 @@ void main() {
       expect(findings.any((f) => f.code == 'credential_form_external'), isTrue);
     });
 
-    test('detects a suspicious combination of runtime JS execution and decoding', () {
-      const html = '''
+    test(
+      'detects a suspicious combination of runtime JS execution and decoding',
+      () {
+        const html = '''
         <html><script>
           const payload = atob('QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo=');
           eval(payload);
         </script></html>
       ''';
-      final findings = PageBehaviorInspector.analyzeDocumentForTesting(
-        html,
-        'https://site.example/',
-      );
-      expect(findings.any((f) => f.code == 'obfuscated_inline_javascript'), isTrue);
-    });
+        final findings = PageBehaviorInspector.analyzeDocumentForTesting(
+          html,
+          'https://site.example/',
+        );
+        expect(
+          findings.any((f) => f.code == 'obfuscated_inline_javascript'),
+          isTrue,
+        );
+      },
+    );
 
     test('detects hidden external iframe and external meta refresh', () {
       const html = '''
@@ -54,18 +60,28 @@ void main() {
         'https://site.example/',
         additionalJavaScript: 'const payload = atob("encoded"); eval(payload);',
       );
-      expect(findings.any((f) => f.code == 'obfuscated_inline_javascript'), isTrue);
+      expect(
+        findings.any((f) => f.code == 'obfuscated_inline_javascript'),
+        isTrue,
+      );
     });
 
-    test('does not call a normal dynamic navigation command malicious alone', () {
-      const html = '<html><script>window.location.href = "/home";</script></html>';
-      final findings = PageBehaviorInspector.analyzeDocumentForTesting(
-        html,
-        'https://site.example/',
-      );
-      expect(findings.any((f) => f.code == 'javascript_dynamic_navigation'), isTrue);
-      expect(findings.any((f) => f.points >= 15), isFalse);
-    });
+    test(
+      'does not call a normal dynamic navigation command malicious alone',
+      () {
+        const html =
+            '<html><script>window.location.href = "/home";</script></html>';
+        final findings = PageBehaviorInspector.analyzeDocumentForTesting(
+          html,
+          'https://site.example/',
+        );
+        expect(
+          findings.any((f) => f.code == 'javascript_dynamic_navigation'),
+          isTrue,
+        );
+        expect(findings.any((f) => f.points >= 15), isFalse);
+      },
+    );
   });
 
   group('PageBehaviorInspector bounded network reads', () {

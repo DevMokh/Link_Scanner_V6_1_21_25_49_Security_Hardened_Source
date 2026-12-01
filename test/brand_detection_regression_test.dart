@@ -63,7 +63,9 @@ void main() {
 
   bool hasBrandSignal(String url) {
     final result = UrlAnalyzer.analyze(url);
-    return result.findings.any((finding) => brandSignals.contains(finding.code));
+    return result.findings.any(
+      (finding) => brandSignals.contains(finding.code),
+    );
   }
 
   test('synthetic impersonation examples produce a brand signal', () {
@@ -82,16 +84,19 @@ void main() {
     expect(falsePositives, isEmpty, reason: falsePositives.join('\n'));
   });
 
-  test('official domains in the bundled brand directory are not impersonators', () {
-    final falsePositives = <String>[];
-    for (final brand in kBrands) {
-      for (final domain in brand.domains) {
-        final url = 'https://$domain/';
-        if (hasBrandSignal(url)) falsePositives.add('${brand.name}: $url');
+  test(
+    'official domains in the bundled brand directory are not impersonators',
+    () {
+      final falsePositives = <String>[];
+      for (final brand in kBrands) {
+        for (final domain in brand.domains) {
+          final url = 'https://$domain/';
+          if (hasBrandSignal(url)) falsePositives.add('${brand.name}: $url');
+        }
       }
-    }
-    expect(falsePositives, isEmpty, reason: falsePositives.join('\n'));
-  });
+      expect(falsePositives, isEmpty, reason: falsePositives.join('\n'));
+    },
+  );
 
   test('brand-prefix matching only accepts known security suffixes', () {
     expect(hasBrandSignal('https://paypalaccount.example/login'), isTrue);
@@ -107,21 +112,32 @@ void main() {
     expect(hasBrandSignal('https://notpaypal.example/article'), isFalse);
   });
 
-  test('trailing one-character extensions are not enough for a typo signal', () {
-    expect(hasBrandSignal('https://googley.example/news'), isFalse);
-    expect(hasBrandSignal('https://googlee.example/news'), isFalse);
-    expect(hasBrandSignal('https://gogle-login.example/signin'), isTrue);
-  });
-
+  test(
+    'trailing one-character extensions are not enough for a typo signal',
+    () {
+      expect(hasBrandSignal('https://googley.example/news'), isFalse);
+      expect(hasBrandSignal('https://googlee.example/news'), isFalse);
+      expect(hasBrandSignal('https://gogle-login.example/signin'), isTrue);
+    },
+  );
 
   test('Arabic Egyptian brand aliases are matched on host and path', () {
     expect(hasBrandSignal('https://فودافون-كاش.example/تسجيل-الدخول'), isTrue);
     expect(hasBrandSignal('https://ڤودافون-كاش.example/تسجيل-الدخول'), isTrue);
     expect(hasBrandSignal('https://انستاباي-تحديث.example/تأكيد'), isTrue);
-    expect(hasBrandSignal('https://البنك-الاهلي-المصري.example/تسجيل-الدخول'), isTrue);
-    expect(hasBrandSignal('https://المصرية-للاتصالات.example/تسجيل-الدخول'), isTrue);
+    expect(
+      hasBrandSignal('https://البنك-الاهلي-المصري.example/تسجيل-الدخول'),
+      isTrue,
+    );
+    expect(
+      hasBrandSignal('https://المصرية-للاتصالات.example/تسجيل-الدخول'),
+      isTrue,
+    );
     expect(hasBrandSignal('https://جوميا-شحن.example/تسجيل-الدخول'), isTrue);
-    expect(hasBrandSignal('https://بنك-مصر-اونلاين.example/تسجيل-الدخول'), isTrue);
+    expect(
+      hasBrandSignal('https://بنك-مصر-اونلاين.example/تسجيل-الدخول'),
+      isTrue,
+    );
     expect(hasBrandSignal('https://فوري-دفع.example/تسجيل-الدخول'), isTrue);
     expect(hasBrandSignal('https://اتصالات-كاش.example/تسجيل-الدخول'), isTrue);
     expect(hasBrandSignal('https://evil.example/فودافون/تسجيل-الدخول'), isTrue);
@@ -133,9 +149,15 @@ void main() {
 
   test('Arabic common words do not trigger a brand signal by themselves', () {
     expect(hasBrandSignal('https://example.com/فوري/مقال-اخباري'), isFalse);
-    expect(hasBrandSignal('https://example.com/خبر-عن-فودافون-بدون-تسجيل'), isFalse);
+    expect(
+      hasBrandSignal('https://example.com/خبر-عن-فودافون-بدون-تسجيل'),
+      isFalse,
+    );
     expect(hasBrandSignal('https://example.com/تحديث-اتصالات-الطرق'), isFalse);
-    expect(hasBrandSignal('https://example.com/طلب-دفع-اورنج-في-مقال'), isFalse);
+    expect(
+      hasBrandSignal('https://example.com/طلب-دفع-اورنج-في-مقال'),
+      isFalse,
+    );
   });
 
   test('brand corpus regression metrics meet the synthetic baseline', () {
@@ -189,9 +211,17 @@ void main() {
     // arbitrary URLs seen in production.
     expect(positives.length, greaterThanOrEqualTo(40));
     expect(negatives.length, greaterThanOrEqualTo(40));
-    expect(precision, greaterThanOrEqualTo(0.98),
-        reason: 'TP=$truePositive FP=$falsePositive TN=$trueNegative FN=$falseNegative');
-    expect(recall, greaterThanOrEqualTo(0.98),
-        reason: 'TP=$truePositive FP=$falsePositive TN=$trueNegative FN=$falseNegative');
+    expect(
+      precision,
+      greaterThanOrEqualTo(0.98),
+      reason:
+          'TP=$truePositive FP=$falsePositive TN=$trueNegative FN=$falseNegative',
+    );
+    expect(
+      recall,
+      greaterThanOrEqualTo(0.98),
+      reason:
+          'TP=$truePositive FP=$falsePositive TN=$trueNegative FN=$falseNegative',
+    );
   });
 }

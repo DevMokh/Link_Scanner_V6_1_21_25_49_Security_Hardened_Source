@@ -50,7 +50,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   bool _matches(HistoryItem item) {
     final query = _search.text.trim().toLowerCase();
-    final matchesSearch = query.isEmpty || item.title.toLowerCase().contains(query);
+    final matchesSearch =
+        query.isEmpty || item.title.toLowerCase().contains(query);
     if (!matchesSearch) return false;
     switch (_filter) {
       case _HistoryFilter.all:
@@ -69,14 +70,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: C.backgroundSecondary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: alpha(C.borderGlass, 0.8))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: alpha(C.borderGlass, 0.8)),
+        ),
         title: Text(_t('مسح السجل', 'Clear history')),
-        content: Text(_t('هيتم حذف كل الفحوصات المحفوظة على هذا الجهاز.', 'All scan records saved on this device will be deleted.')),
+        content: Text(
+          _t(
+            'هيتم حذف كل الفحوصات المحفوظة على هذا الجهاز.',
+            'All scan records saved on this device will be deleted.',
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_t('إلغاء', 'Cancel'))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(_t('إلغاء', 'Cancel')),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: C.statusDanger, foregroundColor: Colors.white),
+            style: FilledButton.styleFrom(
+              backgroundColor: C.statusDanger,
+              foregroundColor: Colors.white,
+            ),
             child: Text(_t('امسح', 'Clear')),
           ),
         ],
@@ -93,8 +108,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
         '${item.score}/100 (${item.level.label}) - ${item.title}',
       );
     }
-    buffer.writeln('\nملاحظة: الدرجات تقديرية محليًا ولا تغني عن الحذر. نصوص الرسائل الأصلية لا تُحفظ في السجل.');
-    await SharePlus.instance.share(ShareParams(text: buffer.toString(), subject: 'سجل فحوصات كاشف الروابط'));
+    buffer.writeln(
+      '\nملاحظة: الدرجات تقديرية محليًا ولا تغني عن الحذر. نصوص الرسائل الأصلية لا تُحفظ في السجل.',
+    );
+    await SharePlus.instance.share(
+      ShareParams(text: buffer.toString(), subject: 'سجل فحوصات كاشف الروابط'),
+    );
   }
 
   void _rescanUrl(HistoryItem item) {
@@ -102,7 +121,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final host = item.title.trim();
     if (host.isEmpty) return;
     HapticFeedback.lightImpact();
-    Inbox.toUrl.value = Incoming(host.startsWith('http://') || host.startsWith('https://') ? host : 'https://$host');
+    Inbox.toUrl.value = Incoming(
+      host.startsWith('http://') || host.startsWith('https://')
+          ? host
+          : 'https://$host',
+    );
     widget.onTab(1);
   }
 
@@ -112,10 +135,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: C.backgroundSecondary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: alpha(color, 0.42))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: alpha(color, 0.42)),
+        ),
         title: Row(
           children: [
-            Icon(item.kind == ScanKind.url ? Icons.link_rounded : Icons.message_outlined, color: color),
+            Icon(
+              item.kind == ScanKind.url
+                  ? Icons.link_rounded
+                  : Icons.message_outlined,
+              color: color,
+            ),
             const SizedBox(width: 9),
             Expanded(child: Text(_t('ملخص الفحص', 'Scan summary'))),
           ],
@@ -126,19 +157,64 @@ class _HistoryScreenState extends State<HistoryScreen> {
           children: [
             MonospaceText(item.title, selectable: true, fontSize: 12),
             const SizedBox(height: 12),
-            Row(children: [Text(_t('الدرجة', 'Score'), style: const TextStyle(color: C.textSecondary)), const Spacer(), MonospaceText('${item.score}/100', color: color)]),
+            Row(
+              children: [
+                Text(
+                  _t('الدرجة', 'Score'),
+                  style: const TextStyle(color: C.textSecondary),
+                ),
+                const Spacer(),
+                MonospaceText('${item.score}/100', color: color),
+              ],
+            ),
             const SizedBox(height: 7),
-            Row(children: [Text(_t('التصنيف', 'Verdict'), style: const TextStyle(color: C.textSecondary)), const Spacer(), Text(tr(levelLabelKey(item.level)), style: TextStyle(color: color, fontWeight: FontWeight.w800))]),
+            Row(
+              children: [
+                Text(
+                  _t('التصنيف', 'Verdict'),
+                  style: const TextStyle(color: C.textSecondary),
+                ),
+                const Spacer(),
+                Text(
+                  tr(levelLabelKey(item.level)),
+                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
             const SizedBox(height: 7),
-            Row(children: [Text(_t('التاريخ', 'Date'), style: const TextStyle(color: C.textSecondary)), const Spacer(), Text(fmtTime(item.time), style: const TextStyle(color: C.textPrimary))]),
+            Row(
+              children: [
+                Text(
+                  _t('التاريخ', 'Date'),
+                  style: const TextStyle(color: C.textSecondary),
+                ),
+                const Spacer(),
+                Text(
+                  fmtTime(item.time),
+                  style: const TextStyle(color: C.textPrimary),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
             Text(
-              _t('السجل يحتفظ بملخص مختصر فقط. لا يتم تخزين نص الرسالة أو تفاصيل التقرير الكامل حفاظًا على الخصوصية.', 'History stores a short summary only. Message text and full reports are not stored.'),
-              style: TextStyle(color: C.textSecondary, fontSize: 11.5, height: 1.45),
+              _t(
+                'السجل يحتفظ بملخص مختصر فقط. لا يتم تخزين نص الرسالة أو تفاصيل التقرير الكامل حفاظًا على الخصوصية.',
+                'History stores a short summary only. Message text and full reports are not stored.',
+              ),
+              style: TextStyle(
+                color: C.textSecondary,
+                fontSize: 11.5,
+                height: 1.45,
+              ),
             ),
           ],
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(_t('إغلاق', 'Close')))],
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(_t('إغلاق', 'Close')),
+          ),
+        ],
       ),
     );
   }
@@ -153,7 +229,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         return ListView(
           padding: EdgeInsets.zero,
           children: [
-            AppHeader(title: tr(S.historyTitle), subtitle: tr(S.historySubtitle), icon: Icons.history_rounded),
+            AppHeader(
+              title: tr(S.historyTitle),
+              subtitle: tr(S.historySubtitle),
+              icon: Icons.history_rounded,
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 2, 15, 30),
               child: Column(
@@ -168,13 +248,31 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       child: TextField(
                         controller: _search,
                         onChanged: (_) => setState(() {}),
-                        style: const TextStyle(color: C.textPrimary, fontSize: 12.5),
+                        style: const TextStyle(
+                          color: C.textPrimary,
+                          fontSize: 12.5,
+                        ),
                         decoration: InputDecoration(
-                          hintText: _t('ابحث في الدومين أو عنوان السجل...', 'Search domain or history title...'),
-                          prefixIcon: const Icon(Icons.search_rounded, color: C.textSecondary),
+                          hintText: _t(
+                            'ابحث في الدومين أو عنوان السجل...',
+                            'Search domain or history title...',
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            color: C.textSecondary,
+                          ),
                           suffixIcon: _search.text.isEmpty
                               ? null
-                              : IconButton(onPressed: () { _search.clear(); setState(() {}); }, icon: const Icon(Icons.close_rounded, color: C.textSecondary)),
+                              : IconButton(
+                                  onPressed: () {
+                                    _search.clear();
+                                    setState(() {});
+                                  },
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    color: C.textSecondary,
+                                  ),
+                                ),
                           border: InputBorder.none,
                           filled: true,
                           fillColor: alpha(C.backgroundPrimary, 0.75),
@@ -192,11 +290,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               child: ChoiceChip(
                                 label: Text(_filterLabel(filter)),
                                 selected: _filter == filter,
-                                onSelected: (_) => setState(() => _filter = filter),
+                                onSelected: (_) =>
+                                    setState(() => _filter = filter),
                                 selectedColor: alpha(C.accentPrimary, 0.22),
                                 backgroundColor: C.backgroundSecondary,
-                                side: BorderSide(color: _filter == filter ? alpha(C.accentPrimary, 0.6) : C.borderGlass),
-                                labelStyle: TextStyle(color: _filter == filter ? C.textPrimary : C.textSecondary, fontSize: 11, fontWeight: FontWeight.w700),
+                                side: BorderSide(
+                                  color: _filter == filter
+                                      ? alpha(C.accentPrimary, 0.6)
+                                      : C.borderGlass,
+                                ),
+                                labelStyle: TextStyle(
+                                  color: _filter == filter
+                                      ? C.textPrimary
+                                      : C.textSecondary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                         ],
@@ -204,32 +313,87 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     const SizedBox(height: 9),
                     SectionTitle(
-                      _t('${filtered.length} من ${items.length} فحص', '${filtered.length} of ${items.length} scans'),
+                      _t(
+                        '${filtered.length} من ${items.length} فحص',
+                        '${filtered.length} of ${items.length} scans',
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(tooltip: _t('تصدير السجل', 'Export history'), onPressed: () => _export(items), icon: const Icon(Icons.ios_share_rounded, color: C.accentPrimary, size: 19)),
-                          IconButton(tooltip: _t('مسح السجل', 'Clear history'), onPressed: () => _confirmClear(context), icon: const Icon(Icons.delete_sweep_rounded, color: C.statusDanger, size: 20)),
+                          IconButton(
+                            tooltip: _t('تصدير السجل', 'Export history'),
+                            onPressed: () => _export(items),
+                            icon: const Icon(
+                              Icons.ios_share_rounded,
+                              color: C.accentPrimary,
+                              size: 19,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: _t('مسح السجل', 'Clear history'),
+                            onPressed: () => _confirmClear(context),
+                            icon: const Icon(
+                              Icons.delete_sweep_rounded,
+                              color: C.statusDanger,
+                              size: 20,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     if (filtered.isEmpty)
                       GlassCard(
-                        padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 16),
-                        child: Center(child: Text(_t('لا توجد نتائج مطابقة للبحث أو التصفية.', 'No results match the current search or filters.'), style: const TextStyle(color: C.textSecondary, fontSize: 12))),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 25,
+                          horizontal: 16,
+                        ),
+                        child: Center(
+                          child: Text(
+                            _t(
+                              'لا توجد نتائج مطابقة للبحث أو التصفية.',
+                              'No results match the current search or filters.',
+                            ),
+                            style: const TextStyle(
+                              color: C.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                       )
                     else
                       ...filtered.map(_tile),
                   ] else
                     GlassCard(
-                      padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 38,
+                        horizontal: 16,
+                      ),
                       child: Column(
                         children: [
-                          const Icon(Icons.inbox_outlined, color: C.textSecondary, size: 42),
+                          const Icon(
+                            Icons.inbox_outlined,
+                            color: C.textSecondary,
+                            size: 42,
+                          ),
                           const SizedBox(height: 11),
-                          Text(_t('لا توجد فحوصات بعد', 'No scans yet'), style: TextStyle(color: C.textSecondary, fontWeight: FontWeight.w700)),
+                          Text(
+                            _t('لا توجد فحوصات بعد', 'No scans yet'),
+                            style: TextStyle(
+                              color: C.textSecondary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 5),
-                          Text(_t('نتائج الفحوصات التي تجريها ستظهر هنا.', 'Your scan results will appear here.'), style: TextStyle(color: C.textSecondary, fontSize: 11)),
+                          Text(
+                            _t(
+                              'نتائج الفحوصات التي تجريها ستظهر هنا.',
+                              'Your scan results will appear here.',
+                            ),
+                            style: TextStyle(
+                              color: C.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -250,7 +414,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
       onDismissed: (_) => HistoryStore.instance.remove(item.id),
       background: Container(
         margin: const EdgeInsets.only(bottom: 9),
-        decoration: BoxDecoration(color: alpha(C.statusDanger, 0.18), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(
+          color: alpha(C.statusDanger, 0.18),
+          borderRadius: BorderRadius.circular(18),
+        ),
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsetsDirectional.only(end: 22),
         child: const Icon(Icons.delete_outline_rounded, color: C.statusDanger),
@@ -272,8 +439,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     width: 45,
                     height: 45,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: alpha(color, 0.12), borderRadius: BorderRadius.circular(15), border: Border.all(color: alpha(color, 0.28))),
-                    child: MonospaceText('${item.score}', color: color, fontSize: 15, fontWeight: FontWeight.w900),
+                    decoration: BoxDecoration(
+                      color: alpha(color, 0.12),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: alpha(color, 0.28)),
+                    ),
+                    child: MonospaceText(
+                      '${item.score}',
+                      color: color,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(width: 11),
                   Expanded(
@@ -281,13 +457,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Directionality(
-                          textDirection: item.kind == ScanKind.url ? TextDirection.ltr : TextDirection.rtl,
-                          child: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.textPrimary, fontWeight: FontWeight.w700, fontSize: 12)),
+                          textDirection: item.kind == ScanKind.url
+                              ? TextDirection.ltr
+                              : TextDirection.rtl,
+                          child: Text(
+                            item.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: C.textPrimary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 5),
-                        Text('${item.kind == ScanKind.url ? 'URL' : 'MESSAGE'}  •  ${fmtTime(item.time)}', style: const TextStyle(color: C.textSecondary, fontSize: 9.5, fontFamily: 'monospace')),
+                        Text(
+                          '${item.kind == ScanKind.url ? 'URL' : 'MESSAGE'}  •  ${fmtTime(item.time)}',
+                          style: const TextStyle(
+                            color: C.textSecondary,
+                            fontSize: 9.5,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
                         const SizedBox(height: 6),
-                        StatusBadge(label: tr(levelLabelKey(item.level)), color: color, dot: false),
+                        StatusBadge(
+                          label: tr(levelLabelKey(item.level)),
+                          color: color,
+                          dot: false,
+                        ),
                       ],
                     ),
                   ),
@@ -296,16 +494,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     children: [
                       if (item.kind == ScanKind.url)
                         IconButton(
-                          tooltip: _t('إعادة فحص الدومين المحفوظ', 'Re-scan saved domain'),
+                          tooltip: _t(
+                            'إعادة فحص الدومين المحفوظ',
+                            'Re-scan saved domain',
+                          ),
                           visualDensity: VisualDensity.compact,
                           onPressed: () => _rescanUrl(item),
-                          icon: const Icon(Icons.refresh_rounded, color: C.accentPrimary, size: 19),
+                          icon: const Icon(
+                            Icons.refresh_rounded,
+                            color: C.accentPrimary,
+                            size: 19,
+                          ),
                         ),
                       IconButton(
                         tooltip: _t('حذف', 'Delete'),
                         visualDensity: VisualDensity.compact,
                         onPressed: () => HistoryStore.instance.remove(item.id),
-                        icon: const Icon(Icons.delete_outline_rounded, color: C.textSecondary, size: 18),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: C.textSecondary,
+                          size: 18,
+                        ),
                       ),
                     ],
                   ),

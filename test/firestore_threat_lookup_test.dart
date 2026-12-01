@@ -24,14 +24,17 @@ void main() {
     );
   });
 
-  test('does not require Firebase native services on non-Android test hosts', () async {
-    if (Platform.isAndroid) return;
+  test(
+    'does not require Firebase native services on non-Android test hosts',
+    () async {
+      if (Platform.isAndroid) return;
 
-    final result = await FirestoreThreatLookup.inspect(
-      'https://example.test/',
-    );
+      final result = await FirestoreThreatLookup.inspect(
+        'https://example.test/',
+      );
 
-    expect(result.status, IntelStatus.notConfigured);
-    expect(result.message, contains('لم يتم التحقق'));
-  });
+      expect(result.status, IntelStatus.notConfigured);
+      expect(result.message, contains('لم يتم التحقق'));
+    },
+  );
 }

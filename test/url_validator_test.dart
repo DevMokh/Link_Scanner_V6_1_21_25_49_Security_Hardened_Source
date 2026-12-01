@@ -88,7 +88,11 @@ void main() {
     for (final s in valid) {
       test(s, () {
         final r = run(s);
-        expect(r.state, isNot(ScanState.invalidInput), reason: '${r.issueCode}');
+        expect(
+          r.state,
+          isNot(ScanState.invalidInput),
+          reason: '${r.issueCode}',
+        );
         expect(r.hasScore, isTrue);
       });
     }
@@ -104,7 +108,10 @@ void main() {
       final r = run('http://localhost:8080/login');
       expect(r.state, ScanState.completed);
       expect(r.findings.any((f) => f.code == 'local_host'), isTrue);
-      expect(r.findings.any((f) => f.code == 'invalid_input_non_public_host'), isFalse);
+      expect(
+        r.findings.any((f) => f.code == 'invalid_input_non_public_host'),
+        isFalse,
+      );
       expect(r.score, lessThan(kBandMedium));
     });
   });
@@ -125,7 +132,10 @@ void main() {
   });
 
   group('بروتوكولات خطيرة بتتحلل كخطر (مش "غير مدعوم")', () {
-    for (final s in <String>['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>']) {
+    for (final s in <String>[
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+    ]) {
       test(s, () {
         final r = run(s);
         expect(r.state, ScanState.completed);

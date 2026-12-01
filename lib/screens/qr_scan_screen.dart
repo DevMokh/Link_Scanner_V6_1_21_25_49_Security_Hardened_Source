@@ -73,9 +73,8 @@ class _QrScanScreenState extends State<QrScanScreen>
               height: 260,
               child: AnimatedBuilder(
                 animation: _scanLine,
-                builder: (context, _) => CustomPaint(
-                  painter: _QrFramePainter(_scanLine.value),
-                ),
+                builder: (context, _) =>
+                    CustomPaint(painter: _QrFramePainter(_scanLine.value)),
               ),
             ),
           ),
@@ -112,8 +111,10 @@ class _QrScanScreenState extends State<QrScanScreen>
             child: SafeArea(
               child: Container(
                 margin: const EdgeInsets.all(20),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: alpha(Colors.black, 0.7),
                   borderRadius: BorderRadius.circular(8),
@@ -197,11 +198,7 @@ class _QrFramePainter extends CustomPainter {
       line,
       Paint()
         ..shader = LinearGradient(
-          colors: <Color>[
-            alpha(C.accent, 0),
-            C.accent,
-            alpha(C.accent, 0),
-          ],
+          colors: <Color>[alpha(C.accent, 0), C.accent, alpha(C.accent, 0)],
         ).createShader(line)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );

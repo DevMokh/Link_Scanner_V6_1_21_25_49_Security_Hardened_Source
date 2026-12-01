@@ -249,44 +249,42 @@ class ScanResult {
     required String issueCode,
     required String detail,
     String title = '',
-  }) =>
-      ScanResult(
-        kind: kind,
-        score: 0,
-        findings: <Finding>[
-          Finding(
-            code: 'invalid_input_$issueCode',
-            severity: Severity.warn,
-            title: 'إدخال غير صالح',
-            detail: detail,
-          ),
-        ],
-        title: title,
-        state: ScanState.invalidInput,
-        issueCode: issueCode,
-      );
+  }) => ScanResult(
+    kind: kind,
+    score: 0,
+    findings: <Finding>[
+      Finding(
+        code: 'invalid_input_$issueCode',
+        severity: Severity.warn,
+        title: 'إدخال غير صالح',
+        detail: detail,
+      ),
+    ],
+    title: title,
+    state: ScanState.invalidInput,
+    issueCode: issueCode,
+  );
 
   /// نتيجة "فشل التحليل": خطأ داخلي، مفيش حكم.
   factory ScanResult.failed({
     required ScanKind kind,
     required String detail,
     String title = '',
-  }) =>
-      ScanResult(
-        kind: kind,
-        score: 0,
-        findings: <Finding>[
-          Finding(
-            code: 'analysis_failed',
-            severity: Severity.warn,
-            title: 'تعذّر التحليل',
-            detail: detail,
-          ),
-        ],
-        title: title,
-        state: ScanState.failed,
-        partial: true,
-      );
+  }) => ScanResult(
+    kind: kind,
+    score: 0,
+    findings: <Finding>[
+      Finding(
+        code: 'analysis_failed',
+        severity: Severity.warn,
+        title: 'تعذّر التحليل',
+        detail: detail,
+      ),
+    ],
+    title: title,
+    state: ScanState.failed,
+    partial: true,
+  );
 
   final ScanKind kind;
   final int score;
@@ -450,7 +448,9 @@ class ScanResult {
             ? l.parts!.host
             : 'رابط بدون مضيف معروف';
         if (l.hasScore) {
-          b.writeln('* $hostLabel -> ${l.effectiveScore}/100 (${l.displayLevel.label})');
+          b.writeln(
+            '* $hostLabel -> ${l.effectiveScore}/100 (${l.displayLevel.label})',
+          );
         } else {
           b.writeln('* $hostLabel -> ${l.headline}');
         }
@@ -480,18 +480,18 @@ class HistoryItem {
   RiskLevel get level => levelForScore(score);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'k': kind == ScanKind.message ? 1 : 0,
-        't': title,
-        's': score,
-        'ms': time.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'k': kind == ScanKind.message ? 1 : 0,
+    't': title,
+    's': score,
+    'ms': time.millisecondsSinceEpoch,
+  };
 
   factory HistoryItem.fromJson(Map<String, dynamic> j) => HistoryItem(
-        id: j['id'] as int,
-        kind: (j['k'] as int) == 1 ? ScanKind.message : ScanKind.url,
-        title: j['t'] as String,
-        score: j['s'] as int,
-        time: DateTime.fromMillisecondsSinceEpoch(j['ms'] as int),
-      );
+    id: j['id'] as int,
+    kind: (j['k'] as int) == 1 ? ScanKind.message : ScanKind.url,
+    title: j['t'] as String,
+    score: j['s'] as int,
+    time: DateTime.fromMillisecondsSinceEpoch(j['ms'] as int),
+  );
 }

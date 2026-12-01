@@ -110,7 +110,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                     info.raw.length > 400
                         ? '${info.raw.substring(0, 400)}...'
                         : info.raw,
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
@@ -149,9 +152,12 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
     }
     _ctrl.text = result.cleaned;
     HapticFeedback.lightImpact();
-    toast(context, result.removed.isEmpty
-        ? 'لم يتم العثور على معاملات تتبع معروفة'
-        : 'تم حذف ${result.removed.length} من معاملات التتبع');
+    toast(
+      context,
+      result.removed.isEmpty
+          ? 'لم يتم العثور على معاملات تتبع معروفة'
+          : 'تم حذف ${result.removed.length} من معاملات التتبع',
+    );
   }
 
   void _scan() {
@@ -177,13 +183,15 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
     // اسم السجل = المضيف الكامل (Hostname) مش الدومين المسجّل بس.
     final name = r.parts?.host ?? raw;
     final short = name.length > 60 ? '${name.substring(0, 60)}...' : name;
-    HistoryStore.instance.add(HistoryItem(
-      id: DateTime.now().microsecondsSinceEpoch,
-      kind: ScanKind.url,
-      title: short,
-      score: r.effectiveScore,
-      time: DateTime.now(),
-    ));
+    HistoryStore.instance.add(
+      HistoryItem(
+        id: DateTime.now().microsecondsSinceEpoch,
+        kind: ScanKind.url,
+        title: short,
+        score: r.effectiveScore,
+        time: DateTime.now(),
+      ),
+    );
   }
 
   Future<bool> _askConsent() async {
@@ -245,10 +253,16 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: C.accent, foregroundColor: C.onAccent),
+            style: FilledButton.styleFrom(
+              backgroundColor: C.accent,
+              foregroundColor: C.onAccent,
+            ),
             child: const Text('أوافق'),
           ),
         ],
@@ -278,9 +292,12 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
       _adv = null;
     });
     try {
-      final rep = await AdvancedScanner.run(r, onStep: (t) {
-        if (mounted) setState(() => _step = t);
-      });
+      final rep = await AdvancedScanner.run(
+        r,
+        onStep: (t) {
+          if (mounted) setState(() => _step = t);
+        },
+      );
       if (!mounted) return;
       setState(() {
         _running = false;
@@ -312,10 +329,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
   Future<void> _shareJsonReport(ScanResult r) async {
     try {
       await SharePlus.instance.share(
-        ShareParams(
-          text: r.toJsonReport(),
-          subject: 'تقرير JSON - $kAppName',
-        ),
+        ShareParams(text: r.toJsonReport(), subject: 'تقرير JSON - $kAppName'),
       );
     } catch (_) {
       if (mounted) toast(context, 'تعذرت مشاركة تقرير JSON');
@@ -345,7 +359,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   ),
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: const Icon(Icons.travel_explore_rounded, color: C.onAccent, size: 24),
+                child: const Icon(
+                  Icons.travel_explore_rounded,
+                  color: C.onAccent,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -354,12 +372,20 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   children: [
                     const Text(
                       'افحص الرابط قبل ما تفتحه',
-                      style: TextStyle(color: C.text, fontSize: 16, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                        color: C.text,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     const Text(
                       'الصق الرابط وسيتم تحليل مكوناته ومؤشرات الخطر.',
-                      style: TextStyle(color: C.muted, fontSize: 11.5, height: 1.4),
+                      style: TextStyle(
+                        color: C.muted,
+                        fontSize: 11.5,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -372,10 +398,22 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
               const Expanded(
                 child: Text(
                   'عنوان الموقع URL',
-                  style: TextStyle(color: C.text, fontSize: 12.5, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    color: C.text,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              Text('HTTPS / HTTP', style: TextStyle(color: C.accent.withAlpha(210), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+              Text(
+                'HTTPS / HTTP',
+                style: TextStyle(
+                  color: C.accent.withAlpha(210),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -386,7 +424,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 decoration: BoxDecoration(
                   color: C.bg,
                   borderRadius: BorderRadius.circular(7),
-                  border: Border.all(color: value.text.isNotEmpty ? alpha(C.accent, 0.65) : C.line),
+                  border: Border.all(
+                    color: value.text.isNotEmpty
+                        ? alpha(C.accent, 0.65)
+                        : C.line,
+                  ),
                 ),
                 child: TextField(
                   controller: _ctrl,
@@ -399,7 +441,12 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   enableSuggestions: false,
                   minLines: 2,
                   maxLines: 3,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13.5, color: C.text, height: 1.45),
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 13.5,
+                    color: C.text,
+                    height: 1.45,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'https://example.com/login',
                     hintStyle: const TextStyle(color: C.muted, fontSize: 12.5),
@@ -409,7 +456,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                         ? null
                         : IconButton(
                             tooltip: 'مسح الرابط',
-                            icon: const Icon(Icons.close_rounded, color: C.muted),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: C.muted,
+                            ),
                             onPressed: _clear,
                           ),
                   ),
@@ -441,7 +491,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   onPressed: _cleanUrl,
                   style: outlineButtonStyle(),
                   icon: const Icon(Icons.cleaning_services_rounded, size: 16),
-                  label: const Text('تنظيف URL', style: TextStyle(fontSize: 10.5)),
+                  label: const Text(
+                    'تنظيف URL',
+                    style: TextStyle(fontSize: 10.5),
+                  ),
                 ),
               ),
               const SizedBox(width: 7),
@@ -462,10 +515,15 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
               foregroundColor: C.statusCyan,
               side: BorderSide(color: alpha(C.statusCyan, 0.38)),
               padding: const EdgeInsets.symmetric(vertical: 11),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             icon: const Icon(Icons.alt_route_rounded, size: 17),
-            label: const Text('توسيع الرابط المختصر + استخبارات أونلاين', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+            label: const Text(
+              'توسيع الرابط المختصر + استخبارات أونلاين',
+              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
+            ),
           ),
           const SizedBox(height: 13),
           Row(
@@ -477,7 +535,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 child: Text(
                   'التحليل الأساسي يتم على جهازك دون إرسال الرابط.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: C.muted.withAlpha(230), fontSize: 10.5),
+                  style: TextStyle(
+                    color: C.muted.withAlpha(230),
+                    fontSize: 10.5,
+                  ),
                 ),
               ),
             ],
@@ -513,12 +574,18 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle('قبل ما تفتح أي رابط'),
-          _tip(Icons.mark_email_unread_outlined,
-              'افحص الرابط الأول، خصوصًا لو جاي في رسالة أو إعلان أو من شخص متعرفوش.'),
-          _tip(Icons.alt_route_rounded,
-              'الروابط المختصرة بتخفي الوجهة الحقيقية. الفحص المتقدم بيتتبّع التحويلات ويكشفها.'),
-          _tip(Icons.rule_rounded,
-              '"لا مؤشرات خطر" مش ضمان إن الموقع آمن: دومين جديد أو موقع مخترق ممكن يعدّي بدون إشارة.'),
+          _tip(
+            Icons.mark_email_unread_outlined,
+            'افحص الرابط الأول، خصوصًا لو جاي في رسالة أو إعلان أو من شخص متعرفوش.',
+          ),
+          _tip(
+            Icons.alt_route_rounded,
+            'الروابط المختصرة بتخفي الوجهة الحقيقية. الفحص المتقدم بيتتبّع التحويلات ويكشفها.',
+          ),
+          _tip(
+            Icons.rule_rounded,
+            '"لا مؤشرات خطر" مش ضمان إن الموقع آمن: دومين جديد أو موقع مخترق ممكن يعدّي بدون إشارة.',
+          ),
         ],
       ),
     );
@@ -534,7 +601,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.travel_explore_rounded, color: C.accent, size: 20),
+              const Icon(
+                Icons.travel_explore_rounded,
+                color: C.accent,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -638,13 +709,20 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
           const SizedBox(height: 6),
           Text(
             'يتتبع التحويلات، ويفحص HTML وJavaScript ساكنًا، ويجمع DNS وTLS وASN، ويربط النتائج بالسجل المحلي${s.dynamicSandboxConfigured ? '، ويشغّل الصفحة في Chromium معزول على خادمك' : ''}. المصادر الآن: ${sources.join(' + ')}.',
-            style: const TextStyle(color: C.muted, fontSize: 12.5, height: 1.45),
+            style: const TextStyle(
+              color: C.muted,
+              fontSize: 12.5,
+              height: 1.45,
+            ),
           ),
           const SizedBox(height: 10),
           if (_running) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: const LinearProgressIndicator(color: C.accent, minHeight: 5),
+              child: const LinearProgressIndicator(
+                color: C.accent,
+                minHeight: 5,
+              ),
             ),
             const SizedBox(height: 8),
             Text(_step, style: const TextStyle(color: C.muted, fontSize: 12.5)),
@@ -659,7 +737,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             const SizedBox(height: 14),
             const Text(
               'مسار الرابط',
-              style: TextStyle(color: C.text, fontWeight: FontWeight.w700, fontSize: 13.5),
+              style: TextStyle(
+                color: C.text,
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+              ),
             ),
             const SizedBox(height: 6),
             ChainView(chain: a.expand.chain),
@@ -691,7 +773,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   children: [
                     const Text(
                       'تحليل سلوك الصفحة والشبكة',
-                      style: TextStyle(color: C.text, fontWeight: FontWeight.w800, fontSize: 13.5),
+                      style: TextStyle(
+                        color: C.text,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
                     ),
                     if (a.pageBehavior != null) ...[
                       const SizedBox(height: 8),
@@ -702,51 +788,91 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                       if (a.pageBehavior!.automationStatus != null)
                         Text(
                           'طلب أداة الفحص: HTTP ${a.pageBehavior!.automationStatus} • اختلاف السلوك: ${a.pageBehavior!.behaviorDiffers ? 'موجود' : 'غير مرصود'}',
-                          style: const TextStyle(color: C.muted, fontSize: 11.5),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 11.5,
+                          ),
                         ),
                       if (a.pageBehavior!.error != null)
-                        Text(a.pageBehavior!.error!, style: const TextStyle(color: C.amber, fontSize: 11.5)),
+                        Text(
+                          a.pageBehavior!.error!,
+                          style: const TextStyle(
+                            color: C.amber,
+                            fontSize: 11.5,
+                          ),
+                        ),
                     ],
                     if (a.network != null) ...[
                       const SizedBox(height: 10),
                       Text(
                         'DNS: ${a.network!.addresses.isEmpty ? (a.network!.error ?? 'غير متاح') : a.network!.addresses.join(' • ')}',
-                        style: const TextStyle(color: C.text, fontSize: 11.5, fontFamily: 'monospace'),
+                        style: const TextStyle(
+                          color: C.text,
+                          fontSize: 11.5,
+                          fontFamily: 'monospace',
+                        ),
                       ),
                       if (a.network!.asn != null || a.network!.prefix != null)
                         Text(
                           'ASN: ${a.network!.asn ?? '-'} • Prefix: ${a.network!.prefix ?? '-'}',
-                          style: const TextStyle(color: C.muted, fontSize: 11.5, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 11.5,
+                            fontFamily: 'monospace',
+                          ),
                         ),
-                      if (a.network!.networkHolder != null || a.network!.country != null)
+                      if (a.network!.networkHolder != null ||
+                          a.network!.country != null)
                         Text(
                           'الشبكة: ${a.network!.networkHolder ?? '-'} • ${a.network!.country ?? '-'}',
-                          style: const TextStyle(color: C.muted, fontSize: 11.5),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 11.5,
+                          ),
                         ),
                       if (a.network!.certificateSubject != null)
                         Text(
                           'TLS Subject: ${a.network!.certificateSubject}',
-                          style: const TextStyle(color: C.muted, fontSize: 10.5, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 10.5,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       if (a.network!.certificateIssuer != null)
                         Text(
                           'TLS Issuer: ${a.network!.certificateIssuer}',
-                          style: const TextStyle(color: C.muted, fontSize: 10.5, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 10.5,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       if (a.network!.certificateStart != null)
                         Text(
                           'TLS Valid From: ${a.network!.certificateStart!.toIso8601String()}',
-                          style: const TextStyle(color: C.muted, fontSize: 10.5, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 10.5,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       if (a.network!.registrationMessage != null)
                         Text(
                           a.network!.registrationMessage!,
-                          style: const TextStyle(color: C.muted, fontSize: 10.5),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 10.5,
+                          ),
                         ),
                       if (a.network!.certificateEnd != null)
                         Text(
                           'TLS Expiry: ${a.network!.certificateEnd!.toIso8601String()}',
-                          style: const TextStyle(color: C.muted, fontSize: 10.5, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            color: C.muted,
+                            fontSize: 10.5,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                     ],
                     if (a.campaignFindings.isNotEmpty) ...[
@@ -763,7 +889,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             const SizedBox(height: 14),
             const Text(
               'نتائج المصادر',
-              style: TextStyle(color: C.text, fontWeight: FontWeight.w700, fontSize: 13.5),
+              style: TextStyle(
+                color: C.text,
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+              ),
             ),
             const SizedBox(height: 8),
             for (final r in a.intel) IntelTile(result: r),
@@ -772,7 +902,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   'فحص جزئي: تعذر ${a.failedSources.join('، ')}. النتيجة النهائية لا تشمل هذه المصادر، وفشلها لا يعني إن الرابط آمن.',
-                  style: const TextStyle(color: C.amber, fontSize: 12.5, height: 1.45),
+                  style: const TextStyle(
+                    color: C.amber,
+                    fontSize: 12.5,
+                    height: 1.45,
+                  ),
                 ),
               ),
           ],
@@ -794,7 +928,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
           const SizedBox(height: 14),
           UrlBreakdown(parts: r.parts!),
           const SizedBox(height: 14),
-          if (adv == null) _advancedPanel() else AdvancedReportDossier(report: adv, localResult: r),
+          if (adv == null)
+            _advancedPanel()
+          else
+            AdvancedReportDossier(report: adv, localResult: r),
         ],
         if (adv != null) ...[
           const SizedBox(height: 16),
@@ -820,10 +957,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        AppHeader(
-          title: tr(S.urlTitle),
-          subtitle: tr(S.urlSubtitle),
-        ),
+        AppHeader(title: tr(S.urlTitle), subtitle: tr(S.urlSubtitle)),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
           child: Column(
@@ -836,7 +970,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 switchInCurve: Curves.easeOut,
                 switchOutCurve: Curves.easeIn,
                 child: r == null
-                    ? KeyedSubtree(key: const ValueKey<int>(-1), child: _tipsPanel())
+                    ? KeyedSubtree(
+                        key: const ValueKey<int>(-1),
+                        child: _tipsPanel(),
+                      )
                     : _resultColumn(r, adv),
               ),
             ],

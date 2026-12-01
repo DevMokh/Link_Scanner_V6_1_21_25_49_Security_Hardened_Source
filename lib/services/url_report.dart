@@ -48,12 +48,12 @@ class ThreatFlag {
   });
 
   factory ThreatFlag.fromFinding(Finding f) => ThreatFlag(
-        code: f.code,
-        severity: f.severity,
-        title: f.title,
-        explanation: f.detail,
-        weight: f.points,
-      );
+    code: f.code,
+    severity: f.severity,
+    title: f.title,
+    explanation: f.detail,
+    weight: f.points,
+  );
 
   final String code;
   final Severity severity;
@@ -64,12 +64,12 @@ class ThreatFlag {
   final int weight;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'code': code,
-        'severity': severity.name,
-        'title': title,
-        'explanation': explanation,
-        'weight': weight,
-      };
+    'code': code,
+    'severity': severity.name,
+    'title': title,
+    'explanation': explanation,
+    'weight': weight,
+  };
 }
 
 /// تقرير منظم عن رابط واحد: الدرجة، المستوى، الرابط بعد التنظيف، وقايمة الإشارات.
@@ -150,19 +150,19 @@ class UrlThreatReport {
   final List<String> errors;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'input': input,
-        'clean_url': cleanUrl,
-        'score': score,
-        'raw_score': rawScore,
-        'status': status.name,
-        'issue_code': issueCode,
-        'tier': tier?.name,
-        'level': level?.name,
-        'valid': valid,
-        'partial': partial,
-        'errors': errors,
-        'flags': <Object?>[for (final f in flags) f.toJson()],
-      };
+    'input': input,
+    'clean_url': cleanUrl,
+    'score': score,
+    'raw_score': rawScore,
+    'status': status.name,
+    'issue_code': issueCode,
+    'tier': tier?.name,
+    'level': level?.name,
+    'valid': valid,
+    'partial': partial,
+    'errors': errors,
+    'flags': <Object?>[for (final f in flags) f.toJson()],
+  };
 
   String toJsonString() => const JsonEncoder.withIndent('  ').convert(toJson());
 
@@ -170,9 +170,11 @@ class UrlThreatReport {
   String toText() {
     final b = StringBuffer();
     if (tier == null) {
-      b.writeln(status == ScanState.invalidInput
-          ? 'إدخال غير صالح (لم يُفحص، بدون درجة خطر)'
-          : 'تعذّر التحليل (بدون درجة خطر)');
+      b.writeln(
+        status == ScanState.invalidInput
+            ? 'إدخال غير صالح (لم يُفحص، بدون درجة خطر)'
+            : 'تعذّر التحليل (بدون درجة خطر)',
+      );
     } else {
       b.writeln('الدرجة: $score/100 - ${tier!.label}');
     }

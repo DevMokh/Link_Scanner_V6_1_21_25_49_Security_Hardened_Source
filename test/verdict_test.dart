@@ -10,14 +10,13 @@ ScanResult res(
   List<Finding> findings = const <Finding>[],
   bool partial = false,
   List<ScanResult> links = const <ScanResult>[],
-}) =>
-    ScanResult(
-      kind: ScanKind.url,
-      score: score,
-      findings: findings,
-      partial: partial,
-      links: links,
-    );
+}) => ScanResult(
+  kind: ScanKind.url,
+  score: score,
+  findings: findings,
+  partial: partial,
+  links: links,
+);
 
 const Finding _confirmed = Finding(
   severity: Severity.danger,
@@ -75,7 +74,9 @@ void main() {
         kind: ScanKind.message,
         score: 0,
         findings: const <Finding>[],
-        links: <ScanResult>[res(5, findings: const <Finding>[_confirmed])],
+        links: <ScanResult>[
+          res(5, findings: const <Finding>[_confirmed]),
+        ],
       );
       expect(msg.verdict, Verdict.confirmedThreat);
       final msg2 = ScanResult(
@@ -88,7 +89,10 @@ void main() {
     });
 
     test('التقرير بيعكس الحكم', () {
-      expect(res(5, findings: const <Finding>[_confirmed]).toReport(), contains('تهديد مؤكد'));
+      expect(
+        res(5, findings: const <Finding>[_confirmed]).toReport(),
+        contains('تهديد مؤكد'),
+      );
       final partial = res(0, partial: true).toReport();
       expect(partial, contains('فحص جزئي'));
       expect(partial, contains('تنبيه'));
@@ -103,8 +107,16 @@ void main() {
         expand: ExpandResult(chain: <String>['https://a.example.com/']),
         finalLocal: null,
         intel: <IntelResult>[
-          IntelResult(source: 'VirusTotal', status: IntelStatus.error, message: 'x'),
-          IntelResult(source: 'عمر الدومين (RDAP)', status: IntelStatus.clean, message: 'x'),
+          IntelResult(
+            source: 'VirusTotal',
+            status: IntelStatus.error,
+            message: 'x',
+          ),
+          IntelResult(
+            source: 'عمر الدومين (RDAP)',
+            status: IntelStatus.clean,
+            message: 'x',
+          ),
         ],
         combinedScore: 0,
       );
@@ -113,7 +125,10 @@ void main() {
       final r = report.toResult(local);
       expect(r.partial, isTrue);
       expect(r.verdict, Verdict.partialScan);
-      expect(r.findings.any((f) => f.title == 'الفحص المتقدم غير مكتمل'), isTrue);
+      expect(
+        r.findings.any((f) => f.title == 'الفحص المتقدم غير مكتمل'),
+        isTrue,
+      );
     });
 
     test('مصدر "notConfigured" (بدون مفتاح) مش فشل ومش بيتحسب نظيف', () {
@@ -121,7 +136,11 @@ void main() {
         expand: ExpandResult(chain: <String>['https://a.example.com/']),
         finalLocal: null,
         intel: <IntelResult>[
-          IntelResult(source: 'VirusTotal', status: IntelStatus.notConfigured, message: 'x'),
+          IntelResult(
+            source: 'VirusTotal',
+            status: IntelStatus.notConfigured,
+            message: 'x',
+          ),
         ],
         combinedScore: 0,
       );
@@ -131,7 +150,10 @@ void main() {
 
     test('فشل تتبع التحويلات = جزئي', () {
       const report = AdvancedReport(
-        expand: ExpandResult(chain: <String>['https://a.example.com/'], error: 'تعذر'),
+        expand: ExpandResult(
+          chain: <String>['https://a.example.com/'],
+          error: 'تعذر',
+        ),
         finalLocal: null,
         intel: <IntelResult>[],
         combinedScore: 0,
@@ -200,8 +222,7 @@ void main() {
       expect(skip('http://localhost:8080/login'), contains('localhost'));
     });
 
-    test(
-        'منفذ غير معتاد أو user@ على مضيف عام: لا تخطي '
+    test('منفذ غير معتاد أو user@ على مضيف عام: لا تخطي '
         '(المصادر تشتغل والمنع يبان كفحص ناقص)', () {
       for (final url in <String>[
         'https://evil-login.example.net:9000/verify',
@@ -216,19 +237,22 @@ void main() {
   });
 
   group('AdvancedScanner.run (بدون شبكة)', () {
-    test('رابط IP محلي: الحارس يمنع الاتصال ويكمل التقرير المحلي دون شبكة', () async {
-      final local = UrlAnalyzer.analyze('http://127.0.0.1/login');
-      final report = await AdvancedScanner.run(local);
-      expect(report.expand.blocked, isTrue);
-      expect(report.expand.blockedHop, 0);
-      expect(report.partial, isFalse);
-      final result = report.toResult(local);
-      expect(result.partial, isFalse);
-      expect(
-        result.findings.any((f) => f.code == 'advanced_network_skipped'),
-        isTrue,
-      );
-    });
+    test(
+      'رابط IP محلي: الحارس يمنع الاتصال ويكمل التقرير المحلي دون شبكة',
+      () async {
+        final local = UrlAnalyzer.analyze('http://127.0.0.1/login');
+        final report = await AdvancedScanner.run(local);
+        expect(report.expand.blocked, isTrue);
+        expect(report.expand.blockedHop, 0);
+        expect(report.partial, isFalse);
+        final result = report.toResult(local);
+        expect(result.partial, isFalse);
+        expect(
+          result.findings.any((f) => f.code == 'advanced_network_skipped'),
+          isTrue,
+        );
+      },
+    );
 
     test('نطاق اختبار .invalid لا يرسل DNS أو استعلام سمعة', () async {
       final local = UrlAnalyzer.analyze('https://does-not-exist.invalid/');
@@ -237,9 +261,13 @@ void main() {
       expect(report.networkSkipReason, contains('محجوز'));
       expect(report.intel, isEmpty);
       expect(report.partial, isFalse);
-      expect(report.toResult(local).findings.any(
-        (f) => f.code == 'advanced_network_skipped',
-      ), isTrue);
+      expect(
+        report
+            .toResult(local)
+            .findings
+            .any((f) => f.code == 'advanced_network_skipped'),
+        isTrue,
+      );
     });
 
     test('localhost صالح محليًا لكن لا يبدأ أي طلب شبكة', () async {

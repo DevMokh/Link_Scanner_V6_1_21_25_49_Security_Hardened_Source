@@ -9,7 +9,10 @@ void main() {
       'http://landing.example.org/login',
     ]);
     expect(findings.any((f) => f.code == 'redirect_https_downgrade'), isTrue);
-    expect(findings.any((f) => f.code == 'multi_domain_redirect_chain'), isTrue);
+    expect(
+      findings.any((f) => f.code == 'multi_domain_redirect_chain'),
+      isTrue,
+    );
   });
 
   test('does not add findings for a single-host path', () {

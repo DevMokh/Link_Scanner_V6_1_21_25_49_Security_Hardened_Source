@@ -15,24 +15,24 @@ import 'package:cobra_shield/services/url_report.dart';
 void main() {
   group('روابط مشبوهة', () {
     const suspicious = <String>[
-    'https://evil-site.com/paypal/login',
-    'https://xkqzrtvbnmpl.top/a',
-    'https://a8392kd04x1zq.com/verify',
-    'http://vodafone-egypt.update-line.xyz',
-    'https://paypal.com.account-verify.xyz/login',
-    'https://paypa1.com/signin',
-    'https://secure-amazon.eg.login-check.com/ap/signin',
-    'https://www.arnazon.com/orders',
-    'https://googel-login.example/signin',
-    'https://sites.google.com/view/bank-login-update',
-    'https://mail.google.com@evil-login.com/inbox',
-    'http://nbe-secure-login.top/verify',
-    'https://google.pw/login',
-    'https://аpple.com/id',
-    'https://dhl-parcel-redelivery.top/pay',
-    'https://noon-verify-account.xyz/login',
-    // DGA-like: high entropy / low vowel ratio without a long consonant run.
-    'https://bcdfghalmnpqr7st.top/',
+      'https://evil-site.com/paypal/login',
+      'https://xkqzrtvbnmpl.top/a',
+      'https://a8392kd04x1zq.com/verify',
+      'http://vodafone-egypt.update-line.xyz',
+      'https://paypal.com.account-verify.xyz/login',
+      'https://paypa1.com/signin',
+      'https://secure-amazon.eg.login-check.com/ap/signin',
+      'https://www.arnazon.com/orders',
+      'https://googel-login.example/signin',
+      'https://sites.google.com/view/bank-login-update',
+      'https://mail.google.com@evil-login.com/inbox',
+      'http://nbe-secure-login.top/verify',
+      'https://google.pw/login',
+      'https://аpple.com/id',
+      'https://dhl-parcel-redelivery.top/pay',
+      'https://noon-verify-account.xyz/login',
+      // DGA-like: high entropy / low vowel ratio without a long consonant run.
+      'https://bcdfghalmnpqr7st.top/',
     ];
     for (final u in suspicious) {
       test(u, () {
@@ -56,7 +56,9 @@ void main() {
     });
 
     test('يرصد خطأ داخليًا ويستثني إضافة حرف في نهاية كلمة عادية', () {
-      final internalTypo = UrlAnalyzer.analyze('https://gogle-login.example/signin');
+      final internalTypo = UrlAnalyzer.analyze(
+        'https://gogle-login.example/signin',
+      );
       expect(
         internalTypo.findings.any((finding) => finding.code == 'brand_typo'),
         isTrue,
@@ -70,15 +72,23 @@ void main() {
     });
 
     test('يميز اسم العلامة قبل الدومين المسجل عن النطاق الرسمي', () {
-      final deceptive = UrlAnalyzer.analyze('https://paypal.com.evil.example/login');
+      final deceptive = UrlAnalyzer.analyze(
+        'https://paypal.com.evil.example/login',
+      );
       expect(
-        deceptive.findings.any((finding) => finding.code == 'brand_impersonation'),
+        deceptive.findings.any(
+          (finding) => finding.code == 'brand_impersonation',
+        ),
         isTrue,
       );
 
-      final official = UrlAnalyzer.analyze('https://accounts.google.com/signin');
+      final official = UrlAnalyzer.analyze(
+        'https://accounts.google.com/signin',
+      );
       expect(
-        official.findings.any((finding) => finding.code == 'brand_impersonation'),
+        official.findings.any(
+          (finding) => finding.code == 'brand_impersonation',
+        ),
         isFalse,
       );
     });
@@ -119,22 +129,30 @@ void main() {
       final finding = result.findings.where(
         (item) => item.code == 'brand_in_path',
       );
-      expect(finding, isNotEmpty,
-          reason: '${result.findings.map((item) => item.code).toList()}');
+      expect(
+        finding,
+        isNotEmpty,
+        reason: '${result.findings.map((item) => item.code).toList()}',
+      );
       expect(finding.first.detail, contains('حروف متشابهة'));
       expect(result.score, greaterThanOrEqualTo(20));
     });
 
-    test('لا يعتبر نصًا غير لاتينيًا عاديًا اسم علامة لمجرد وجوده في المسار', () {
-      final result = UrlAnalyzer.analyze('https://example.com/مرحبا/login');
-      expect(
-        result.findings.any((item) => item.code == 'brand_in_path'),
-        isFalse,
-      );
-    });
+    test(
+      'لا يعتبر نصًا غير لاتينيًا عاديًا اسم علامة لمجرد وجوده في المسار',
+      () {
+        final result = UrlAnalyzer.analyze('https://example.com/مرحبا/login');
+        expect(
+          result.findings.any((item) => item.code == 'brand_in_path'),
+          isFalse,
+        );
+      },
+    );
 
     test('لا يطابق اسم العلامة داخل كلمة أطول غير مرتبطة', () {
-      final result = UrlAnalyzer.analyze('https://evil.example/notpaypalish/login');
+      final result = UrlAnalyzer.analyze(
+        'https://evil.example/notpaypalish/login',
+      );
       expect(
         result.findings.any((item) => item.code == 'brand_in_path'),
         isFalse,
@@ -144,26 +162,26 @@ void main() {
 
   group('روابط سليمة', () {
     const legit = <String>[
-    'https://www.bbc.com/news/facebook-account-changes',
-    'https://www.theguardian.com/technology/amazon-prime-day',
-    'https://medium.com/@x/why-paypal-won',
-    'https://ar.wikipedia.org/wiki/مصر',
-    'https://www.amazon.eg/gp/help/customer/display.html',
-    'https://support.apple.com/ar-eg',
-    'https://www.google.com',
-    'https://www.google.de/search?q=x',
-    'https://amazon.co.uk/orders',
-    'https://apple-pie-recipes.com/best',
-    'https://orange-juice-shop.com',
-    'https://accounts.google.com/signin/v2',
-    'https://www.paypal.com/myaccount/summary',
-    'https://www.facebook.com/login',
-    'https://www.microsoft.com/en-us/security',
-    'https://news.ycombinator.com/item?id=1',
-    'https://stackoverflow.com/questions/1',
-    'https://dhl.de/track',
-    'https://www.noon.com/egypt-ar/',
-    'https://zoom.us/j/123',
+      'https://www.bbc.com/news/facebook-account-changes',
+      'https://www.theguardian.com/technology/amazon-prime-day',
+      'https://medium.com/@x/why-paypal-won',
+      'https://ar.wikipedia.org/wiki/مصر',
+      'https://www.amazon.eg/gp/help/customer/display.html',
+      'https://support.apple.com/ar-eg',
+      'https://www.google.com',
+      'https://www.google.de/search?q=x',
+      'https://amazon.co.uk/orders',
+      'https://apple-pie-recipes.com/best',
+      'https://orange-juice-shop.com',
+      'https://accounts.google.com/signin/v2',
+      'https://www.paypal.com/myaccount/summary',
+      'https://www.facebook.com/login',
+      'https://www.microsoft.com/en-us/security',
+      'https://news.ycombinator.com/item?id=1',
+      'https://stackoverflow.com/questions/1',
+      'https://dhl.de/track',
+      'https://www.noon.com/egypt-ar/',
+      'https://zoom.us/j/123',
     ];
     for (final u in legit) {
       test(u, () {
@@ -194,21 +212,27 @@ void main() {
       });
     }
 
-    test('الإشارات الضعيفة المتراكمة بتتقصّ عند السقف (rawScore أعلى من score)', () {
-      // http (3) + امتداد .top (5) + دومين فرعي متعدد (3) + شرطات (3) = 14 > سقف 12
-      final rep = UrlAnalyzer.report('http://a-b-c-d.x.y.top/');
-      expect(rep.rawScore, 14);
-      expect(rep.score, kWeakFamilyCap);
-      expect(rep.level, RiskLevel.low);
-      expect(rep.tier, ThreatTier.safe);
-    });
+    test(
+      'الإشارات الضعيفة المتراكمة بتتقصّ عند السقف (rawScore أعلى من score)',
+      () {
+        // http (3) + امتداد .top (5) + دومين فرعي متعدد (3) + شرطات (3) = 14 > سقف 12
+        final rep = UrlAnalyzer.report('http://a-b-c-d.x.y.top/');
+        expect(rep.rawScore, 14);
+        expect(rep.score, kWeakFamilyCap);
+        expect(rep.level, RiskLevel.low);
+        expect(rep.tier, ThreatTier.safe);
+      },
+    );
 
-    test('إشارة ضعيفة + إشارة قوية = المجموع بيتحسب (الضعيفة ما بتلغيش القوية)', () {
-      // دومين عشوائي (15 قوية) + .top (5 ضعيفة) = 20 = حد "مشبوه"
-      final r = UrlAnalyzer.analyze('https://xkqzrtvbnmpl.top/a');
-      expect(r.score, 20);
-      expect(r.level, RiskLevel.medium);
-    });
+    test(
+      'إشارة ضعيفة + إشارة قوية = المجموع بيتحسب (الضعيفة ما بتلغيش القوية)',
+      () {
+        // دومين عشوائي (15 قوية) + .top (5 ضعيفة) = 20 = حد "مشبوه"
+        final r = UrlAnalyzer.analyze('https://xkqzrtvbnmpl.top/a');
+        expect(r.score, 20);
+        expect(r.level, RiskLevel.medium);
+      },
+    );
   });
 
   group('علامات الاتجاه (LRM/RLM) في الروابط: السبب الحقيقي بيظهر', () {
@@ -293,8 +317,11 @@ void main() {
       final min = e[1] as RiskLevel;
       test(u.replaceAll('\n', r'\n'), () {
         final r = UrlAnalyzer.analyze(u);
-        expect(r.level.index, greaterThanOrEqualTo(min.index),
-            reason: 'score=${r.score} ${r.findings.map((f) => f.code).toList()}');
+        expect(
+          r.level.index,
+          greaterThanOrEqualTo(min.index),
+          reason: 'score=${r.score} ${r.findings.map((f) => f.code).toList()}',
+        );
         expect(r.findings.any((f) => f.code == 'analysis_failed'), isFalse);
       });
     }
@@ -316,32 +343,49 @@ void main() {
     }
   });
 
-  test('الفشل الداخلي مش بيتحسب آمن: كل الأمثلة القديمة بدون analysis_failed', () {
-    const all = <String>[
-      'https://www.google.com',
-      'https://evil-site.com/paypal/login',
-      'https://аpple.com/id',
-      'https://mail.google.com@evil-login.com/inbox',
-    ];
-    for (final u in all) {
-      expect(UrlAnalyzer.analyze(u).findings.any((f) => f.code == 'analysis_failed'),
+  test(
+    'الفشل الداخلي مش بيتحسب آمن: كل الأمثلة القديمة بدون analysis_failed',
+    () {
+      const all = <String>[
+        'https://www.google.com',
+        'https://evil-site.com/paypal/login',
+        'https://аpple.com/id',
+        'https://mail.google.com@evil-login.com/inbox',
+      ];
+      for (final u in all) {
+        expect(
+          UrlAnalyzer.analyze(
+            u,
+          ).findings.any((f) => f.code == 'analysis_failed'),
           isFalse,
-          reason: u);
-    }
-  });
+          reason: u,
+        );
+      }
+    },
+  );
 
   group('أوزان المحرك', () {
     int w(String url, String code) {
       final r = UrlAnalyzer.analyze(url);
       final hits = r.findings.where((f) => f.code == code).toList();
-      expect(hits, isNotEmpty, reason: '$url -> ${r.findings.map((f) => f.code).toList()}');
+      expect(
+        hits,
+        isNotEmpty,
+        reason: '$url -> ${r.findings.map((f) => f.code).toList()}',
+      );
       return hits.first.points;
     }
 
     test('IP مباشر +30', () => expect(w('https://8.8.8.8/', 'ip_host'), 30));
-    test('IP مموّه +35', () => expect(w('https://0x08080808/', 'ip_obfuscated'), 35));
+    test(
+      'IP مموّه +35',
+      () => expect(w('https://0x08080808/', 'ip_obfuscated'), 35),
+    );
     test('@ +35', () => expect(w('https://a@evil.com/', 'userinfo_at'), 35));
-    test('Homograph +25', () => expect(w('https://аpple.com/', 'homograph'), 25));
+    test(
+      'Homograph +25',
+      () => expect(w('https://аpple.com/', 'homograph'), 25),
+    );
     test('مستويات فرعية كثيرة +15', () {
       expect(w('https://a.b.c.d.e.evil.com/', 'many_subdomains'), 15);
     });
@@ -367,7 +411,10 @@ void main() {
       expect(unusual.score, 10);
     });
     test('كلمات حساسة كثيرة +15', () {
-      expect(w('https://evil.com/login/verify/account/update', 'keyword_stuffing'), 15);
+      expect(
+        w('https://evil.com/login/verify/account/update', 'keyword_stuffing'),
+        15,
+      );
     });
   });
 
@@ -386,33 +433,51 @@ void main() {
     });
 
     test('JSON', () {
-      final j = UrlAnalyzer.report('https://paypal.com%2F@evil.com/login').toJson();
+      final j = UrlAnalyzer.report(
+        'https://paypal.com%2F@evil.com/login',
+      ).toJson();
       expect(j['tier'], 'dangerous');
       expect(j['clean_url'], contains('evil.com'));
       final flags = j['flags'] as List<Object?>;
       expect(flags, isNotEmpty);
       final first = flags.first as Map<String, Object?>;
-      expect(first.keys, containsAll(<String>['code', 'severity', 'title', 'explanation', 'weight']));
+      expect(
+        first.keys,
+        containsAll(<String>[
+          'code',
+          'severity',
+          'title',
+          'explanation',
+          'weight',
+        ]),
+      );
     });
 
-    test('رابط مكسور: إدخال غير صالح (بدون درجة ولا tier) وما بيرميش استثناء', () {
-      const cases = <String, String>{
-        'https://': 'incomplete_url',
-        'http://exa<mple.com': 'invalid_host',
-        'http://a.com:99999': 'invalid_port',
-        'http://[::1': 'invalid_host',
-      };
-      cases.forEach((u, code) {
-        final rep = UrlAnalyzer.report(u);
-        expect(rep.valid, isFalse, reason: u);
-        expect(rep.status, ScanState.invalidInput, reason: u);
-        expect(rep.issueCode, code, reason: u);
-        expect(rep.tier, isNull, reason: u);
-        expect(rep.level, isNull, reason: u);
-        expect(rep.score, 0, reason: u);
-        expect(rep.flags.any((x) => x.code == 'invalid_input_$code'), isTrue, reason: u);
-      });
-    });
+    test(
+      'رابط مكسور: إدخال غير صالح (بدون درجة ولا tier) وما بيرميش استثناء',
+      () {
+        const cases = <String, String>{
+          'https://': 'incomplete_url',
+          'http://exa<mple.com': 'invalid_host',
+          'http://a.com:99999': 'invalid_port',
+          'http://[::1': 'invalid_host',
+        };
+        cases.forEach((u, code) {
+          final rep = UrlAnalyzer.report(u);
+          expect(rep.valid, isFalse, reason: u);
+          expect(rep.status, ScanState.invalidInput, reason: u);
+          expect(rep.issueCode, code, reason: u);
+          expect(rep.tier, isNull, reason: u);
+          expect(rep.level, isNull, reason: u);
+          expect(rep.score, 0, reason: u);
+          expect(
+            rep.flags.any((x) => x.code == 'invalid_input_$code'),
+            isTrue,
+            reason: u,
+          );
+        });
+      },
+    );
 
     test('رابط نضيف: safe بدون إشارات تحذير', () {
       final rep = UrlAnalyzer.report('https://www.google.com');
@@ -439,12 +504,19 @@ void main() {
   // (القيم اتحسبت يدويًا من الأوزان؛ بنستخدم حدود دنيا مش أرقام ثابتة. أول تشغيل فعلي في الـ CI)
   // -------------------------------------------------------------------
   group('1.11.1: حدود دنيا لتجمعات الخطر (combo_floor)', () {
-    bool has(ScanResult r, String code) => r.findings.any((f) => f.code == code);
+    bool has(ScanResult r, String code) =>
+        r.findings.any((f) => f.code == code);
 
     test('الجزء قبل @ مكتوب كاسم موقع: لا يقل عن 75 (خطير جدًا)', () {
-      final r = UrlAnalyzer.analyze('https://www.google.com@evil-login.com/inbox');
+      final r = UrlAnalyzer.analyze(
+        'https://www.google.com@evil-login.com/inbox',
+      );
       expect(has(r, 'userinfo_at'), isTrue);
-      expect(r.score, greaterThanOrEqualTo(75), reason: '${r.findings.map((f) => f.code).toList()}');
+      expect(
+        r.score,
+        greaterThanOrEqualTo(75),
+        reason: '${r.findings.map((f) => f.code).toList()}',
+      );
       expect(r.level, RiskLevel.critical);
     });
 
@@ -456,15 +528,22 @@ void main() {
 
     test('علامة معروفة داخل دومين مش ليها + كلمة دخول: لا يقل عن 70', () {
       final r = UrlAnalyzer.analyze('https://paypal-login.evil.com/verify');
-      expect(has(r, 'brand_impersonation'), isTrue,
-          reason: '${r.findings.map((f) => f.code).toList()}');
+      expect(
+        has(r, 'brand_impersonation'),
+        isTrue,
+        reason: '${r.findings.map((f) => f.code).toList()}',
+      );
       expect(r.score, greaterThanOrEqualTo(70));
       expect(r.level, RiskLevel.critical);
     });
 
     test('علامة معروفة + حروف متشابهة (Homograph): فوق حد "خطير"', () {
       final r = UrlAnalyzer.analyze('https://аpple.com/id'); // а سيريلية
-      expect(r.score, greaterThanOrEqualTo(65), reason: '${r.findings.map((f) => f.code).toList()}');
+      expect(
+        r.score,
+        greaterThanOrEqualTo(65),
+        reason: '${r.findings.map((f) => f.code).toList()}',
+      );
       expect(r.level.index, greaterThanOrEqualTo(RiskLevel.high.index));
     });
 
@@ -510,7 +589,9 @@ void main() {
         final embedded = UrlAnalyzer.analyze('https://[$address]/login');
         expect(has(embedded, 'ip_internal'), isTrue, reason: address);
         expect(
-          embedded.findings.where((f) => f.code == 'ip_host').every((f) => f.points == 0),
+          embedded.findings
+              .where((f) => f.code == 'ip_host')
+              .every((f) => f.points == 0),
           isTrue,
           reason: address,
         );
@@ -518,12 +599,15 @@ void main() {
       }
     });
 
-    test('أسماء الشبكة المحلية مثل router.local تُحلل دون اعتبارها موقعًا عامًا', () {
-      final r = UrlAnalyzer.analyze('http://router.local/login');
-      expect(has(r, 'local_host'), isTrue);
-      expect(has(r, 'http_plain'), isFalse);
-      expect(r.score, 0);
-    });
+    test(
+      'أسماء الشبكة المحلية مثل router.local تُحلل دون اعتبارها موقعًا عامًا',
+      () {
+        final r = UrlAnalyzer.analyze('http://router.local/login');
+        expect(has(r, 'local_host'), isTrue);
+        expect(has(r, 'http_plain'), isFalse);
+        expect(r.score, 0);
+      },
+    );
 
     test('نطاقات .invalid مميزة كاختبارات وليست مواقع عامة', () {
       final r = UrlAnalyzer.analyze('https://does-not-exist.invalid/');
@@ -539,19 +623,22 @@ void main() {
       expect(r.score, 0);
     });
 
-    test('الإشارة المضافة بتخلّي مجموع النقاط المعروضة = الدرجة (بدون رقم غامض)', () {
-      const urls = <String>[
-        'https://www.google.com@evil-login.com/inbox',
-        'https://paypal-login.evil.com/verify',
-        'http://0x08080808/',
-        'http://exa%0Ample.com/',
-        'https://example.com/go?url=aHR0cDovLzEuMi4zLjQvc3RlYWw=',
-      ];
-      for (final u in urls) {
-        final r = UrlAnalyzer.analyze(u);
-        expect(aggregateScore(r.findings), r.score, reason: u);
-      }
-    });
+    test(
+      'الإشارة المضافة بتخلّي مجموع النقاط المعروضة = الدرجة (بدون رقم غامض)',
+      () {
+        const urls = <String>[
+          'https://www.google.com@evil-login.com/inbox',
+          'https://paypal-login.evil.com/verify',
+          'http://0x08080808/',
+          'http://exa%0Ample.com/',
+          'https://example.com/go?url=aHR0cDovLzEuMi4zLjQvc3RlYWw=',
+        ];
+        for (final u in urls) {
+          final r = UrlAnalyzer.analyze(u);
+          expect(aggregateScore(r.findings), r.score, reason: u);
+        }
+      },
+    );
 
     test('روابط سليمة معروفة ما بيتفعّلش عليها أي رفع', () {
       const ok = <String>[
@@ -580,7 +667,8 @@ void main() {
   });
 
   group('1.11.1: الوجهة المخبّأة داخل الرابط', () {
-    bool has(ScanResult r, String code) => r.findings.any((f) => f.code == code);
+    bool has(ScanResult r, String code) =>
+        r.findings.any((f) => f.code == code);
 
     test('وجهة تحويل خارجية سليمة لا تضيف نقاط خطورة وحدها', () {
       const urls = <String>[
@@ -621,7 +709,9 @@ void main() {
 
     test('base64 بيتفك لرابط IP: الوجهة بتتفحص وبتظهر في الدرجة', () {
       // aHR0cDovLzEuMi4zLjQvc3RlYWw= = http://1.2.3.4/steal
-      final r = UrlAnalyzer.analyze('https://example.com/go?url=aHR0cDovLzEuMi4zLjQvc3RlYWw=');
+      final r = UrlAnalyzer.analyze(
+        'https://example.com/go?url=aHR0cDovLzEuMi4zLjQvc3RlYWw=',
+      );
       expect(has(r, 'nested_url'), isTrue);
       expect(has(r, 'nested_url_encoded'), isTrue);
       expect(has(r, 'nested_target_risk'), isTrue);
@@ -636,18 +726,23 @@ void main() {
 
     test('وجهة صريحة (مرمّزة %) لـ IP: nested_target_risk من غير base64', () {
       final r = UrlAnalyzer.analyze(
-          'https://example.com/go?url=https%3A%2F%2F1.2.3.4%2Fsteal');
+        'https://example.com/go?url=https%3A%2F%2F1.2.3.4%2Fsteal',
+      );
       expect(has(r, 'nested_url'), isTrue);
       expect(has(r, 'nested_target_risk'), isTrue);
       expect(has(r, 'nested_url_encoded'), isFalse);
     });
 
-    test('نفس الموقع (continue لدومين فرعي من نفسه): تنقّل عادي، مفيش nested_url', () {
-      final r = UrlAnalyzer.analyze(
-          'https://accounts.google.com/signin?continue=https://mail.google.com/');
-      expect(has(r, 'nested_url'), isFalse);
-      expect(r.level, RiskLevel.low);
-    });
+    test(
+      'نفس الموقع (continue لدومين فرعي من نفسه): تنقّل عادي، مفيش nested_url',
+      () {
+        final r = UrlAnalyzer.analyze(
+          'https://accounts.google.com/signin?continue=https://mail.google.com/',
+        );
+        expect(has(r, 'nested_url'), isFalse);
+        expect(r.level, RiskLevel.low);
+      },
+    );
 
     test('توكن أو base64 مش رابط: مفيش إنذار كاذب', () {
       const urls = <String>[
@@ -661,19 +756,27 @@ void main() {
       }
     });
 
-    test('اسم دومين من غير http في باراميتر صريح (?redirect=evil.com) بيتلقط', () {
-      final r = UrlAnalyzer.analyze('https://example.com/out?redirect=evil-login.top/verify');
-      expect(has(r, 'nested_url'), isTrue);
-    });
+    test(
+      'اسم دومين من غير http في باراميتر صريح (?redirect=evil.com) بيتلقط',
+      () {
+        final r = UrlAnalyzer.analyze(
+          'https://example.com/out?redirect=evil-login.top/verify',
+        );
+        expect(has(r, 'nested_url'), isTrue);
+      },
+    );
   });
 
   group('Deep URL inspection: payloads and hidden destinations', () {
-    bool has(ScanResult r, String code) => r.findings.any((f) => f.code == code);
+    bool has(ScanResult r, String code) =>
+        r.findings.any((f) => f.code == code);
 
     test('extracts a phishing URL from a base64 JSON state parameter', () {
       // {"continue":"https://paypa1.com/login"}
       const payload = 'eyJjb250aW51ZSI6Imh0dHBzOi8vcGF5cGExLmNvbS9sb2dpbiJ9';
-      final r = UrlAnalyzer.analyze('https://example.com/oauth/callback?state=$payload');
+      final r = UrlAnalyzer.analyze(
+        'https://example.com/oauth/callback?state=$payload',
+      );
       expect(has(r, 'unlabeled_nested_url'), isTrue);
       expect(has(r, 'encoded_destination_payload'), isTrue);
       expect(has(r, 'deep_payload_target_risk'), isTrue);
@@ -688,14 +791,17 @@ void main() {
       expect(has(r, 'deep_payload_target_risk'), isTrue);
     });
 
-    test('defanged URL inside an opaque state field is decoded and inspected', () {
-      final r = UrlAnalyzer.analyze(
-        'https://example.com/callback?state=hxxps[:]//paypa1[.]com/login',
-      );
-      expect(has(r, 'unlabeled_nested_url'), isTrue);
-      expect(has(r, 'encoded_destination_payload'), isTrue);
-      expect(has(r, 'deep_payload_target_risk'), isTrue);
-    });
+    test(
+      'defanged URL inside an opaque state field is decoded and inspected',
+      () {
+        final r = UrlAnalyzer.analyze(
+          'https://example.com/callback?state=hxxps[:]//paypa1[.]com/login',
+        );
+        expect(has(r, 'unlabeled_nested_url'), isTrue);
+        expect(has(r, 'encoded_destination_payload'), isTrue);
+        expect(has(r, 'deep_payload_target_risk'), isTrue);
+      },
+    );
 
     test('extracts a destination placed in the fragment', () {
       final r = UrlAnalyzer.analyze(
@@ -726,17 +832,24 @@ void main() {
   });
 
   group('1.11.1: كلمات عربية في الرابط', () {
-    bool has(ScanResult r, String code) => r.findings.any((f) => f.code == code);
+    bool has(ScanResult r, String code) =>
+        r.findings.any((f) => f.code == code);
 
     test('تسجيل الدخول + حساب + بنك في المسار = كلمات حساسة كثيرة', () {
-      final r = UrlAnalyzer.analyze('https://example.com/تسجيل-الدخول/حساب/بنك');
-      expect(has(r, 'keyword_stuffing'), isTrue,
-          reason: '${r.findings.map((f) => f.code).toList()}');
+      final r = UrlAnalyzer.analyze(
+        'https://example.com/تسجيل-الدخول/حساب/بنك',
+      );
+      expect(
+        has(r, 'keyword_stuffing'),
+        isTrue,
+        reason: '${r.findings.map((f) => f.code).toList()}',
+      );
     });
 
     test('نفس الكلمات مرمّزة (%): نفس النتيجة', () {
       final r = UrlAnalyzer.analyze(
-          'https://example.com/${Uri.encodeFull('تسجيل-الدخول/حساب/بنك')}');
+        'https://example.com/${Uri.encodeFull('تسجيل-الدخول/حساب/بنك')}',
+      );
       expect(has(r, 'keyword_stuffing'), isTrue);
     });
 
@@ -753,7 +866,8 @@ void main() {
   });
 
   group('1.11.1: منصات المحتوى المفتوح والمختصرات', () {
-    bool has(ScanResult r, String code) => r.findings.any((f) => f.code == code);
+    bool has(ScanResult r, String code) =>
+        r.findings.any((f) => f.code == code);
 
     test('رابط S3 / GitHub raw: إشارة منصة مفتوحة وتفضل منخفضة لوحدها', () {
       for (final u in <String>[
@@ -767,7 +881,10 @@ void main() {
     });
 
     test('تيليجرام وواتساب: منصة مفتوحة', () {
-      expect(has(UrlAnalyzer.analyze('https://t.me/some_channel'), 'free_host'), isTrue);
+      expect(
+        has(UrlAnalyzer.analyze('https://t.me/some_channel'), 'free_host'),
+        isTrue,
+      );
     });
 
     test('رابط مختصر: shortener بدون "دومين رسمي"', () {
@@ -776,11 +893,16 @@ void main() {
       expect(has(r, 'official_domain'), isFalse);
     });
   });
-  test('IDN label mixing Latin and Arabic scripts is surfaced as contextual evidence', () {
-    final result = UrlAnalyzer.analyze('https://paypaل.com/login');
-    expect(result.findings.any((f) => f.code == 'mixed_unicode_scripts'), isTrue);
-  });
-
+  test(
+    'IDN label mixing Latin and Arabic scripts is surfaced as contextual evidence',
+    () {
+      final result = UrlAnalyzer.analyze('https://paypaل.com/login');
+      expect(
+        result.findings.any((f) => f.code == 'mixed_unicode_scripts'),
+        isTrue,
+      );
+    },
+  );
 
   group('1.21.18: ملفات قابلة للتنفيذ والخصوصية في الاستعلام', () {
     bool has(ScanResult result, String code) =>
@@ -820,11 +942,7 @@ void main() {
         final result = UrlAnalyzer.analyze(
           'https://downloads.example/files/payload$extension',
         );
-        expect(
-          has(result, 'executable_download'),
-          isTrue,
-          reason: extension,
-        );
+        expect(has(result, 'executable_download'), isTrue, reason: extension);
       }
     });
 
@@ -834,11 +952,7 @@ void main() {
         'https://example.app/gui/domain/example.app',
       ]) {
         final result = UrlAnalyzer.analyze(url);
-        expect(
-          has(result, 'executable_download'),
-          isFalse,
-          reason: url,
-        );
+        expect(has(result, 'executable_download'), isFalse, reason: url);
       }
     });
 
@@ -854,9 +968,12 @@ void main() {
         'https://example.net/download.php?file=update.apk',
       );
       expect(has(result, 'executable_download'), isTrue);
-      expect(result.findings.firstWhere(
-        (finding) => finding.code == 'executable_download',
-      ).points, 30);
+      expect(
+        result.findings
+            .firstWhere((finding) => finding.code == 'executable_download')
+            .points,
+        30,
+      );
       expect(result.score, greaterThanOrEqualTo(30));
     });
 
@@ -942,8 +1059,17 @@ void main() {
 
     test('يرصد صيغ الأرشيف الشائعة بما فيها tar.gz', () {
       for (final extension in <String>[
-        '.zip', '.rar', '.7z', '.tar.gz', '.tar.bz2', '.tar.xz',
-        '.tgz', '.tar', '.gz', '.bz2', '.xz',
+        '.zip',
+        '.rar',
+        '.7z',
+        '.tar.gz',
+        '.tar.bz2',
+        '.tar.xz',
+        '.tgz',
+        '.tar',
+        '.gz',
+        '.bz2',
+        '.xz',
       ]) {
         final result = UrlAnalyzer.analyze(
           'https://downloads.example/files/backup$extension',
@@ -975,11 +1101,7 @@ void main() {
           isTrue,
           reason: extension,
         );
-        expect(
-          has(result, 'executable_download'),
-          isFalse,
-          reason: extension,
-        );
+        expect(has(result, 'executable_download'), isFalse, reason: extension);
       }
     });
 
@@ -1048,5 +1170,4 @@ void main() {
       expect(withPrivateData.verdict, baseline.verdict);
     });
   });
-
 }

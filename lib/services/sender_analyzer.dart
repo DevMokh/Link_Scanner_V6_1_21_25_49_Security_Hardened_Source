@@ -154,7 +154,8 @@ class SenderAnalyzer {
       }
     }
 
-    final official = claim == SenderClaim.bank ||
+    final official =
+        claim == SenderClaim.bank ||
         claim == SenderClaim.telecom ||
         claim == SenderClaim.wallet ||
         claim == SenderClaim.gov;
@@ -162,94 +163,115 @@ class SenderAnalyzer {
     switch (type) {
       case SenderType.mobile:
         if (official) {
-          findings.add(Finding(
-            severity: Severity.danger,
-            title: 'جهة رسمية من رقم موبايل عادي',
-            detail:
-                '${claim.label} غالبًا لا تراسلك أو تتصل بك من رقم موبايل شخصي، بل من اسم مرسل أو رقم مختصر. وغالبًا هذا انتحال.',
-            points: 45,
-          ));
+          findings.add(
+            Finding(
+              severity: Severity.danger,
+              title: 'جهة رسمية من رقم موبايل عادي',
+              detail:
+                  '${claim.label} غالبًا لا تراسلك أو تتصل بك من رقم موبايل شخصي، بل من اسم مرسل أو رقم مختصر. وغالبًا هذا انتحال.',
+              points: 45,
+            ),
+          );
         } else if (claim == SenderClaim.relative) {
-          findings.add(const Finding(
-            severity: Severity.warn,
-            title: 'رقم جديد يدّعي أنه قريبك',
-            detail:
-                'نصب شائع: "ده رقمي الجديد" ثم طلب فلوس أو كود. اتصل بالرقم القديم أو اسأل سؤالًا يعرفه القريب فقط.',
-            points: 30,
-          ));
+          findings.add(
+            const Finding(
+              severity: Severity.warn,
+              title: 'رقم جديد يدّعي أنه قريبك',
+              detail:
+                  'نصب شائع: "ده رقمي الجديد" ثم طلب فلوس أو كود. اتصل بالرقم القديم أو اسأل سؤالًا يعرفه القريب فقط.',
+              points: 30,
+            ),
+          );
         } else if (claim == SenderClaim.shipping) {
-          findings.add(const Finding(
-            severity: Severity.warn,
-            title: 'شحن من رقم موبايل',
-            detail:
-                'مندوب التوصيل الحقيقي قد يتصل من موبايل، لكن لا تدفع ولا تدخل بيانات كارت عبر رابط يرسله.',
-            points: 15,
-          ));
+          findings.add(
+            const Finding(
+              severity: Severity.warn,
+              title: 'شحن من رقم موبايل',
+              detail:
+                  'مندوب التوصيل الحقيقي قد يتصل من موبايل، لكن لا تدفع ولا تدخل بيانات كارت عبر رابط يرسله.',
+              points: 15,
+            ),
+          );
         } else {
-          findings.add(const Finding(
-            severity: Severity.info,
-            title: 'رقم موبايل شخصي',
-            detail: 'لا يوجد ما يربطه بجهة رسمية. انتبه لأي طلب فلوس أو أكواد.',
-            points: 5,
-          ));
+          findings.add(
+            const Finding(
+              severity: Severity.info,
+              title: 'رقم موبايل شخصي',
+              detail:
+                  'لا يوجد ما يربطه بجهة رسمية. انتبه لأي طلب فلوس أو أكواد.',
+              points: 5,
+            ),
+          );
         }
         break;
       case SenderType.international:
-        findings.add(Finding(
-          severity: Severity.danger,
-          title: 'رقم من خارج مصر',
-          detail: claim == SenderClaim.none
-              ? 'الرسائل الدولية غير المتوقعة غالبًا مزعجة أو احتيال. لا ترد.'
-              : '${claim.label} في مصر لا تراسلك من رقم دولي في الغالب. الرد قد يكلّفك فلوس أو يؤكد أن رقمك شغال.',
-          points: claim == SenderClaim.none ? 25 : 40,
-        ));
+        findings.add(
+          Finding(
+            severity: Severity.danger,
+            title: 'رقم من خارج مصر',
+            detail: claim == SenderClaim.none
+                ? 'الرسائل الدولية غير المتوقعة غالبًا مزعجة أو احتيال. لا ترد.'
+                : '${claim.label} في مصر لا تراسلك من رقم دولي في الغالب. الرد قد يكلّفك فلوس أو يؤكد أن رقمك شغال.',
+            points: claim == SenderClaim.none ? 25 : 40,
+          ),
+        );
         break;
       case SenderType.named:
-        findings.add(const Finding(
-          severity: Severity.info,
-          title: 'اسم مرسل بحروف',
-          detail:
-              'الشركات الحقيقية تستخدم أسماء مرسل. لكن الاسم يمكن انتحاله وقد يظهر داخل محادثة الشركة الحقيقية نفسها، فاحكم على المحتوى والرابط لا على الاسم.',
-          points: 5,
-        ));
+        findings.add(
+          const Finding(
+            severity: Severity.info,
+            title: 'اسم مرسل بحروف',
+            detail:
+                'الشركات الحقيقية تستخدم أسماء مرسل. لكن الاسم يمكن انتحاله وقد يظهر داخل محادثة الشركة الحقيقية نفسها، فاحكم على المحتوى والرابط لا على الاسم.',
+            points: 5,
+          ),
+        );
         break;
       case SenderType.shortCode:
-        findings.add(const Finding(
-          severity: Severity.good,
-          title: 'رقم مختصر',
-          detail:
-              'الأرقام المختصرة غالبًا لخدمات رسمية، لكن لا تثق بها وحدها. افتح التطبيق الرسمي وتأكد.',
-          points: 0,
-        ));
+        findings.add(
+          const Finding(
+            severity: Severity.good,
+            title: 'رقم مختصر',
+            detail:
+                'الأرقام المختصرة غالبًا لخدمات رسمية، لكن لا تثق بها وحدها. افتح التطبيق الرسمي وتأكد.',
+            points: 0,
+          ),
+        );
         break;
       case SenderType.landline:
-        findings.add(Finding(
-          severity: official ? Severity.warn : Severity.info,
-          title: 'رقم أرضي',
-          detail: official
-              ? 'ادعاء جهة رسمية من رقم أرضي غير مألوف. اتصل أنت بالرقم الموجود على موقعها الرسمي.'
-              : 'رقم أرضي عادي.',
-          points: official ? 20 : 0,
-        ));
+        findings.add(
+          Finding(
+            severity: official ? Severity.warn : Severity.info,
+            title: 'رقم أرضي',
+            detail: official
+                ? 'ادعاء جهة رسمية من رقم أرضي غير مألوف. اتصل أنت بالرقم الموجود على موقعها الرسمي.'
+                : 'رقم أرضي عادي.',
+            points: official ? 20 : 0,
+          ),
+        );
         break;
       case SenderType.unknown:
-        findings.add(const Finding(
-          severity: Severity.warn,
-          title: 'صيغة غير مألوفة',
-          detail: 'لم نتعرف على شكل الرقم. تأكد من كتابته كاملًا.',
-          points: 8,
-        ));
+        findings.add(
+          const Finding(
+            severity: Severity.warn,
+            title: 'صيغة غير مألوفة',
+            detail: 'لم نتعرف على شكل الرقم. تأكد من كتابته كاملًا.',
+            points: 8,
+          ),
+        );
         break;
     }
 
     if (official || claim == SenderClaim.shipping) {
-      findings.add(const Finding(
-        severity: Severity.info,
-        title: 'قاعدة ذهبية',
-        detail:
-            'لا تعطِ كود أو رقم سري أو بيانات كارت لأي حد يتصل بك، حتى لو عرف اسمك ورقمك. اقفل واتصل أنت بالرقم الرسمي.',
-        points: 0,
-      ));
+      findings.add(
+        const Finding(
+          severity: Severity.info,
+          title: 'قاعدة ذهبية',
+          detail:
+              'لا تعطِ كود أو رقم سري أو بيانات كارت لأي حد يتصل بك، حتى لو عرف اسمك ورقمك. اقفل واتصل أنت بالرقم الرسمي.',
+          points: 0,
+        ),
+      );
     }
 
     var total = 0;

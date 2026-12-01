@@ -102,7 +102,8 @@ class LinkExpander {
   /// للاختبارات فقط: بديل لـ [InternetAddress.lookup] (لمحاكاة دومين بيحل لعنوان داخلي
   /// أو اتنين عناوين...). الافتراضي null (DNS حقيقي).
   @visibleForTesting
-  static Future<List<InternetAddress>> Function(String host)? resolverForTesting;
+  static Future<List<InternetAddress>> Function(String host)?
+  resolverForTesting;
 
   /// للاختبارات فقط: SecurityContext بديل (لاختبار التحقق من الشهادة واسم الموقع مع
   /// شهادة اختبار). الافتراضي null = جذور النظام.
@@ -159,11 +160,7 @@ class LinkExpander {
       onDnsFailure: () => dnsFailed = true,
     );
 
-    ExpandResult fail(
-      String message,
-      ExpandFailure kind, {
-      int? blockedHop,
-    }) =>
+    ExpandResult fail(String message, ExpandFailure kind, {int? blockedHop}) =>
         ExpandResult(
           chain: chain,
           statusCode: status,
@@ -177,7 +174,10 @@ class LinkExpander {
       final seenRequests = <String>{_requestKey(current)};
       for (var hop = 0; hop < maxHops; hop++) {
         if (clock.elapsed > _totalBudget) {
-          return fail('انتهت المهلة الكلية لتتبع التحويلات.', ExpandFailure.timeout);
+          return fail(
+            'انتهت المهلة الكلية لتتبع التحويلات.',
+            ExpandFailure.timeout,
+          );
         }
         final reason = NetGuard.blockReason(current);
         if (reason != null) {
@@ -227,8 +227,10 @@ class LinkExpander {
         // لا نتبعها لمجرد وجود Location؛ نعرض حالة HTTP كما هي.
         return ExpandResult(chain: chain, statusCode: status);
       }
-      return fail('عدد التحويلات كبير (أكثر من $maxHops) وهذا مريب.',
-          ExpandFailure.tooManyHops);
+      return fail(
+        'عدد التحويلات كبير (أكثر من $maxHops) وهذا مريب.',
+        ExpandFailure.tooManyHops,
+      );
     } on BlockedTargetException catch (e) {
       return fail(
         'تم إيقاف الاتصال: ${e.reason}',
@@ -237,8 +239,11 @@ class LinkExpander {
       );
     } on TimeoutException {
       if (blockedReason != null) {
-        return fail('تم إيقاف الاتصال: $blockedReason', ExpandFailure.blocked,
-            blockedHop: chain.length - 1);
+        return fail(
+          'تم إيقاف الاتصال: $blockedReason',
+          ExpandFailure.blocked,
+          blockedHop: chain.length - 1,
+        );
       }
       return fail(
         'انتهت المهلة: الموقع لم يرد. ده لا يعني إنه تصيّد، ممكن يكون بطيء أو متوقف.',
@@ -261,13 +266,19 @@ class LinkExpander {
         ExpandFailure.connection,
       );
     } on FormatException {
-      return fail('تحويلة بعنوان غير صالح وهذا مريب.', ExpandFailure.badRedirect);
+      return fail(
+        'تحويلة بعنوان غير صالح وهذا مريب.',
+        ExpandFailure.badRedirect,
+      );
     } catch (_) {
       // لو الحارس هو سبب الخطأ (حتى لو اتغلّف الاستثناء) نقول كده بدل رسالة عامة
       final why = blockedReason;
       if (why != null) {
-        return fail('تم إيقاف الاتصال: $why', ExpandFailure.blocked,
-            blockedHop: chain.length - 1);
+        return fail(
+          'تم إيقاف الاتصال: $why',
+          ExpandFailure.blocked,
+          blockedHop: chain.length - 1,
+        );
       }
       return fail('تعذر فحص الرابط (رد غير متوقع).', ExpandFailure.unexpected);
     } finally {

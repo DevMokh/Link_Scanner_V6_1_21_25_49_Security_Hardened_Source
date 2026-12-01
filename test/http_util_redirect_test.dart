@@ -37,7 +37,8 @@ void main() {
     if (serverStarted) await server.close(force: true);
   });
 
-  Uri url([String path = '/']) => Uri.parse('https://localhost:${server.port}$path');
+  Uri url([String path = '/']) =>
+      Uri.parse('https://localhost:${server.port}$path');
 
   Future<void> redirect(HttpRequest req, String to, {int code = 302}) async {
     req.response.statusCode = code;
@@ -79,15 +80,13 @@ void main() {
 
   test('تحويلة لـ http:// مرفوضة', () async {
     handler = (req) => redirect(req, 'http://example.com/x');
-    await expectLater(
-      httpRequest('GET', url()),
-      throwsA(isA<HttpException>()),
-    );
+    await expectLater(httpRequest('GET', url()), throwsA(isA<HttpException>()));
     expect(hits, 1);
   });
 
   test('تحويلة لعنوان metadata مرفوضة من غير اتصال', () async {
-    handler = (req) => redirect(req, 'https://169.254.169.254/latest/meta-data/');
+    handler = (req) =>
+        redirect(req, 'https://169.254.169.254/latest/meta-data/');
     await expectLater(
       httpRequest('GET', url()),
       throwsA(isA<BlockedTargetException>()),
@@ -146,10 +145,8 @@ void main() {
       await req.response.close();
     });
 
-    handler = (req) => redirect(
-      req,
-      'https://localhost:${secondServer.port}/next',
-    );
+    handler = (req) =>
+        redirect(req, 'https://localhost:${secondServer.port}/next');
     try {
       final result = await httpRequest(
         'GET',
@@ -163,34 +160,37 @@ void main() {
     }
   });
 
-  test('مهلة كلية تمنع الخادم من إبقاء الرد مفتوحًا بإرسال أجزاء متتابعة', () async {
-    handler = (req) async {
-      try {
-        req.response.statusCode = 200;
-        req.response.write('a');
-        await req.response.flush();
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        req.response.write('b');
-        await req.response.flush();
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        req.response.write('c');
-        await req.response.flush();
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        await req.response.close();
-      } on SocketException {
-        // The client intentionally closes the connection at its total deadline.
-      }
-    };
-    await expectLater(
-      httpRequest(
-        'GET',
-        url(),
-        timeout: const Duration(seconds: 2),
-        totalTimeout: const Duration(milliseconds: 250),
-      ),
-      throwsA(isA<TimeoutException>()),
-    );
-  });
+  test(
+    'مهلة كلية تمنع الخادم من إبقاء الرد مفتوحًا بإرسال أجزاء متتابعة',
+    () async {
+      handler = (req) async {
+        try {
+          req.response.statusCode = 200;
+          req.response.write('a');
+          await req.response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          req.response.write('b');
+          await req.response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          req.response.write('c');
+          await req.response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await req.response.close();
+        } on SocketException {
+          // The client intentionally closes the connection at its total deadline.
+        }
+      };
+      await expectLater(
+        httpRequest(
+          'GET',
+          url(),
+          timeout: const Duration(seconds: 2),
+          totalTimeout: const Duration(milliseconds: 250),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    },
+  );
 
   test('httpRequest يرفض أي رابط غير https', () {
     expect(
@@ -198,5 +198,4 @@ void main() {
       throwsA(isA<ArgumentError>()),
     );
   });
-
 }

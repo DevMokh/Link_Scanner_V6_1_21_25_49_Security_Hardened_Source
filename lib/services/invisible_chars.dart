@@ -23,12 +23,12 @@ class InvisibleIssue {
   final List<int> codePoints;
 
   Finding toFinding() => Finding(
-        code: code,
-        severity: severity,
-        title: title,
-        detail: detail,
-        points: points,
-      );
+    code: code,
+    severity: severity,
+    title: title,
+    detail: detail,
+    points: points,
+  );
 }
 
 class InvisibleReport {
@@ -188,7 +188,8 @@ class InvisibleChars {
   static String escapeForDisplay(String text) {
     final out = StringBuffer();
     for (final r in text.runes) {
-      final mustEscape = isBidiMark(r) ||
+      final mustEscape =
+          isBidiMark(r) ||
           isBidiEmbedding(r) ||
           isBidiIsolate(r) ||
           isJoiner(r) ||
@@ -250,7 +251,8 @@ class InvisibleChars {
           }
         } else {
           embedDepth++;
-          if (!isBidiOverride(r)) unbalancedMarks.add(r); // يتأكد لاحقًا لو اتقفل
+          if (!isBidiOverride(r))
+            unbalancedMarks.add(r); // يتأكد لاحقًا لو اتقفل
         }
         continue;
       }
@@ -321,71 +323,85 @@ class InvisibleChars {
     final issues = <InvisibleIssue>[];
 
     if (overrides.isNotEmpty) {
-      issues.add(InvisibleIssue(
-        code: 'bidi_override',
-        severity: Severity.danger,
-        points: 20,
-        codePoints: overrides.toList()..sort(),
-        title: 'محارف تقلب ترتيب عرض النص (${_list(overrides)})',
-        detail:
-            'هذه المحارف تغيّر الترتيب الظاهر للنص بحيث يُعرض شيء ويُقرأ شيء آخر (أسلوب Trojan Source، يُستخدم لإخفاء امتداد ملف أو جزء من رابط). علامات الاتجاه العادية LRM/RLM في النص العربي المختلط لا تُحتسب.',
-      ));
+      issues.add(
+        InvisibleIssue(
+          code: 'bidi_override',
+          severity: Severity.danger,
+          points: 20,
+          codePoints: overrides.toList()..sort(),
+          title: 'محارف تقلب ترتيب عرض النص (${_list(overrides)})',
+          detail:
+              'هذه المحارف تغيّر الترتيب الظاهر للنص بحيث يُعرض شيء ويُقرأ شيء آخر (أسلوب Trojan Source، يُستخدم لإخفاء امتداد ملف أو جزء من رابط). علامات الاتجاه العادية LRM/RLM في النص العربي المختلط لا تُحتسب.',
+        ),
+      );
     }
     if (embedUnbalanced || isolateUnbalanced) {
       final marks = unbalancedMarks.where((r) => !isBidiOverride(r)).toSet();
       if (marks.isNotEmpty) {
-        issues.add(InvisibleIssue(
-          code: 'bidi_unbalanced',
-          severity: Severity.warn,
-          points: 8,
-          codePoints: marks.toList()..sort(),
-          title: 'محارف اتجاه نص غير متوازنة (${_list(marks)})',
-          detail:
-              'فُتح تضمين أو عزل اتجاه ولم يُغلق (أو أُغلق بدون فتح). النص العادي بيوازنها، وغير المتوازن غالبًا من لصق مقتطف أو محاولة تلاعب بترتيب العرض.',
-        ));
+        issues.add(
+          InvisibleIssue(
+            code: 'bidi_unbalanced',
+            severity: Severity.warn,
+            points: 8,
+            codePoints: marks.toList()..sort(),
+            title: 'محارف اتجاه نص غير متوازنة (${_list(marks)})',
+            detail:
+                'فُتح تضمين أو عزل اتجاه ولم يُغلق (أو أُغلق بدون فتح). النص العادي بيوازنها، وغير المتوازن غالبًا من لصق مقتطف أو محاولة تلاعب بترتيب العرض.',
+          ),
+        );
       }
     }
     if (splitCount > 0) {
-      issues.add(InvisibleIssue(
-        code: 'zero_width_split',
-        severity: Severity.warn,
-        points: 10,
-        codePoints: splitters.toList()..sort(),
-        title: 'حروف غير مرئية تقطّع الكلمات (${_list(splitters)})',
-        detail:
-            'وُجد $splitCount حرف غير مرئي وسط كلمة. ده أسلوب شائع لتخطي فلاتر الكلمات المشبوهة (مثل pay + حرف غير مرئي + pal). الحروف غير المرئية على أطراف الكلمات أو بين حروف عربية/فارسية (ZWNJ) لا تُحتسب.',
-      ));
+      issues.add(
+        InvisibleIssue(
+          code: 'zero_width_split',
+          severity: Severity.warn,
+          points: 10,
+          codePoints: splitters.toList()..sort(),
+          title: 'حروف غير مرئية تقطّع الكلمات (${_list(splitters)})',
+          detail:
+              'وُجد $splitCount حرف غير مرئي وسط كلمة. ده أسلوب شائع لتخطي فلاتر الكلمات المشبوهة (مثل pay + حرف غير مرئي + pal). الحروف غير المرئية على أطراف الكلمات أو بين حروف عربية/فارسية (ZWNJ) لا تُحتسب.',
+        ),
+      );
     }
     if (tags.isNotEmpty) {
-      issues.add(InvisibleIssue(
-        code: 'tag_chars',
-        severity: Severity.danger,
-        points: 20,
-        codePoints: tags.toList()..sort(),
-        title: 'نص مخفي بمحارف Tag (${_list(tags, max: 2)})',
-        detail:
-            'محارف Tag (U+E0000..E007F) لا تُعرض لكن تحمل نصًا مخفيًا يقرأه البرنامج (ASCII smuggling). لا يوجد استخدام عادي لها في الرسائل.',
-      ));
+      issues.add(
+        InvisibleIssue(
+          code: 'tag_chars',
+          severity: Severity.danger,
+          points: 20,
+          codePoints: tags.toList()..sort(),
+          title: 'نص مخفي بمحارف Tag (${_list(tags, max: 2)})',
+          detail:
+              'محارف Tag (U+E0000..E007F) لا تُعرض لكن تحمل نصًا مخفيًا يقرأه البرنامج (ASCII smuggling). لا يوجد استخدام عادي لها في الرسائل.',
+        ),
+      );
     }
     if (controls.isNotEmpty) {
-      issues.add(InvisibleIssue(
-        code: 'control_chars',
-        severity: Severity.warn,
-        points: 8,
-        codePoints: controls.toList()..sort(),
-        title: 'محارف تحكم غير مرئية (${_list(controls)})',
-        detail: 'محارف تحكم (C0/C1) غير مألوفة في الرسائل، وبتُستخدم للتلاعب بالعرض أو تخطي الفلاتر.',
-      ));
+      issues.add(
+        InvisibleIssue(
+          code: 'control_chars',
+          severity: Severity.warn,
+          points: 8,
+          codePoints: controls.toList()..sort(),
+          title: 'محارف تحكم غير مرئية (${_list(controls)})',
+          detail:
+              'محارف تحكم (C0/C1) غير مألوفة في الرسائل، وبتُستخدم للتلاعب بالعرض أو تخطي الفلاتر.',
+        ),
+      );
     }
     if (formats.isNotEmpty) {
-      issues.add(InvisibleIssue(
-        code: 'format_controls',
-        severity: Severity.warn,
-        points: 8,
-        codePoints: formats.toList()..sort(),
-        title: 'محارف تنسيق مهجورة (${_list(formats)})',
-        detail: 'محارف تحكم تنسيق مهجورة (U+206A..206F) لا يستخدمها أي تطبيق حديث، ووجودها غير طبيعي.',
-      ));
+      issues.add(
+        InvisibleIssue(
+          code: 'format_controls',
+          severity: Severity.warn,
+          points: 8,
+          codePoints: formats.toList()..sort(),
+          title: 'محارف تنسيق مهجورة (${_list(formats)})',
+          detail:
+              'محارف تحكم تنسيق مهجورة (U+206A..206F) لا يستخدمها أي تطبيق حديث، ووجودها غير طبيعي.',
+        ),
+      );
     }
 
     return InvisibleReport(issues: issues, benignCount: benign);

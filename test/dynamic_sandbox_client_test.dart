@@ -26,7 +26,7 @@ void main() {
           'title': 'External password form',
           'detail': 'The password form points to another host.',
           'points': 28,
-        }
+        },
       ],
     });
     expect(report.complete, isTrue);

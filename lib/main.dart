@@ -15,12 +15,14 @@ import 'services/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: C.surface,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: C.surface,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   // تحميل الإعدادات والسجل فقط؛ لا توجد قاعدة تهديدات محلية في هذا الإصدار.
   await Future.wait<void>(<Future<void>>[
     HistoryStore.instance.load(),
@@ -30,8 +32,10 @@ Future<void> main() async {
   ]);
   runApp(const LinkScannerApp());
   // إزالة ملفات القاعدة القديمة بعد ظهور الواجهة، دون تعطيل بدء التشغيل.
-  unawaited(LegacyDataCleanup.removeOpenPhishCache(
-    supportDirectoryProvider: getApplicationSupportDirectory,
-    temporaryDirectory: Directory.systemTemp,
-  ));
+  unawaited(
+    LegacyDataCleanup.removeOpenPhishCache(
+      supportDirectoryProvider: getApplicationSupportDirectory,
+      temporaryDirectory: Directory.systemTemp,
+    ),
+  );
 }

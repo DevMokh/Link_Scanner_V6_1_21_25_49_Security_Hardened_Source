@@ -61,8 +61,9 @@ class OnlineIntel {
     return '${(days / 365).floor()} سنة';
   }
 
-  static final RegExp _asciiDomain =
-      RegExp(r'^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$');
+  static final RegExp _asciiDomain = RegExp(
+    r'^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$',
+  );
 
   static final RegExp _numericOnly = RegExp(r'^[0-9.]+$');
 
@@ -79,8 +80,14 @@ class OnlineIntel {
     try {
       final r = await httpRequest(
         'GET',
-        Uri(scheme: 'https', host: 'rdap.org', pathSegments: <String>['domain', domain]),
-        headers: <String, String>{'accept': 'application/rdap+json, application/json'},
+        Uri(
+          scheme: 'https',
+          host: 'rdap.org',
+          pathSegments: <String>['domain', domain],
+        ),
+        headers: <String, String>{
+          'accept': 'application/rdap+json, application/json',
+        },
         timeout: const Duration(seconds: 12),
         maxBytes: 1024 * 1024,
       );
@@ -271,7 +278,8 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.error,
-          message: 'مفتاح Google Cloud غير صالح أو Web Risk API غير مفعّلة في المشروع.',
+          message:
+              'مفتاح Google Cloud غير صالح أو Web Risk API غير مفعّلة في المشروع.',
         );
       }
       if (r.status == 429) {
@@ -299,12 +307,14 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.clean,
-          message: 'لم يظهر الرابط في قوائم Web Risk التي تم الاستعلام عنها. هذا لا يضمن الأمان.',
+          message:
+              'لم يظهر الرابط في قوائم Web Risk التي تم الاستعلام عنها. هذا لا يضمن الأمان.',
           findings: <Finding>[
             Finding(
               severity: Severity.good,
               title: 'Google Web Risk: لا يوجد تطابق معروف',
-              detail: 'لم يظهر تطابق في قوائم التهديد المطلوبة؛ قد يكون التهديد جديدًا أو غير مدرج.',
+              detail:
+                  'لم يظهر تطابق في قوائم التهديد المطلوبة؛ قد يكون التهديد جديدًا أو غير مدرج.',
             ),
           ],
         );
@@ -360,7 +370,6 @@ class OnlineIntel {
   static Future<IntelResult> safeBrowsing(String url, String key) =>
       webRisk(url, key);
 
-
   // ---- PhishTank Community API (مجاني، دون مفتاح في الوضع المحدود) ----
   static DateTime? _phishTankLastRequestAt;
   static DateTime? _phishTankBlockedUntil;
@@ -390,7 +399,10 @@ class OnlineIntel {
   static Duration? _phishTankRateInterval(Map<String, String> headers) {
     final raw = headers['x-request-limit-interval'];
     if (raw == null) return null;
-    final match = RegExp(r'(\d+)\s+seconds?', caseSensitive: false).firstMatch(raw);
+    final match = RegExp(
+      r'(\d+)\s+seconds?',
+      caseSensitive: false,
+    ).firstMatch(raw);
     final seconds = int.tryParse(match?.group(1) ?? '');
     if (seconds == null || seconds <= 0 || seconds > 86400) return null;
     return Duration(seconds: seconds);
@@ -400,13 +412,15 @@ class OnlineIntel {
     final interval = _phishTankRateInterval(response.headers);
     final limit = int.tryParse(response.headers['x-request-limit'] ?? '');
     final count = int.tryParse(response.headers['x-request-count'] ?? '');
-    final exhausted = limit != null && count != null && limit > 0 && count >= limit;
+    final exhausted =
+        limit != null && count != null && limit > 0 && count >= limit;
     if (response.status == 509 || response.status == 429 || exhausted) {
       // If a rate-limited response omits its interval, pause for 15 minutes.
       // This is a local backoff only; it does not claim the provider limit is 15m.
       final delay = interval ?? const Duration(minutes: 15);
       final until = now.add(delay);
-      if (_phishTankBlockedUntil == null || until.isAfter(_phishTankBlockedUntil!)) {
+      if (_phishTankBlockedUntil == null ||
+          until.isAfter(_phishTankBlockedUntil!)) {
         _phishTankBlockedUntil = until;
       }
     }
@@ -443,7 +457,8 @@ class OnlineIntel {
       return IntelResult(
         source: src,
         status: IntelStatus.skipped,
-        message: 'تم إيقاف استعلام PhishTank مؤقتًا احترامًا لحد الطلبات. جرّب لاحقًا؛ لم يتم التحقق من الرابط بهذا المصدر.',
+        message:
+            'تم إيقاف استعلام PhishTank مؤقتًا احترامًا لحد الطلبات. جرّب لاحقًا؛ لم يتم التحقق من الرابط بهذا المصدر.',
       );
     }
     final last = _phishTankLastRequestAt;
@@ -451,7 +466,8 @@ class OnlineIntel {
       return const IntelResult(
         source: src,
         status: IntelStatus.skipped,
-        message: 'تم تأجيل استعلام PhishTank لثوانٍ قليلة لتقليل الطلبات. لم يتم التحقق من الرابط بهذا المصدر.',
+        message:
+            'تم تأجيل استعلام PhishTank لثوانٍ قليلة لتقليل الطلبات. لم يتم التحقق من الرابط بهذا المصدر.',
       );
     }
 
@@ -484,7 +500,8 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.error,
-          message: 'PhishTank فرض حدًا للطلبات. أوقفنا الاستعلام مؤقتًا؛ لم يتم اعتبار الرابط نظيفًا.',
+          message:
+              'PhishTank فرض حدًا للطلبات. أوقفنا الاستعلام مؤقتًا؛ لم يتم اعتبار الرابط نظيفًا.',
         );
       }
       if (response.status != 200) {
@@ -522,12 +539,14 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.clean,
-          message: 'لم يسجل PhishTank هذا الرابط كتصيّد معروف. هذا لا يضمن أمانه.',
+          message:
+              'لم يسجل PhishTank هذا الرابط كتصيّد معروف. هذا لا يضمن أمانه.',
           findings: <Finding>[
             Finding(
               severity: Severity.good,
               title: 'PhishTank: لا يوجد تطابق معروف',
-              detail: 'لم يظهر الرابط في قاعدة PhishTank وقت الاستعلام؛ قد يكون تهديدًا جديدًا أو غير مدرج.',
+              detail:
+                  'لم يظهر الرابط في قاعدة PhishTank وقت الاستعلام؛ قد يكون تهديدًا جديدًا أو غير مدرج.',
             ),
           ],
         );
@@ -547,7 +566,8 @@ class OnlineIntel {
               code: 'phishtank_verified_phish',
               severity: Severity.danger,
               title: 'PhishTank: تصيّد مؤكد',
-              detail: 'الرابط موجود في قاعدة PhishTank وتم التحقق منه وما زال صالحًا.',
+              detail:
+                  'الرابط موجود في قاعدة PhishTank وتم التحقق منه وما زال صالحًا.',
               points: 85,
               confirmed: true,
               family: 'phishing',
@@ -558,7 +578,8 @@ class OnlineIntel {
       return const IntelResult(
         source: src,
         status: IntelStatus.info,
-        message: 'الرابط موجود في PhishTank لكن حالته غير مؤكدة أو لم تعد صالحة؛ لم نعتبره تهديدًا مؤكدًا.',
+        message:
+            'الرابط موجود في PhishTank لكن حالته غير مؤكدة أو لم تعد صالحة؛ لم نعتبره تهديدًا مؤكدًا.',
         findings: <Finding>[
           Finding(
             severity: Severity.info,
@@ -577,7 +598,8 @@ class OnlineIntel {
       return const IntelResult(
         source: src,
         status: IntelStatus.error,
-        message: 'PhishTank غير متاح بسبب مشكلة اتصال؛ لم يتم اعتبار الرابط نظيفًا.',
+        message:
+            'PhishTank غير متاح بسبب مشكلة اتصال؛ لم يتم اعتبار الرابط نظيفًا.',
       );
     } catch (_) {
       return const IntelResult(
@@ -689,7 +711,8 @@ class OnlineIntel {
             Finding(
               severity: Severity.warn,
               title: 'VirusTotal: $mal محرك يرصده',
-              detail: 'عدد قليل من المحركات صنّفته خبيثًا. قد يكون إنذارًا كاذبًا، لكن تعامل بحذر.',
+              detail:
+                  'عدد قليل من المحركات صنّفته خبيثًا. قد يكون إنذارًا كاذبًا، لكن تعامل بحذر.',
               points: 35,
             ),
           ],

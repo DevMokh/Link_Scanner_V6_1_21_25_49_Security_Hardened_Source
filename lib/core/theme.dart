@@ -44,12 +44,12 @@ List<BoxShadow> glow(
   double blur = 18,
   double spread = 0,
 }) => <BoxShadow>[
-      BoxShadow(
-        color: alpha(c, opacity * 0.55),
-        blurRadius: blur,
-        spreadRadius: spread,
-      ),
-    ];
+  BoxShadow(
+    color: alpha(c, opacity * 0.55),
+    blurRadius: blur,
+    spreadRadius: spread,
+  ),
+];
 
 BoxDecoration glassDecoration({
   Color? border,
@@ -61,7 +61,9 @@ BoxDecoration glassDecoration({
     color: alpha(C.surfaceGlass, 0.78),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: edge, width: 1),
-    boxShadow: glowing ? glow(border ?? C.accent, opacity: 0.14, blur: 22) : null,
+    boxShadow: glowing
+        ? glow(border ?? C.accent, opacity: 0.14, blur: 22)
+        : null,
   );
 }
 
@@ -176,7 +178,10 @@ ThemeData buildTheme() {
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
         final on = states.contains(WidgetState.selected);
-        return IconThemeData(color: on ? C.accentPrimary : C.textSecondary, size: 22);
+        return IconThemeData(
+          color: on ? C.accentPrimary : C.textSecondary,
+          size: 22,
+        );
       }),
       labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
         final on = states.contains(WidgetState.selected);
@@ -206,12 +211,21 @@ ThemeData buildTheme() {
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith<Color>((states) =>
-          states.contains(WidgetState.selected) ? Colors.white : C.textSecondary),
-      trackColor: WidgetStateProperty.resolveWith<Color>((states) =>
-          states.contains(WidgetState.selected) ? C.accentPrimary : C.backgroundSecondary),
-      trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) =>
-          states.contains(WidgetState.selected) ? C.accentPrimary : C.borderGlass),
+      thumbColor: WidgetStateProperty.resolveWith<Color>(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.white
+            : C.textSecondary,
+      ),
+      trackColor: WidgetStateProperty.resolveWith<Color>(
+        (states) => states.contains(WidgetState.selected)
+            ? C.accentPrimary
+            : C.backgroundSecondary,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith<Color>(
+        (states) => states.contains(WidgetState.selected)
+            ? C.accentPrimary
+            : C.borderGlass,
+      ),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: C.accentPrimary,

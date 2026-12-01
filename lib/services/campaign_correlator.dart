@@ -22,7 +22,8 @@ class CampaignCorrelator {
       if (DateTime.now().difference(item.time).inDays > 45) continue;
       var candidateText = item.title.trim();
       if (candidateText.isEmpty) continue;
-      if (!candidateText.contains('://')) candidateText = 'https://$candidateText';
+      if (!candidateText.contains('://'))
+        candidateText = 'https://$candidateText';
       final uri = Uri.tryParse(candidateText);
       final previousHost = uri?.host.toLowerCase() ?? '';
       if (previousHost.isEmpty) continue;
@@ -30,33 +31,45 @@ class CampaignCorrelator {
         exactHighRisk.add(HistoryItemRef(item.title, item.score, previousHost));
         continue;
       }
-      final previousDomain = UrlAnalyzer.registrableDomain(previousHost).toLowerCase();
+      final previousDomain = UrlAnalyzer.registrableDomain(
+        previousHost,
+      ).toLowerCase();
       if (currentDomain.isNotEmpty && previousDomain == currentDomain) {
-        siblingHighRisk.add(HistoryItemRef(item.title, item.score, previousHost));
+        siblingHighRisk.add(
+          HistoryItemRef(item.title, item.score, previousHost),
+        );
       }
     }
 
     final findings = <Finding>[];
     if (exactHighRisk.isNotEmpty) {
-      final highest = exactHighRisk.map((e) => e.score).reduce((a, b) => a > b ? a : b);
-      findings.add(Finding(
-        code: 'local_history_known_high_risk',
-        severity: Severity.warn,
-        title: 'هذا العنوان ظهر سابقًا بنتيجة خطورة مرتفعة على جهازك',
-        detail: 'السجل المحلي يحتوي ${exactHighRisk.length} فحصًا سابقًا لهذا المضيف بدرجات وصلت إلى $highest/100 خلال آخر 45 يومًا. هذه قرينة من سجل جهازك وليست تأكيدًا من جهة خارجية.',
-        points: 14,
-      ));
+      final highest = exactHighRisk
+          .map((e) => e.score)
+          .reduce((a, b) => a > b ? a : b);
+      findings.add(
+        Finding(
+          code: 'local_history_known_high_risk',
+          severity: Severity.warn,
+          title: 'هذا العنوان ظهر سابقًا بنتيجة خطورة مرتفعة على جهازك',
+          detail:
+              'السجل المحلي يحتوي ${exactHighRisk.length} فحصًا سابقًا لهذا المضيف بدرجات وصلت إلى $highest/100 خلال آخر 45 يومًا. هذه قرينة من سجل جهازك وليست تأكيدًا من جهة خارجية.',
+          points: 14,
+        ),
+      );
     }
     final distinctSiblings = siblingHighRisk.map((e) => e.host).toSet();
     if (distinctSiblings.length >= 2) {
-      findings.add(Finding(
-        code: 'local_campaign_sibling_hosts',
-        severity: Severity.info,
-        title: 'نطاقات فرعية مرتبطة ظهرت في سجل عالي الخطورة',
-        detail: 'تم العثور على ${distinctSiblings.length} مضيفات أخرى تحت نفس الدومين المسجل في فحوصات سابقة عالية الخطورة. قد تكون مواقع منفصلة أو حملة واحدة؛ راجعها مع بقية الأدلة.',
-        points: 5,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        Finding(
+          code: 'local_campaign_sibling_hosts',
+          severity: Severity.info,
+          title: 'نطاقات فرعية مرتبطة ظهرت في سجل عالي الخطورة',
+          detail:
+              'تم العثور على ${distinctSiblings.length} مضيفات أخرى تحت نفس الدومين المسجل في فحوصات سابقة عالية الخطورة. قد تكون مواقع منفصلة أو حملة واحدة؛ راجعها مع بقية الأدلة.',
+          points: 5,
+          family: kFamilyWeak,
+        ),
+      );
     }
     return List<Finding>.unmodifiable(findings);
   }

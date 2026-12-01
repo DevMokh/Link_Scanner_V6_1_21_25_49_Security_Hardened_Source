@@ -23,8 +23,7 @@ ScanResult _analyzeOne(String url, ScanResult Function(String) analyzer) {
 List<ScanResult> analyzeUrlsSafely(
   List<String> urls, {
   ScanResult Function(String) analyzer = UrlAnalyzer.analyze,
-}) =>
-    urls.map((url) => _analyzeOne(url, analyzer)).toList(growable: false);
+}) => urls.map((url) => _analyzeOne(url, analyzer)).toList(growable: false);
 
 /// ينفّذ تحليل مجموعة روابط في isolate منفصل حتى لا تتوقف الرسوم والتفاعلات
 /// أثناء فحص القوائم الكبيرة. لا يوجد اتصال بالإنترنت في هذا المسار.

@@ -35,8 +35,12 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
     FocusScope.of(context).unfocus();
     final endpoint = _sandboxEndpoint.text.trim();
     final token = _sandboxToken.text.trim();
-    if (value && (Uri.tryParse(endpoint)?.scheme != 'https' || token.length < 32)) {
-      toast(context, 'أدخل عنوان HTTPS ومفتاحًا بطول 32 حرفًا على الأقل، ثم احفظ.');
+    if (value &&
+        (Uri.tryParse(endpoint)?.scheme != 'https' || token.length < 32)) {
+      toast(
+        context,
+        'أدخل عنوان HTTPS ومفتاحًا بطول 32 حرفًا على الأقل، ثم احفظ.',
+      );
       return;
     }
     final saved = await SettingsStore.instance.setDynamicSandbox(
@@ -45,7 +49,8 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
       token: token,
     );
     if (!mounted) return;
-    if (!saved) toast(context, 'تعذر التخزين الآمن؛ الإعدادات ستظل للجلسة الحالية فقط.');
+    if (!saved)
+      toast(context, 'تعذر التخزين الآمن؛ الإعدادات ستظل للجلسة الحالية فقط.');
   }
 
   Future<void> _saveSandbox() async {
@@ -54,7 +59,10 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
     final token = _sandboxToken.text.trim();
     final enabled = SettingsStore.instance.dynamicSandboxEnabled;
     if (enabled && (endpoint.isEmpty || token.length < 32)) {
-      toast(context, 'أدخل رابط HTTPS ومفتاح خدمة لا يقل عن 32 حرفًا، أو عطّل المحرك.');
+      toast(
+        context,
+        'أدخل رابط HTTPS ومفتاح خدمة لا يقل عن 32 حرفًا، أو عطّل المحرك.',
+      );
       return;
     }
     if (endpoint.isNotEmpty && Uri.tryParse(endpoint)?.scheme != 'https') {
@@ -67,9 +75,12 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
       token: token,
     );
     if (!mounted) return;
-    toast(context, saved
-        ? 'تم حفظ إعدادات Chromium في التخزين الآمن'
-        : 'تعذر التخزين الآمن؛ الإعدادات متاحة للجلسة الحالية فقط.');
+    toast(
+      context,
+      saved
+          ? 'تم حفظ إعدادات Chromium في التخزين الآمن'
+          : 'تعذر التخزين الآمن؛ الإعدادات متاحة للجلسة الحالية فقط.',
+    );
   }
 
   @override
@@ -86,13 +97,23 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 children: [
                   Icon(Icons.shield_outlined, color: C.statusSafe, size: 18),
                   SizedBox(width: 8),
-                  Expanded(child: StatusBadge(label: 'NETGUARD / REDIRECT REQUEST GUARD', color: C.statusSafe, dot: false)),
+                  Expanded(
+                    child: StatusBadge(
+                      label: 'NETGUARD / REDIRECT REQUEST GUARD',
+                      color: C.statusSafe,
+                      dot: false,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               const Text(
                 'NetGuard يتحقق من وجهات طلبات التحويلات قبل الاتصال، ويمنع العناوين المحلية والخاصة.',
-                style: TextStyle(color: C.textSecondary, fontSize: 11.5, height: 1.45),
+                style: TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 11.5,
+                  height: 1.45,
+                ),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -124,7 +145,14 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 contentPadding: EdgeInsets.zero,
                 value: SettingsStore.instance.dynamicSandboxEnabled,
                 onChanged: _toggleSandbox,
-                title: const Text('تشغيل التحليل الديناميكي', style: TextStyle(color: C.text, fontSize: 14, fontWeight: FontWeight.w700)),
+                title: const Text(
+                  'تشغيل التحليل الديناميكي',
+                  style: TextStyle(
+                    color: C.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 subtitle: const Text(
                   'يشغّل JavaScript داخل Chromium على خادمك المعزول، وليس على الهاتف. لا يستورد Cookies أو جلسات، ولا يرسل نماذج؛ طلبات POST وما شابهها محظورة.',
                   style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
@@ -138,8 +166,14 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 keyboardType: TextInputType.url,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.left,
-                style: const TextStyle(fontFamily: 'monospace', color: C.text, fontSize: 12),
-                decoration: fieldDecoration(hint: 'https://scanner.example.com/v1/analyze'),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  color: C.text,
+                  fontSize: 12,
+                ),
+                decoration: fieldDecoration(
+                  hint: 'https://scanner.example.com/v1/analyze',
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -149,15 +183,29 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 enableSuggestions: false,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.left,
-                style: const TextStyle(fontFamily: 'monospace', color: C.text, fontSize: 12),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  color: C.text,
+                  fontSize: 12,
+                ),
                 decoration: fieldDecoration(hint: 'Chromium Sandbox API token'),
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
-                  onPressed: () => setState(() => _hideSandboxToken = !_hideSandboxToken),
-                  icon: Icon(_hideSandboxToken ? Icons.visibility_rounded : Icons.visibility_off_rounded, size: 18),
-                  label: Text(_hideSandboxToken ? 'إظهار مفتاح Chromium' : 'إخفاء مفتاح Chromium'),
+                  onPressed: () =>
+                      setState(() => _hideSandboxToken = !_hideSandboxToken),
+                  icon: Icon(
+                    _hideSandboxToken
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _hideSandboxToken
+                        ? 'إظهار مفتاح Chromium'
+                        : 'إخفاء مفتاح Chromium',
+                  ),
                   style: TextButton.styleFrom(foregroundColor: C.muted),
                 ),
               ),
@@ -170,7 +218,10 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
               if (!SettingsStore.instance.dynamicSandboxSecure)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Text('تحذير: التخزين الآمن غير متاح؛ عنوان الخدمة والمفتاح لن يبقيا بعد إغلاق التطبيق.', style: TextStyle(color: C.amber, fontSize: 11.5)),
+                  child: Text(
+                    'تحذير: التخزين الآمن غير متاح؛ عنوان الخدمة والمفتاح لن يبقيا بعد إغلاق التطبيق.',
+                    style: TextStyle(color: C.amber, fontSize: 11.5),
+                  ),
                 ),
               const SizedBox(height: 8),
               const Text(
@@ -181,7 +232,11 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
               const SectionTitle('وضع المصادر المجانية'),
               const Text(
                 'يستخدم الفحص التلقائي RDAP وPhishTank المجاني فقط. Google Web Risk وVirusTotal لا يتم استدعاؤهما تلقائيًا في هذا الإصدار لتجنب أي رسوم غير متوقعة أو شروط استخدام غير مناسبة. مفاتيحك القديمة، إن وجدت، لا تُرسل ولا تُستخدم، وتظل محفوظة للتوافق مع بيانات الإصدارات السابقة.',
-                style: TextStyle(color: C.textSecondary, fontSize: 12, height: 1.55),
+                style: TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 12,
+                  height: 1.55,
+                ),
               ),
               const SizedBox(height: 8),
               const Text(

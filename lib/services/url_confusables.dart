@@ -1,6 +1,7 @@
 // جداول الحروف المتشابهة (Homoglyphs) والحروف المزخرفة اللي بتتحول لحروف عادية.
 // Dart صرف: مفيش اعتماد على Flutter ولا على الشبكة.
 import '../core/unicode_confusables_data.dart';
+
 //
 // جدول kUnicodeConfusables بيتولد من ملف Unicode UTS #39 الرسمي عند توفر الاتصال
 // في CI ويُضمّن داخل APK، لذلك يعمل بعد التثبيت دون إنترنت أو مفاتيح API. ملف المصدر
@@ -50,9 +51,18 @@ class LabelScan {
   // High-risk mixing is the traditional Latin/Greek/Cyrillic/Armenian
   // confusable set. Other script mixing is reported separately as context,
   // because multilingual names can be legitimate.
-  bool get mixedScript => scripts.where((s) =>
-      s == Script.latin || s == Script.cyrillic ||
-      s == Script.greek || s == Script.armenian).toSet().length >= 2;
+  bool get mixedScript =>
+      scripts
+          .where(
+            (s) =>
+                s == Script.latin ||
+                s == Script.cyrillic ||
+                s == Script.greek ||
+                s == Script.armenian,
+          )
+          .toSet()
+          .length >=
+      2;
   bool get mixedUnicodeScripts => scripts.length >= 2;
 
   /// الليبل كله من نظام كتابي عالي التشابه مع اللاتيني (سيريلي/يوناني/أرمني)،
@@ -147,12 +157,18 @@ class Confusables {
       return Script.greek;
     }
     if (r >= 0x0531 && r <= 0x058F) return Script.armenian;
-    if ((r >= 0x0600 && r <= 0x06FF) || (r >= 0x0750 && r <= 0x077F) ||
-        (r >= 0x08A0 && r <= 0x08FF)) return Script.arabic;
-    if ((r >= 0x0590 && r <= 0x05FF) || (r >= 0xFB1D && r <= 0xFB4F)) return Script.hebrew;
-    if ((r >= 0x0900 && r <= 0x097F) || (r >= 0xA8E0 && r <= 0xA8FF)) return Script.devanagari;
-    if ((r >= 0x4E00 && r <= 0x9FFF) || (r >= 0x3400 && r <= 0x4DBF) ||
-        (r >= 0xF900 && r <= 0xFAFF)) return Script.han;
+    if ((r >= 0x0600 && r <= 0x06FF) ||
+        (r >= 0x0750 && r <= 0x077F) ||
+        (r >= 0x08A0 && r <= 0x08FF))
+      return Script.arabic;
+    if ((r >= 0x0590 && r <= 0x05FF) || (r >= 0xFB1D && r <= 0xFB4F))
+      return Script.hebrew;
+    if ((r >= 0x0900 && r <= 0x097F) || (r >= 0xA8E0 && r <= 0xA8FF))
+      return Script.devanagari;
+    if ((r >= 0x4E00 && r <= 0x9FFF) ||
+        (r >= 0x3400 && r <= 0x4DBF) ||
+        (r >= 0xF900 && r <= 0xFAFF))
+      return Script.han;
     if (r >= 0x3040 && r <= 0x309F) return Script.hiragana;
     if (r >= 0x30A0 && r <= 0x30FF) return Script.katakana;
     if (r >= 0xAC00 && r <= 0xD7AF) return Script.hangul;
@@ -172,9 +188,12 @@ class Confusables {
     if (r >= 0x1D7CE && r <= 0x1D7FF) {
       return String.fromCharCode(0x30 + ((r - 0x1D7CE) % 10));
     }
-    if (r >= 0x24B6 && r <= 0x24CF) return String.fromCharCode(0x61 + (r - 0x24B6));
-    if (r >= 0x24D0 && r <= 0x24E9) return String.fromCharCode(0x61 + (r - 0x24D0));
-    if (r >= 0x249C && r <= 0x24B5) return String.fromCharCode(0x61 + (r - 0x249C));
+    if (r >= 0x24B6 && r <= 0x24CF)
+      return String.fromCharCode(0x61 + (r - 0x24B6));
+    if (r >= 0x24D0 && r <= 0x24E9)
+      return String.fromCharCode(0x61 + (r - 0x24D0));
+    if (r >= 0x249C && r <= 0x24B5)
+      return String.fromCharCode(0x61 + (r - 0x249C));
     switch (r) {
       case 0x210E:
         return 'h';

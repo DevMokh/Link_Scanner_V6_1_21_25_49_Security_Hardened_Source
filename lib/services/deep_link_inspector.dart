@@ -44,7 +44,7 @@ class DeepLinkInspector {
   static const int _maxValueLength = 4096;
 
   static final RegExp _urlPattern = RegExp(
-    r'(?:https?|hxxps?):\/\/[^\s<>"\x27`]+|\/\/[^\s<>"\x27`]+' ,
+    r'(?:https?|hxxps?):\/\/[^\s<>"\x27`]+|\/\/[^\s<>"\x27`]+',
     caseSensitive: false,
   );
   static final RegExp _base64Chars = RegExp(r'^[A-Za-z0-9_+/=-]+$');
@@ -89,7 +89,9 @@ class DeepLinkInspector {
       for (final match in _urlPattern.allMatches(text)) {
         final candidate = _trimUrl(match.group(0) ?? '');
         if (candidate.isEmpty || candidate.length < 8) continue;
-        final canonical = candidate.startsWith('//') ? 'https:$candidate' : candidate;
+        final canonical = candidate.startsWith('//')
+            ? 'https:$candidate'
+            : candidate;
         final key = canonical.toLowerCase();
         final previous = found[key];
         if (previous == null || item.layers < previous.encodingLayers) {
@@ -103,56 +105,67 @@ class DeepLinkInspector {
         if (found.length >= _maxTargets) break;
       }
 
-      if (item.layers >= _maxDecodeDepth || found.length >= _maxTargets) continue;
+      if (item.layers >= _maxDecodeDepth || found.length >= _maxTargets)
+        continue;
 
       final percent = UrlNormalizer.percentDecode(text);
       if (percent != text) {
-        queue.add(_Payload(
-          percent,
-          item.source,
-          layers: item.layers + 1,
-          types: <String>{...item.types, 'percent'},
-        ));
+        queue.add(
+          _Payload(
+            percent,
+            item.source,
+            layers: item.layers + 1,
+            types: <String>{...item.types, 'percent'},
+          ),
+        );
       }
 
       final defanged = _decodeDefanged(text);
       if (defanged != text) {
-        queue.add(_Payload(
-          defanged,
-          item.source,
-          layers: item.layers + 1,
-          types: <String>{...item.types, 'defanged'},
-        ));
+        queue.add(
+          _Payload(
+            defanged,
+            item.source,
+            layers: item.layers + 1,
+            types: <String>{...item.types, 'defanged'},
+          ),
+        );
       }
 
       final escaped = _decodeTextEscapes(text);
       if (escaped != text) {
-        queue.add(_Payload(
-          escaped,
-          item.source,
-          layers: item.layers + 1,
-          types: <String>{...item.types, 'escaped-text'},
-        ));
+        queue.add(
+          _Payload(
+            escaped,
+            item.source,
+            layers: item.layers + 1,
+            types: <String>{...item.types, 'escaped-text'},
+          ),
+        );
       }
 
       final entities = _decodeHtmlEntities(text);
       if (entities != text) {
-        queue.add(_Payload(
-          entities,
-          item.source,
-          layers: item.layers + 1,
-          types: <String>{...item.types, 'html-entity'},
-        ));
+        queue.add(
+          _Payload(
+            entities,
+            item.source,
+            layers: item.layers + 1,
+            types: <String>{...item.types, 'html-entity'},
+          ),
+        );
       }
 
       final decoded64 = _decodeBase64Payload(text);
       if (decoded64 != null && decoded64 != text) {
-        queue.add(_Payload(
-          decoded64,
-          item.source,
-          layers: item.layers + 1,
-          types: <String>{...item.types, 'base64'},
-        ));
+        queue.add(
+          _Payload(
+            decoded64,
+            item.source,
+            layers: item.layers + 1,
+            types: <String>{...item.types, 'base64'},
+          ),
+        );
       }
     }
 
@@ -165,12 +178,13 @@ class DeepLinkInspector {
     while (value.isNotEmpty && '.,;:!?)]}'.contains(value[value.length - 1])) {
       value = value.substring(0, value.length - 1);
     }
-    while (value.startsWith('(') || value.startsWith('[') || value.startsWith('{')) {
+    while (value.startsWith('(') ||
+        value.startsWith('[') ||
+        value.startsWith('{')) {
       value = value.substring(1);
     }
     return value;
   }
-
 
   static String _decodeDefanged(String value) {
     var result = value.replaceAllMapped(
@@ -220,8 +234,12 @@ class DeepLinkInspector {
     result = result.replaceAllMapped(_htmlNumeric, (m) {
       final hex = m.group(1);
       final decimal = m.group(2);
-      final codePoint = int.tryParse(hex ?? decimal ?? '', radix: hex == null ? 10 : 16);
-      if (codePoint == null || codePoint <= 0 || codePoint > 0x10FFFF) return m.group(0)!;
+      final codePoint = int.tryParse(
+        hex ?? decimal ?? '',
+        radix: hex == null ? 10 : 16,
+      );
+      if (codePoint == null || codePoint <= 0 || codePoint > 0x10FFFF)
+        return m.group(0)!;
       return String.fromCharCode(codePoint);
     });
     return result;
@@ -229,7 +247,9 @@ class DeepLinkInspector {
 
   static String? _decodeBase64Payload(String value) {
     final compact = value.replaceAll(RegExp(r'\s+'), '');
-    if (compact.length < 16 || compact.length > _maxValueLength || !_base64Chars.hasMatch(compact)) {
+    if (compact.length < 16 ||
+        compact.length > _maxValueLength ||
+        !_base64Chars.hasMatch(compact)) {
       return null;
     }
     // Avoid treating arbitrary opaque values as base64 unless decoding yields
@@ -242,7 +262,8 @@ class DeepLinkInspector {
       final bytes = base64.decode(padded);
       final decoded = utf8.decode(bytes, allowMalformed: false);
       if (!_looksReadable(decoded) ||
-          !(decoded.contains('://') || decoded.contains(r'\/') ||
+          !(decoded.contains('://') ||
+              decoded.contains(r'\/') ||
               decoded.toLowerCase().contains('http'))) {
         return null;
       }
@@ -254,8 +275,12 @@ class DeepLinkInspector {
         while (padded.length % 4 != 0) {
           padded += '=';
         }
-        final decoded = utf8.decode(base64Url.decode(padded), allowMalformed: false);
-        if (!_looksReadable(decoded) || !decoded.toLowerCase().contains('http')) return null;
+        final decoded = utf8.decode(
+          base64Url.decode(padded),
+          allowMalformed: false,
+        );
+        if (!_looksReadable(decoded) || !decoded.toLowerCase().contains('http'))
+          return null;
         return decoded;
       } catch (_) {
         return null;
@@ -267,7 +292,10 @@ class DeepLinkInspector {
     if (value.isEmpty) return false;
     var printable = 0;
     for (final rune in value.runes) {
-      if (rune == 9 || rune == 10 || rune == 13 || (rune >= 0x20 && rune != 0x7f)) {
+      if (rune == 9 ||
+          rune == 10 ||
+          rune == 13 ||
+          (rune >= 0x20 && rune != 0x7f)) {
         printable++;
       }
     }

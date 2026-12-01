@@ -48,16 +48,39 @@ class UrlAnalyzer {
 
   static final RegExp _embedded = RegExp(r'https?://', caseSensitive: false);
   static const List<String> _credWords = <String>[
-    'login', 'log-in', 'signin', 'sign-in', 'verify', 'verification', 'secure',
-    'password', 'passwd', 'otp', 'confirm', 'validate', 'authenticate',
-    'unlock', 'recover', 'restore',
+    'login',
+    'log-in',
+    'signin',
+    'sign-in',
+    'verify',
+    'verification',
+    'secure',
+    'password',
+    'passwd',
+    'otp',
+    'confirm',
+    'validate',
+    'authenticate',
+    'unlock',
+    'recover',
+    'restore',
   ];
   static const List<String> _localHostSuffixes = <String>[
-    '.localhost', '.local', '.internal', '.lan', '.home', '.home.arpa',
-    '.corp', '.intranet', '.private', '.localdomain',
+    '.localhost',
+    '.local',
+    '.internal',
+    '.lan',
+    '.home',
+    '.home.arpa',
+    '.corp',
+    '.intranet',
+    '.private',
+    '.localdomain',
   ];
-  static final RegExp _redirectValue =
-      RegExp(r'^(https?:)?//', caseSensitive: false);
+  static final RegExp _redirectValue = RegExp(
+    r'^(https?:)?//',
+    caseSensitive: false,
+  );
 
   static final RegExp _ipv4Like = RegExp(r'^[0-9.]+$');
   static final RegExp _emailQueryValue = RegExp(
@@ -65,32 +88,79 @@ class UrlAnalyzer {
     caseSensitive: false,
   );
   static const Set<String> _secretQueryKeys = <String>{
-    'password', 'passwd', 'pwd', 'pass', 'token', 'access_token',
-    'refresh_token', 'id_token', 'auth_token', 'oauth_token', 'api_key',
-    'apikey', 'client_secret', 'secret', 'session', 'sessionid', 'sid',
-    'authorization', 'bearer', 'otp', 'recovery_code', 'verification_code',
+    'password',
+    'passwd',
+    'pwd',
+    'pass',
+    'token',
+    'access_token',
+    'refresh_token',
+    'id_token',
+    'auth_token',
+    'oauth_token',
+    'api_key',
+    'apikey',
+    'client_secret',
+    'secret',
+    'session',
+    'sessionid',
+    'sid',
+    'authorization',
+    'bearer',
+    'otp',
+    'recovery_code',
+    'verification_code',
   };
   static const Set<String> _emailQueryKeys = <String>{
-    'email', 'email_address', 'e-mail', 'mail', 'user_email', 'login_email',
+    'email',
+    'email_address',
+    'e-mail',
+    'mail',
+    'user_email',
+    'login_email',
   };
   static final RegExp _randomLabelAllowed = RegExp(r'^[a-z0-9]+$');
   static final RegExp _longConsonantRun = RegExp(r'[bcdfghjklmnpqrstvwxz]{7,}');
   static final RegExp _lettersAroundDigits = RegExp(r'[a-z]\d+[a-z]');
   // Unicode-aware token boundaries let Arabic brand names be matched in IDN
   // labels and paths without treating a substring inside another word as a hit.
-  static final RegExp _brandTokenSeparator =
-      RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-  static final Set<String> _freeHostDomains =
-      Set<String>.unmodifiable(kFreeHosts);
+  static final RegExp _brandTokenSeparator = RegExp(
+    r'[^\p{L}\p{N}]+',
+    unicode: true,
+  );
+  static final Set<String> _freeHostDomains = Set<String>.unmodifiable(
+    kFreeHosts,
+  );
 
   // Allow known concatenated brand suffixes (paypalaccount, googlelogin) without
   // treating every arbitrary word beginning with a brand name as impersonation.
   // Hyphen-separated forms are already handled by exact token matching.
   static const Set<String> _brandSuffixTokens = <String>{
-    'account', 'accounts', 'secure', 'security', 'login', 'signin', 'verify',
-    'verification', 'support', 'service', 'services', 'update', 'billing',
-    'payment', 'payments', 'wallet', 'confirm', 'help', 'auth',
-    'authentication', 'official', 'customer', 'center', 'alert', 'notice',
+    'account',
+    'accounts',
+    'secure',
+    'security',
+    'login',
+    'signin',
+    'verify',
+    'verification',
+    'support',
+    'service',
+    'services',
+    'update',
+    'billing',
+    'payment',
+    'payments',
+    'wallet',
+    'confirm',
+    'help',
+    'auth',
+    'authentication',
+    'official',
+    'customer',
+    'center',
+    'alert',
+    'notice',
     'portal',
   };
 
@@ -105,9 +175,11 @@ class UrlAnalyzer {
     if (h.isEmpty || h.contains(':') || _ipv4Like.hasMatch(h)) return h;
     final labels = h.split('.');
     final uni = labels
-        .map((l) => l.startsWith('xn--')
-            ? (UrlNormalizer.decodePunycode(l.substring(4)) ?? l)
-            : l)
+        .map(
+          (l) => l.startsWith('xn--')
+              ? (UrlNormalizer.decodePunycode(l.substring(4)) ?? l)
+              : l,
+        )
         .join('.');
     final m = PublicSuffixList.instance.lookup(uni);
     if (m == null || !m.hasRegistrable || m.labels.length != labels.length) {
@@ -120,7 +192,9 @@ class UrlAnalyzer {
 
   /// نطاق إقليمي لعلامة كبيرة (google.de / amazon.co.uk): label.cctld
   static Brand? _regionalOf(String domain, String tld) {
-    if (tld.length != 2 || kRiskyTlds.contains(tld) || kAbusedCc.contains(tld)) {
+    if (tld.length != 2 ||
+        kRiskyTlds.contains(tld) ||
+        kAbusedCc.contains(tld)) {
       return null;
     }
     final label = domain.split('.').first;
@@ -235,9 +309,9 @@ class UrlAnalyzer {
   // rebuilding regex/token lists for every URL in a batch scan.
   static final Map<String, List<String>> _normalizedBrandKeyTokens =
       Map<String, List<String>>.unmodifiable(<String, List<String>>{
-    for (final brand in kBrands)
-      for (final key in brand.keys) key: _brandTokens(key),
-  });
+        for (final brand in kBrands)
+          for (final key in brand.keys) key: _brandTokens(key),
+      });
 
   static bool _containsBrandKey(List<String> tokens, String key) {
     final expected = _normalizedBrandKeyTokens[key] ?? _brandTokens(key);
@@ -259,7 +333,9 @@ class UrlAnalyzer {
     // Concatenated security suffixes are an ASCII rule; Arabic aliases are
     // matched as complete one- or multi-word phrases instead.
     if (key.runes.any((r) => r > 0x7F) || key.contains(' ')) return false;
-    if (key.length < 5 || !token.startsWith(key) || token.length <= key.length) {
+    if (key.length < 5 ||
+        !token.startsWith(key) ||
+        token.length <= key.length) {
       return false;
     }
     return _brandSuffixTokens.contains(token.substring(key.length));
@@ -314,7 +390,11 @@ class UrlAnalyzer {
       var vowels = 0;
       for (final unit in label.codeUnits) {
         counts[unit] = (counts[unit] ?? 0) + 1;
-        if (unit == 97 || unit == 101 || unit == 105 || unit == 111 || unit == 117) {
+        if (unit == 97 ||
+            unit == 101 ||
+            unit == 105 ||
+            unit == 111 ||
+            unit == 117) {
           vowels++;
         }
       }
@@ -329,8 +409,12 @@ class UrlAnalyzer {
     return false;
   }
 
-  static ScanResult _finish(List<Finding> f, UrlParts? parts, String title,
-      {bool partial = false}) {
+  static ScanResult _finish(
+    List<Finding> f,
+    UrlParts? parts,
+    String title, {
+    bool partial = false,
+  }) {
     // الدرجة بطريقة موحدة: كل إشارة بكودها مرة واحدة، والإشارات الضعيفة ليها سقف.
     final total = aggregateScore(f);
     f.sort((a, b) => b.points.compareTo(a.points));
@@ -390,14 +474,16 @@ class UrlAnalyzer {
 
     // 1) أنواع روابط خطيرة (حتى لو مموّهة بحروف خفية أو ترميز)
     if (n.dangerousScheme.isNotEmpty) {
-      f.add(const Finding(
-        code: 'danger_scheme',
-        severity: Severity.danger,
-        title: 'نوع رابط خطير',
-        detail:
-            'هذا ليس عنوان موقع عادي (javascript / data / file ...). قد ينفّذ كودًا أو يفتح ملفًا محليًا.',
-        points: 70,
-      ));
+      f.add(
+        const Finding(
+          code: 'danger_scheme',
+          severity: Severity.danger,
+          title: 'نوع رابط خطير',
+          detail:
+              'هذا ليس عنوان موقع عادي (javascript / data / file ...). قد ينفّذ كودًا أو يفتح ملفًا محليًا.',
+          points: 70,
+        ),
+      );
       return _Run(_finish(f, null, raw, partial: n.truncated), n);
     }
 
@@ -434,14 +520,19 @@ class UrlAnalyzer {
     final tld = labels.last;
     final isIp = n.hasIp;
     final lowerHost = host.toLowerCase();
-    final isLocalHost = lowerHost == 'localhost' ||
-        _localHostSuffixes.any(lowerHost.endsWith);
+    final isLocalHost =
+        lowerHost == 'localhost' || _localHostSuffixes.any(lowerHost.endsWith);
     // RFC 6761: .invalid is reserved and must not resolve; .example and .test
     // are also reserved for documentation/testing.
-    final isReservedTestDomain = !isIp &&
-        const <String>{'invalid', 'example', 'test'}
-            .contains(tld.toLowerCase());
-    final isAmtsoHost = host.toLowerCase() == 'amtso.org' ||
+    final isReservedTestDomain =
+        !isIp &&
+        const <String>{
+          'invalid',
+          'example',
+          'test',
+        }.contains(tld.toLowerCase());
+    final isAmtsoHost =
+        host.toLowerCase() == 'amtso.org' ||
         host.toLowerCase() == 'www.amtso.org';
     final pathLower = n.path.toLowerCase();
     final pathKey = pathLower.endsWith('/')
@@ -449,39 +540,47 @@ class UrlAnalyzer {
         : pathLower;
 
     if (isLocalHost) {
-      f.add(const Finding(
-        code: 'local_host',
-        severity: Severity.info,
-        title: 'عنوان محلي وليس موقعًا عامًا',
-        detail:
-            'اسم المضيف ينتمي إلى نطاق محلي مثل localhost أو .local أو .lan. تم تحليل الرابط محليًا فقط، ولن يتصل التطبيق به أثناء الفحص المتقدم.',
-      ));
+      f.add(
+        const Finding(
+          code: 'local_host',
+          severity: Severity.info,
+          title: 'عنوان محلي وليس موقعًا عامًا',
+          detail:
+              'اسم المضيف ينتمي إلى نطاق محلي مثل localhost أو .local أو .lan. تم تحليل الرابط محليًا فقط، ولن يتصل التطبيق به أثناء الفحص المتقدم.',
+        ),
+      );
     }
     if (isReservedTestDomain) {
-      f.add(Finding(
-        code: 'reserved_test_domain',
-        severity: Severity.info,
-        title: 'نطاق محجوز للاختبارات أو الأمثلة',
-        detail:
-            'الامتداد .$tld محجوز للاختبارات والتوثيق، ولا يمثل موقعًا عامًا قابلًا للوصول. الدرجة هنا تقيس شكل الرابط فقط ولا تثبت وجود موقع احتيالي فعلي.',
-      ));
+      f.add(
+        Finding(
+          code: 'reserved_test_domain',
+          severity: Severity.info,
+          title: 'نطاق محجوز للاختبارات أو الأمثلة',
+          detail:
+              'الامتداد .$tld محجوز للاختبارات والتوثيق، ولا يمثل موقعًا عامًا قابلًا للوصول. الدرجة هنا تقيس شكل الرابط فقط ولا تثبت وجود موقع احتيالي فعلي.',
+        ),
+      );
     }
     if (isAmtsoHost && pathKey == '/check-android-phishing-page') {
-      f.add(const Finding(
-        code: 'amtso_phishing_test',
-        severity: Severity.info,
-        title: 'صفحة اختبار تصيّد آمنة من AMTSO',
-        detail:
-            'هذا عنوان اختبار معروف لقياس دعم كشف صفحات التصيّد على Android. هو اختبار توعوي وليس حملة تصيّد حقيقية أو صفحة لجمع بيانات.',
-      ));
+      f.add(
+        const Finding(
+          code: 'amtso_phishing_test',
+          severity: Severity.info,
+          title: 'صفحة اختبار تصيّد آمنة من AMTSO',
+          detail:
+              'هذا عنوان اختبار معروف لقياس دعم كشف صفحات التصيّد على Android. هو اختبار توعوي وليس حملة تصيّد حقيقية أو صفحة لجمع بيانات.',
+        ),
+      );
     } else if (isAmtsoHost && pathKey == '/security-features-check') {
-      f.add(const Finding(
-        code: 'amtso_security_test',
-        severity: Severity.info,
-        title: 'صفحة اختبار ميزات الأمان من AMTSO',
-        detail:
-            'صفحة مرجعية لاختبار ميزات الحماية. وجودها وحده لا يعني أن الرابط خبيث ولا يثبت أن الحماية تعمل أو لا تعمل.',
-      ));
+      f.add(
+        const Finding(
+          code: 'amtso_security_test',
+          severity: Severity.info,
+          title: 'صفحة اختبار ميزات الأمان من AMTSO',
+          detail:
+              'صفحة مرجعية لاختبار ميزات الحماية. وجودها وحده لا يعني أن الرابط خبيث ولا يثبت أن الحماية تعمل أو لا تعمل.',
+        ),
+      );
     }
 
     // الدومين المسجّل واللاحقة العامة من Public Suffix List (المضيف الكامل شيء مختلف).
@@ -493,17 +592,19 @@ class UrlAnalyzer {
       // unicodeHost وحده قد يجعل عدد أجزاء المضيف غير متطابق مع host بعد التطبيع.
       final lookupHost = host
           .split('.')
-          .map((label) => label.startsWith('xn--')
-              ? (UrlNormalizer.decodePunycode(label.substring(4)) ?? label)
-              : label)
+          .map(
+            (label) => label.startsWith('xn--')
+                ? (UrlNormalizer.decodePunycode(label.substring(4)) ?? label)
+                : label,
+          )
           .join('.');
       final m = PublicSuffixList.instance.lookup(lookupHost);
       if (m != null && m.labels.length == labels.length) {
-        publicSuffix =
-            labels.sublist(labels.length - m.suffixLength).join('.');
+        publicSuffix = labels.sublist(labels.length - m.suffixLength).join('.');
         if (m.hasRegistrable) {
-          registrable =
-              labels.sublist(labels.length - m.suffixLength - 1).join('.');
+          registrable = labels
+              .sublist(labels.length - m.suffixLength - 1)
+              .join('.');
         }
         pslListed = m.listed;
       }
@@ -514,38 +615,45 @@ class UrlAnalyzer {
         ? host
         : (registrable.isEmpty ? registrableDomain(host) : registrable);
 
-
     final Brand? exact = isIp ? null : _officialOf(host);
-    final Brand? regionalBrand =
-        (isIp || exact != null) ? null : _regionalOf(domain, tld);
+    final Brand? regionalBrand = (isIp || exact != null)
+        ? null
+        : _regionalOf(domain, tld);
     final Brand? official = exact ?? regionalBrand;
     final bool isRegional = regionalBrand != null;
     final freeHost = _isFreeHost(host);
 
     // 3) البروتوكول
     if (scheme == 'http' && !isLocalHost) {
-      f.add(const Finding(
-        code: 'http_plain',
-        severity: Severity.info,
-        family: kFamilyWeak,
-        title: 'اتصال غير مشفّر (HTTP)',
-        detail:
-            'البيانات المرسلة لهذا الموقع تُنقل بدون تشفير. هذا ليس دليل تصيّد بحد ذاته (مواقع قديمة وداخلية كثيرة تستخدمه، ومواقع التصيّد نفسها غالبًا HTTPS)، لكن لا تُدخل بيانات حساسة.',
-        points: 3,
-      ));
+      f.add(
+        const Finding(
+          code: 'http_plain',
+          severity: Severity.info,
+          family: kFamilyWeak,
+          title: 'اتصال غير مشفّر (HTTP)',
+          detail:
+              'البيانات المرسلة لهذا الموقع تُنقل بدون تشفير. هذا ليس دليل تصيّد بحد ذاته (مواقع قديمة وداخلية كثيرة تستخدمه، ومواقع التصيّد نفسها غالبًا HTTPS)، لكن لا تُدخل بيانات حساسة.',
+          points: 3,
+        ),
+      );
     }
 
     // امتداد غير موجود في قائمة اللاحقات المضمّنة (معلومة فقط، مش دليل: قد يكون جديدًا).
-    if (!isIp && !isLocalHost && !isReservedTestDomain &&
-        !pslListed && !n.schemeAssumed) {
-      f.add(Finding(
-        code: 'unknown_tld',
-        severity: Severity.info,
-        family: kFamilyWeak,
-        title: 'امتداد غير معروف (.$tld)',
-        detail:
-            'الامتداد غير موجود في قائمة اللاحقات العامة المضمّنة (تاريخها $kPslSnapshotDate). قد يكون امتدادًا جديدًا، أو غير حقيقي.',
-      ));
+    if (!isIp &&
+        !isLocalHost &&
+        !isReservedTestDomain &&
+        !pslListed &&
+        !n.schemeAssumed) {
+      f.add(
+        Finding(
+          code: 'unknown_tld',
+          severity: Severity.info,
+          family: kFamilyWeak,
+          title: 'امتداد غير معروف (.$tld)',
+          detail:
+              'الامتداد غير موجود في قائمة اللاحقات العامة المضمّنة (تاريخها $kPslSnapshotDate). قد يكون امتدادًا جديدًا، أو غير حقيقي.',
+        ),
+      );
     }
 
     // 6) منطق الدومين (لا ينطبق على IP)
@@ -553,25 +661,29 @@ class UrlAnalyzer {
       final isShortener =
           kShorteners.contains(host) || kShorteners.contains(domain);
       if (isShortener) {
-        f.add(const Finding(
-          code: 'shortener',
-          severity: Severity.warn,
-          title: 'رابط مختصر',
-          detail:
-              'الرابط المختصر يخفي الوجهة الحقيقية. استخدم زر "فحص الوجهة الفعلية" لمعرفة أين يذهب.',
-          points: 20,
-        ));
+        f.add(
+          const Finding(
+            code: 'shortener',
+            severity: Severity.warn,
+            title: 'رابط مختصر',
+            detail:
+                'الرابط المختصر يخفي الوجهة الحقيقية. استخدم زر "فحص الوجهة الفعلية" لمعرفة أين يذهب.',
+            points: 20,
+          ),
+        );
       }
 
       if (freeHost) {
-        f.add(const Finding(
-          code: 'free_host',
-          severity: Severity.warn,
-          title: 'منصة محتوى مفتوحة للمستخدمين',
-          detail:
-              'المحتالون يرفعون صفحات أو يفتحون حسابات وقنوات مزيفة على منصات مفتوحة (استضافة مجانية، تخزين، تيليجرام...). الدومين نفسه موثوق لكن المحتوى قد لا يكون.',
-          points: 15,
-        ));
+        f.add(
+          const Finding(
+            code: 'free_host',
+            severity: Severity.warn,
+            title: 'منصة محتوى مفتوحة للمستخدمين',
+            detail:
+                'المحتالون يرفعون صفحات أو يفتحون حسابات وقنوات مزيفة على منصات مفتوحة (استضافة مجانية، تخزين، تيليجرام...). الدومين نفسه موثوق لكن المحتوى قد لا يكون.',
+            points: 15,
+          ),
+        );
       }
 
       if (official == null) {
@@ -589,9 +701,11 @@ class UrlAnalyzer {
                 if (n.unicodeHost.isNotEmpty) ..._brandTokens(n.unicodeHost),
               }.where((token) => token.runes.length >= 3).toList();
         final hayHost = '$brandHost ${n.path} ${n.query}'.toLowerCase();
-        final arabicCredentialContext =
-            _arabicHits('${n.path} ${n.query}').cred.isNotEmpty;
-        final sensitive = kUrlWords.any((w) => hayHost.contains(w)) ||
+        final arabicCredentialContext = _arabicHits(
+          '${n.path} ${n.query}',
+        ).cred.isNotEmpty;
+        final sensitive =
+            kUrlWords.any((w) => hayHost.contains(w)) ||
             arabicCredentialContext ||
             kRiskyTlds.contains(tld);
         Brand? hit;
@@ -599,9 +713,10 @@ class UrlAnalyzer {
         for (final b in kBrands) {
           for (final key in b.keys) {
             final exact = _containsBrandKey(tokens, key);
-            final suffix = key.runes.every((r) => r < 0x80) &&
-                    !key.contains(' ') &&
-                    tokens.any((token) => _hasKnownBrandSuffix(token, key));
+            final suffix =
+                key.runes.every((r) => r < 0x80) &&
+                !key.contains(' ') &&
+                tokens.any((token) => _hasKnownBrandSuffix(token, key));
             if (exact || suffix) {
               // الأسماء الملتبسة تحتاج سياق دخول/تحقق أو امتداد عالي المخاطر.
               if (b.ambiguous && !sensitive) continue;
@@ -611,14 +726,16 @@ class UrlAnalyzer {
           }
         }
         if (hit != null) {
-          f.add(Finding(
-            code: 'brand_impersonation',
-            severity: Severity.danger,
-            title: 'ينتحل اسم ${hit.name}',
-            detail:
-                'الاسم موجود في الرابط لكن الدومين الحقيقي هنا هو "$domain"، وهو ليس ضمن الدومينات الرسمية المعروفة لـ ${hit.name} (مثل ${hit.domains.first}).',
-            points: 40,
-          ));
+          f.add(
+            Finding(
+              code: 'brand_impersonation',
+              severity: Severity.danger,
+              title: 'ينتحل اسم ${hit.name}',
+              detail:
+                  'الاسم موجود في الرابط لكن الدومين الحقيقي هنا هو "$domain"، وهو ليس ضمن الدومينات الرسمية المعروفة لـ ${hit.name} (مثل ${hit.domains.first}).',
+              points: 40,
+            ),
+          );
         } else {
           // تقليد بحروف/أرقام متشابهة
           var found = false;
@@ -628,42 +745,52 @@ class UrlAnalyzer {
             for (final b in kBrands) {
               for (final key in b.keys) {
                 if (key.length < 5 || found) continue;
-                final asciiPair = t.runes.every((r) => r < 0x80) &&
+                final asciiPair =
+                    t.runes.every((r) => r < 0x80) &&
                     key.runes.every((r) => r < 0x80);
                 if (asciiPair && t != key && variants.contains(key)) {
-                  f.add(Finding(
-                    code: 'brand_lookalike',
-                    severity: Severity.danger,
-                    title: 'تقليد لاسم ${b.name}',
-                    detail:
-                        '"$t" يشبه "$key" باستبدال أرقام/حروف متشابهة (مثل 1 بدل l).',
-                    points: 40,
-                  ));
+                  f.add(
+                    Finding(
+                      code: 'brand_lookalike',
+                      severity: Severity.danger,
+                      title: 'تقليد لاسم ${b.name}',
+                      detail:
+                          '"$t" يشبه "$key" باستبدال أرقام/حروف متشابهة (مثل 1 بدل l).',
+                      points: 40,
+                    ),
+                  );
                   found = true;
                   break;
                 }
-                if (asciiPair && !b.ambiguous &&
+                if (asciiPair &&
+                    !b.ambiguous &&
                     (t.length - key.length).abs() <= 1 &&
                     _isSingleMeaningfulTypo(t, key)) {
-                  f.add(Finding(
-                    code: 'brand_typo',
-                    severity: Severity.danger,
-                    title: 'خطأ إملائي مقصود في ${b.name}؟',
-                    detail: '"$t" قريب جدًا من "$key" بحرف واحد مختلف.',
-                    points: 30,
-                  ));
+                  f.add(
+                    Finding(
+                      code: 'brand_typo',
+                      severity: Severity.danger,
+                      title: 'خطأ إملائي مقصود في ${b.name}؟',
+                      detail: '"$t" قريب جدًا من "$key" بحرف واحد مختلف.',
+                      points: 30,
+                    ),
+                  );
                   found = true;
                   break;
                 }
-                if (asciiPair && !b.ambiguous && _isSingleTransposition(t, key)) {
-                  f.add(Finding(
-                    code: 'brand_transposition',
-                    severity: Severity.danger,
-                    title: 'تبديل حرفين في اسم ${b.name}؟',
-                    detail:
-                        '"$t" يحتوي حرفين متجاورين متبادلين مقارنة بالاسم "$key". هذا نمط شائع في أخطاء كتابة الدومينات المنتحلة، لكنه يظل مؤشرًا يحتاج قرائن أخرى.',
-                    points: 30,
-                  ));
+                if (asciiPair &&
+                    !b.ambiguous &&
+                    _isSingleTransposition(t, key)) {
+                  f.add(
+                    Finding(
+                      code: 'brand_transposition',
+                      severity: Severity.danger,
+                      title: 'تبديل حرفين في اسم ${b.name}؟',
+                      detail:
+                          '"$t" يحتوي حرفين متجاورين متبادلين مقارنة بالاسم "$key". هذا نمط شائع في أخطاء كتابة الدومينات المنتحلة، لكنه يظل مؤشرًا يحتاج قرائن أخرى.',
+                      points: 30,
+                    ),
+                  );
                   found = true;
                   break;
                 }
@@ -673,76 +800,93 @@ class UrlAnalyzer {
         }
 
         if (kRiskyTlds.contains(tld)) {
-          f.add(Finding(
-            code: 'risky_tld',
-            severity: Severity.info,
-            family: kFamilyWeak,
-            title: 'امتداد دومين كثير الاستخدام في الاحتيال (.$tld)',
-            detail:
-                'الامتداد رخيص أو مجاني فيتكرر في الحملات الاحتيالية، لكن مواقع سليمة كثيرة تستخدمه أيضًا. إشارة مساعدة فقط وليست دليلًا وحدها.',
-            points: 5,
-          ));
+          f.add(
+            Finding(
+              code: 'risky_tld',
+              severity: Severity.info,
+              family: kFamilyWeak,
+              title: 'امتداد دومين كثير الاستخدام في الاحتيال (.$tld)',
+              detail:
+                  'الامتداد رخيص أو مجاني فيتكرر في الحملات الاحتيالية، لكن مواقع سليمة كثيرة تستخدمه أيضًا. إشارة مساعدة فقط وليست دليلًا وحدها.',
+              points: 5,
+            ),
+          );
         }
 
         final extra = labels.length - domain.split('.').length;
         if (extra >= 3) {
-          f.add(Finding(
-            code: 'many_subdomains',
-            severity: Severity.warn,
-            title: 'مستويات فرعية كثيرة ($extra)',
-            detail: 'كثرة النقاط في الدومين تُستخدم لدفن الاسم الحقيقي في آخر الرابط.',
-            points: UrlWeights.manySubdomains,
-          ));
+          f.add(
+            Finding(
+              code: 'many_subdomains',
+              severity: Severity.warn,
+              title: 'مستويات فرعية كثيرة ($extra)',
+              detail:
+                  'كثرة النقاط في الدومين تُستخدم لدفن الاسم الحقيقي في آخر الرابط.',
+              points: UrlWeights.manySubdomains,
+            ),
+          );
         } else if (extra == 2) {
-          f.add(Finding(
-            code: 'multi_subdomain',
-            severity: Severity.info,
-            family: kFamilyWeak,
-            title: 'دومين فرعي متعدد',
-            detail:
-                'الدومين المسجّل هنا هو "$domain" بحسب قائمة اللاحقات العامة (Public Suffix List) المضمّنة، مع مراعاة اللاحقات متعددة المستويات مثل co.uk. كل ما قبله تسميات فرعية يحددها صاحب الموقع.',
-            points: 3,
-          ));
+          f.add(
+            Finding(
+              code: 'multi_subdomain',
+              severity: Severity.info,
+              family: kFamilyWeak,
+              title: 'دومين فرعي متعدد',
+              detail:
+                  'الدومين المسجّل هنا هو "$domain" بحسب قائمة اللاحقات العامة (Public Suffix List) المضمّنة، مع مراعاة اللاحقات متعددة المستويات مثل co.uk. كل ما قبله تسميات فرعية يحددها صاحب الموقع.',
+              points: 3,
+            ),
+          );
         }
 
         if ('-'.allMatches(host.replaceAll('xn--', '')).length >= 3) {
-          f.add(const Finding(
-            code: 'many_hyphens',
-            severity: Severity.info,
-            family: kFamilyWeak,
-            title: 'شرطات كثيرة في الدومين',
-            detail:
-                'الدومينات الاحتيالية غالبًا تحشر كلمات مثل secure-login-update، لكن أسماء سليمة طويلة تحتوي شرطات أيضًا. إشارة مساعدة فقط.',
-            points: 3,
-          ));
+          f.add(
+            const Finding(
+              code: 'many_hyphens',
+              severity: Severity.info,
+              family: kFamilyWeak,
+              title: 'شرطات كثيرة في الدومين',
+              detail:
+                  'الدومينات الاحتيالية غالبًا تحشر كلمات مثل secure-login-update، لكن أسماء سليمة طويلة تحتوي شرطات أيضًا. إشارة مساعدة فقط.',
+              points: 3,
+            ),
+          );
         }
         if (host.length > 35) {
-          f.add(const Finding(
-            code: 'long_host',
-            severity: Severity.info,
-            family: kFamilyWeak,
-            title: 'اسم دومين طويل',
-            detail: 'الأسماء الطويلة قد تُستخدم لإخفاء الجزء المهم، لكنها وحدها ليست دليلًا.',
-            points: 2,
-          ));
+          f.add(
+            const Finding(
+              code: 'long_host',
+              severity: Severity.info,
+              family: kFamilyWeak,
+              title: 'اسم دومين طويل',
+              detail:
+                  'الأسماء الطويلة قد تُستخدم لإخفاء الجزء المهم، لكنها وحدها ليست دليلًا.',
+              points: 2,
+            ),
+          );
         }
       } else if (!freeHost && !isShortener) {
         // (الرابط المختصر لعلامة كبيرة t.co / lnkd.in مش بنقول عليه "دومين رسمي" وهو مختصر)
         if (isRegional) {
-          f.add(Finding(
-            code: 'regional_brand',
-            severity: Severity.info,
-            title: 'نطاق إقليمي محتمل لـ ${official.name}',
-            detail:
-                '"$domain" يبدو نطاقًا إقليميًا لـ ${official.name}. غالبًا سليم، لكن تأكد من الكتابة الصحيحة.',
-          ));
+          f.add(
+            Finding(
+              code: 'regional_brand',
+              severity: Severity.info,
+              title: 'نطاق إقليمي محتمل لـ ${official.name}',
+              detail:
+                  '"$domain" يبدو نطاقًا إقليميًا لـ ${official.name}. غالبًا سليم، لكن تأكد من الكتابة الصحيحة.',
+            ),
+          );
         } else {
-          f.add(Finding(
-            code: 'official_domain',
-            severity: Severity.good,
-            title: 'الدومين رسمي: ${official.name}',
-            detail: '"$domain" ضمن الدومينات الرسمية المعروفة لـ ${official.name}.',
-          ));
+          f.add(
+            Finding(
+              code: 'official_domain',
+              severity: Severity.good,
+              title: 'الدومين رسمي: ${official.name}',
+              detail:
+                  '"$domain" ضمن الدومينات الرسمية المعروفة لـ ${official.name}.',
+            ),
+          );
         }
       }
     }
@@ -754,17 +898,19 @@ class UrlAnalyzer {
       // alternate HTTPS services; presence alone is informational, not risk.
       const commonAlternatePorts = <int>{3000, 8080, 8443, 9443};
       final commonAlternatePort = commonAlternatePorts.contains(port);
-      f.add(Finding(
-        code: commonAlternatePort ? 'alternate_port' : 'odd_port',
-        severity: commonAlternatePort ? Severity.info : Severity.warn,
-        title: commonAlternatePort
-            ? 'منفذ بديل شائع ($port)'
-            : 'منفذ غير معتاد ($port)',
-        detail: commonAlternatePort
-            ? 'المنفذ $port يُستخدم كثيرًا كمنفذ بديل لخدمات الويب. وجوده وحده لا يدل على تصيّد.'
-            : 'المنفذ $port غير شائع لخدمات الويب وقد يستحق المراجعة، لكنه ليس دليلًا منفردًا على التصيّد.',
-        points: commonAlternatePort ? 0 : 10,
-      ));
+      f.add(
+        Finding(
+          code: commonAlternatePort ? 'alternate_port' : 'odd_port',
+          severity: commonAlternatePort ? Severity.info : Severity.warn,
+          title: commonAlternatePort
+              ? 'منفذ بديل شائع ($port)'
+              : 'منفذ غير معتاد ($port)',
+          detail: commonAlternatePort
+              ? 'المنفذ $port يُستخدم كثيرًا كمنفذ بديل لخدمات الويب. وجوده وحده لا يدل على تصيّد.'
+              : 'المنفذ $port غير شائع لخدمات الويب وقد يستحق المراجعة، لكنه ليس دليلًا منفردًا على التصيّد.',
+          points: commonAlternatePort ? 0 : 10,
+        ),
+      );
     }
 
     // 8) كلمات حساسة في الرابط: مش دليل وحدها (login / account / pay موجودة في مواقع
@@ -784,23 +930,27 @@ class UrlAnalyzer {
       credHits = <String>[...hits.where(_credWords.contains), ...ar.cred];
       allHits = <String>[...hits, ...ar.cred, ...ar.general];
       if (allHits.length >= 3 && credHits.isNotEmpty) {
-        f.add(Finding(
-          code: 'keyword_stuffing',
-          severity: Severity.warn,
-          title: 'كلمات حساسة كثيرة',
-          detail:
-              'وُجدت: ${allHits.take(5).join('، ')}. صفحات الاحتيال تحشر هذه الكلمات لإقناعك.',
-          points: UrlWeights.keywordStuffing,
-        ));
+        f.add(
+          Finding(
+            code: 'keyword_stuffing',
+            severity: Severity.warn,
+            title: 'كلمات حساسة كثيرة',
+            detail:
+                'وُجدت: ${allHits.take(5).join('، ')}. صفحات الاحتيال تحشر هذه الكلمات لإقناعك.',
+            points: UrlWeights.keywordStuffing,
+          ),
+        );
       } else if (allHits.isNotEmpty) {
-        f.add(Finding(
-          code: 'keywords',
-          severity: Severity.info,
-          family: kFamilyWeak,
-          title: 'كلمات حساسة في الرابط (لا تكفي وحدها)',
-          detail:
-              'وُجدت: ${allHits.join('، ')}. هذه كلمات عادية في مواقع كثيرة، فلا نعتبرها مؤشر خطر إلا إذا اجتمعت مع مؤشرات أخرى.',
-        ));
+        f.add(
+          Finding(
+            code: 'keywords',
+            severity: Severity.info,
+            family: kFamilyWeak,
+            title: 'كلمات حساسة في الرابط (لا تكفي وحدها)',
+            detail:
+                'وُجدت: ${allHits.join('، ')}. هذه كلمات عادية في مواقع كثيرة، فلا نعتبرها مؤشر خطر إلا إذا اجتمعت مع مؤشرات أخرى.',
+          ),
+        );
       }
     }
 
@@ -810,17 +960,22 @@ class UrlAnalyzer {
       // Compare a Unicode confusable skeleton as well as the literal path. This
       // catches a brand written with Cyrillic/Greek lookalikes after a genuine
       // domain, without treating non-Latin text by itself as an attack.
-      final pathSkeleton = Confusables.scanLabel(pathHayRaw).skeleton.toLowerCase();
+      final pathSkeleton = Confusables.scanLabel(
+        pathHayRaw,
+      ).skeleton.toLowerCase();
       final pathHay = '$pathHayRaw $pathSkeleton';
       final allHay = '$host $pathHay';
       // كلمات "تسجيل الدخول/التحقق" فقط (مش pay/account/bank لأنها شائعة في الأخبار)
-      final arabicCredentialContext =
-          _arabicHits('${n.path} ${n.query}').cred.isNotEmpty;
-      final sensitiveCtx = _credWords.any((w) => allHay.contains(w)) ||
+      final arabicCredentialContext = _arabicHits(
+        '${n.path} ${n.query}',
+      ).cred.isNotEmpty;
+      final sensitiveCtx =
+          _credWords.any((w) => allHay.contains(w)) ||
           arabicCredentialContext ||
           kRiskyTlds.contains(tld);
       final alreadyBrand = f.any(
-          (x) => x.title.startsWith('ينتحل') || x.title.startsWith('تقليد'));
+        (x) => x.title.startsWith('ينتحل') || x.title.startsWith('تقليد'),
+      );
       if (sensitiveCtx && !alreadyBrand) {
         Brand? inPath;
         var inPathViaSkeleton = false;
@@ -848,26 +1003,32 @@ class UrlAnalyzer {
           if (inPath != null) break;
         }
         if (inPath != null) {
-          f.add(Finding(
-            code: 'brand_in_path',
-            severity: Severity.warn,
-            title: 'اسم ${inPath.name} داخل مسار الرابط',
-            detail: !inPathViaSkeleton
-                ? 'الدومين الحقيقي هنا "$domain" وليس ${inPath.domains.first}. المحتال يضع اسم العلامة بعد الدومين ليبدو الرابط مألوفًا.'
-                : 'الدومين الحقيقي هنا "$domain" وليس ${inPath.domains.first}. ظهر اسم العلامة في المسار بحروف متشابهة بصريًا، وقد يُستخدم ذلك لإيهامك بأن الرابط تابع لها.',
-            points: inPathViaSkeleton ? 22 : 18,
-          ));
+          f.add(
+            Finding(
+              code: 'brand_in_path',
+              severity: Severity.warn,
+              title: 'اسم ${inPath.name} داخل مسار الرابط',
+              detail: !inPathViaSkeleton
+                  ? 'الدومين الحقيقي هنا "$domain" وليس ${inPath.domains.first}. المحتال يضع اسم العلامة بعد الدومين ليبدو الرابط مألوفًا.'
+                  : 'الدومين الحقيقي هنا "$domain" وليس ${inPath.domains.first}. ظهر اسم العلامة في المسار بحروف متشابهة بصريًا، وقد يُستخدم ذلك لإيهامك بأن الرابط تابع لها.',
+              points: inPathViaSkeleton ? 22 : 18,
+            ),
+          );
         }
       }
-      if (official == null && !freeHost && _looksRandom(domain.split('.').first)) {
-        f.add(const Finding(
-          code: 'random_domain',
-          severity: Severity.warn,
-          title: 'اسم دومين يبدو عشوائيًا',
-          detail:
-              'الاسم يشبه نصًا مولَّدًا آليًا لا كلمة مفهومة. الدومينات المؤقتة للحملات الاحتيالية غالبًا بهذا الشكل.',
-          points: 15,
-        ));
+      if (official == null &&
+          !freeHost &&
+          _looksRandom(domain.split('.').first)) {
+        f.add(
+          const Finding(
+            code: 'random_domain',
+            severity: Severity.warn,
+            title: 'اسم دومين يبدو عشوائيًا',
+            detail:
+                'الاسم يشبه نصًا مولَّدًا آليًا لا كلمة مفهومة. الدومينات المؤقتة للحملات الاحتيالية غالبًا بهذا الشكل.',
+            points: 15,
+          ),
+        );
       }
     }
 
@@ -886,29 +1047,34 @@ class UrlAnalyzer {
       final subDomain = subParts?.domain ?? '';
       // نفس الموقع (مثلًا accounts.google.com?continue=https://mail.google.com) = تنقّل عادي.
       final sameSite = subDomain.isNotEmpty && subDomain == domain;
-      final bothOfficial = subHost.isNotEmpty &&
+      final bothOfficial =
+          subHost.isNotEmpty &&
           official != null &&
           !freeHost &&
           officialBrandOf(subHost) != null;
       if (!sameSite && !bothOfficial) {
-        f.add(Finding(
-          code: 'nested_url',
-          severity: Severity.info,
-          title: 'وجهة خارجية داخل الرابط',
-          detail: subHost.isEmpty
-              ? 'يحتوي الرابط على عنوان خارجي داخل أحد باراميتراتِه. هذا يثبت وجود وجهة مضمّنة في النص فقط، ولا يؤكد أن الخادم سينفّذ تحويلًا إليها. لم تُحتسب نقاط خطورة لمجرد وجودها.'
-              : 'يحتوي الرابط على وجهة خارجية محتملة ("$subHost"). وجودها وحده لا يثبت الاحتيال ولا يؤكد أن الخادم سينفّذ تحويلًا إليها؛ تم تحليل الوجهة بشكل مستقل، وتُحتسب نقاط إضافية فقط عند ظهور مؤشرات خطر فيها.',
-          points: 0,
-        ));
+        f.add(
+          Finding(
+            code: 'nested_url',
+            severity: Severity.info,
+            title: 'وجهة خارجية داخل الرابط',
+            detail: subHost.isEmpty
+                ? 'يحتوي الرابط على عنوان خارجي داخل أحد باراميتراتِه. هذا يثبت وجود وجهة مضمّنة في النص فقط، ولا يؤكد أن الخادم سينفّذ تحويلًا إليها. لم تُحتسب نقاط خطورة لمجرد وجودها.'
+                : 'يحتوي الرابط على وجهة خارجية محتملة ("$subHost"). وجودها وحده لا يثبت الاحتيال ولا يؤكد أن الخادم سينفّذ تحويلًا إليها؛ تم تحليل الوجهة بشكل مستقل، وتُحتسب نقاط إضافية فقط عند ظهور مؤشرات خطر فيها.',
+            points: 0,
+          ),
+        );
         if (redirect != null && redirect.encoded) {
-          f.add(const Finding(
-            code: 'nested_url_encoded',
-            severity: Severity.warn,
-            title: 'الوجهة مخبّأة بترميز base64',
-            detail:
-                'الوجهة الحقيقية مكتوبة بترميز base64 فلا تظهر للعين. فككناها وفحصناها. المواقع العادية نادرًا ما تخبّئ وجهة التحويل بهذا الشكل.',
-            points: 10,
-          ));
+          f.add(
+            const Finding(
+              code: 'nested_url_encoded',
+              severity: Severity.warn,
+              title: 'الوجهة مخبّأة بترميز base64',
+              detail:
+                  'الوجهة الحقيقية مكتوبة بترميز base64 فلا تظهر للعين. فككناها وفحصناها. المواقع العادية نادرًا ما تخبّئ وجهة التحويل بهذا الشكل.',
+              points: 10,
+            ),
+          );
         }
         if (sub != null && sub.hasScore && sub.score >= kBandMedium) {
           final why = sub.findings
@@ -916,21 +1082,23 @@ class UrlAnalyzer {
               .take(3)
               .map((x) => x.title)
               .join('، ');
-          f.add(Finding(
-            code: 'nested_target_risk',
-            severity: Severity.danger,
-            title: 'الوجهة المخبّأة داخل الرابط مشبوهة',
-            detail:
-                'الرابط يحمل وجهة ثانية "$subHost" فحصناها بنفس المحرك فطلعت بدرجة ${sub.score}/100${why.isEmpty ? '' : ' ($why)'}.',
-            // الوجهة لو طلعت بدرجة "مشبوه" أو أعلى بعد فحصها المستقل، الرابط الحامل ليها ما
-            // ينزلش عن حد "مشبوه" (kBandMedium) حتى لو 60% من درجتها أقل من الحد. وجود
-            // وجهة مضمّنة وحده بقى بلا نقاط (nested_url = 0)، فالنقاط دي مصدرها الوحيد
-            // خطورة الوجهة نفسها (مثلًا IP عام مباشر = 30 → 18 فقط بدون هذا الحد الأدنى).
-            points: math.min(
-              35,
-              math.max(kBandMedium, (sub.score * 0.6).round()),
+          f.add(
+            Finding(
+              code: 'nested_target_risk',
+              severity: Severity.danger,
+              title: 'الوجهة المخبّأة داخل الرابط مشبوهة',
+              detail:
+                  'الرابط يحمل وجهة ثانية "$subHost" فحصناها بنفس المحرك فطلعت بدرجة ${sub.score}/100${why.isEmpty ? '' : ' ($why)'}.',
+              // الوجهة لو طلعت بدرجة "مشبوه" أو أعلى بعد فحصها المستقل، الرابط الحامل ليها ما
+              // ينزلش عن حد "مشبوه" (kBandMedium) حتى لو 60% من درجتها أقل من الحد. وجود
+              // وجهة مضمّنة وحده بقى بلا نقاط (nested_url = 0)، فالنقاط دي مصدرها الوحيد
+              // خطورة الوجهة نفسها (مثلًا IP عام مباشر = 30 → 18 فقط بدون هذا الحد الأدنى).
+              points: math.min(
+                35,
+                math.max(kBandMedium, (sub.score * 0.6).round()),
+              ),
             ),
-          ));
+          );
         }
       }
     }
@@ -959,8 +1127,10 @@ class UrlAnalyzer {
       r'(redirect|next|url|continue|return|dest|target|goto|out|forward|callback|state|relay|payload|route|jump)',
       caseSensitive: false,
     );
-    final hasRedirectContext = deepLinks.targets.any((target) =>
-        target.source == 'fragment' || intentKey.hasMatch(target.source));
+    final hasRedirectContext = deepLinks.targets.any(
+      (target) =>
+          target.source == 'fragment' || intentKey.hasMatch(target.source),
+    );
 
     var highestNestedScore = 0;
     var highestNestedHost = '';
@@ -991,7 +1161,8 @@ class UrlAnalyzer {
     // المستخرجة نفسها عالية الخطورة بعد فحص مستقل.
     final suspiciousUnlabeledTarget =
         highestNestedScore >= kBandMedium && redirect == null;
-    final reportHiddenDestination = redirect == null &&
+    final reportHiddenDestination =
+        redirect == null &&
         deepLinks.targets.isNotEmpty &&
         (suspiciousUnlabeledTarget ||
             // A percent-encoded URL in an ordinary search parameter (for
@@ -1003,14 +1174,16 @@ class UrlAnalyzer {
 
     if (reportHiddenDestination) {
       final first = deepLinks.targets.first;
-      f.add(Finding(
-        code: 'unlabeled_nested_url',
-        severity: Severity.warn,
-        title: 'وجهة مخبّأة في بيانات الرابط',
-        detail:
-            'تم العثور على عنوان آخر داخل قيمة "${first.source}" أو جزء الرابط بعد #، خارج أسماء التحويل التقليدية. الوجهة: "${first.url}".',
-        points: 12,
-      ));
+      f.add(
+        Finding(
+          code: 'unlabeled_nested_url',
+          severity: Severity.warn,
+          title: 'وجهة مخبّأة في بيانات الرابط',
+          detail:
+              'تم العثور على عنوان آخر داخل قيمة "${first.source}" أو جزء الرابط بعد #، خارج أسماء التحويل التقليدية. الوجهة: "${first.url}".',
+          points: 12,
+        ),
+      );
     }
 
     if (hiddenPayloads.isNotEmpty && reportHiddenDestination) {
@@ -1018,71 +1191,88 @@ class UrlAnalyzer {
           .map((target) => target.encodingLayers)
           .fold<int>(0, (a, b) => a > b ? a : b);
       final usesBase64 = hiddenPayloads.any((target) => target.wasBase64);
-      f.add(Finding(
-        code: 'encoded_destination_payload',
-        severity: Severity.warn,
-        title: usesBase64
-            ? 'وجهة مخفية داخل حمولة Base64'
-            : 'وجهة مخفية بطبقات ترميز',
-        detail: usesBase64
-            ? 'تم فك حمولة Base64 من بيانات الرابط واستخراج وجهة فعلية منها. هذا يخفي الوجهة عن الفحص السطحي، لذلك تم تحليلها بصورة مستقلة.'
-            : 'تم استخراج وجهة بعد فك $deepest طبقة ترميز/تمثيل نصي. الروابط التي تخفي وجهتها تحتاج فحصًا أعمق من مجرد قراءة الدومين الظاهر.',
-        points: usesBase64 ? 16 : (deepest >= 2 ? 14 : 9),
-      ));
+      f.add(
+        Finding(
+          code: 'encoded_destination_payload',
+          severity: Severity.warn,
+          title: usesBase64
+              ? 'وجهة مخفية داخل حمولة Base64'
+              : 'وجهة مخفية بطبقات ترميز',
+          detail: usesBase64
+              ? 'تم فك حمولة Base64 من بيانات الرابط واستخراج وجهة فعلية منها. هذا يخفي الوجهة عن الفحص السطحي، لذلك تم تحليلها بصورة مستقلة.'
+              : 'تم استخراج وجهة بعد فك $deepest طبقة ترميز/تمثيل نصي. الروابط التي تخفي وجهتها تحتاج فحصًا أعمق من مجرد قراءة الدومين الظاهر.',
+          points: usesBase64 ? 16 : (deepest >= 2 ? 14 : 9),
+        ),
+      );
     }
 
     if (deepLinks.targets.length > 1 &&
         (reportHiddenDestination || highestNestedScore >= kBandMedium)) {
-      f.add(Finding(
-        code: 'multiple_embedded_destinations',
-        severity: Severity.warn,
-        title: 'أكثر من وجهة داخل الرابط',
-        detail:
-            'تم استخراج ${deepLinks.targets.length} وجهات مختلفة من query/fragment أو من حمولات مرمّزة. تعدد الوجهات قد يُستخدم لتغيير المسار حسب أداة الفحص أو حالة المستخدم.',
-        points: 10,
-      ));
+      f.add(
+        Finding(
+          code: 'multiple_embedded_destinations',
+          severity: Severity.warn,
+          title: 'أكثر من وجهة داخل الرابط',
+          detail:
+              'تم استخراج ${deepLinks.targets.length} وجهات مختلفة من query/fragment أو من حمولات مرمّزة. تعدد الوجهات قد يُستخدم لتغيير المسار حسب أداة الفحص أو حالة المستخدم.',
+          points: 10,
+        ),
+      );
     }
 
     if (highestNestedScore >= kBandMedium) {
-      f.add(Finding(
-        code: 'deep_payload_target_risk',
-        severity: Severity.danger,
-        title: 'الوجهة المستخرجة من الحمولة عالية الخطورة',
-        detail:
-            'بعد استخراج الرابط المخفي وفحصه بشكل مستقل، ظهرت الوجهة "$highestNestedHost" بدرجة $highestNestedScore/100${highestNestedWhy.isEmpty ? '' : ' بسبب: $highestNestedWhy'}.',
-        points: math.min(45, math.max(15, (highestNestedScore * 0.7).round())),
-      ));
+      f.add(
+        Finding(
+          code: 'deep_payload_target_risk',
+          severity: Severity.danger,
+          title: 'الوجهة المستخرجة من الحمولة عالية الخطورة',
+          detail:
+              'بعد استخراج الرابط المخفي وفحصه بشكل مستقل، ظهرت الوجهة "$highestNestedHost" بدرجة $highestNestedScore/100${highestNestedWhy.isEmpty ? '' : ' بسبب: $highestNestedWhy'}.',
+          points: math.min(
+            45,
+            math.max(15, (highestNestedScore * 0.7).round()),
+          ),
+        ),
+      );
     }
 
     // 10) أطوال وترميز
     if (raw.length > 200) {
-      f.add(const Finding(
-        code: 'very_long',
-        severity: Severity.info,
-        family: kFamilyWeak,
-        title: 'رابط طويل جدًا',
-        detail: 'الطول الزائد قد يُستخدم لإخفاء الجزء المهم، لكنه شائع في روابط التتبع السليمة.',
-        points: 4,
-      ));
+      f.add(
+        const Finding(
+          code: 'very_long',
+          severity: Severity.info,
+          family: kFamilyWeak,
+          title: 'رابط طويل جدًا',
+          detail:
+              'الطول الزائد قد يُستخدم لإخفاء الجزء المهم، لكنه شائع في روابط التتبع السليمة.',
+          points: 4,
+        ),
+      );
     } else if (raw.length > 100) {
-      f.add(const Finding(
-        code: 'long_url',
-        severity: Severity.info,
-        family: kFamilyWeak,
-        title: 'رابط طويل',
-        detail: 'الروابط الطويلة تستحق نظرة أدق.',
-        points: 2,
-      ));
+      f.add(
+        const Finding(
+          code: 'long_url',
+          severity: Severity.info,
+          family: kFamilyWeak,
+          title: 'رابط طويل',
+          detail: 'الروابط الطويلة تستحق نظرة أدق.',
+          points: 2,
+        ),
+      );
     }
     if ('%'.allMatches(raw).length >= 6) {
-      f.add(const Finding(
-        code: 'heavy_encoding',
-        severity: Severity.info,
-        family: kFamilyWeak,
-        title: 'ترميز كثيف (%)',
-        detail: 'الترميز الكثيف قد يُستخدم لتمويه محتوى الرابط (وفي روابط عربية سليمة كثيرة أيضًا).',
-        points: 3,
-      ));
+      f.add(
+        const Finding(
+          code: 'heavy_encoding',
+          severity: Severity.info,
+          family: kFamilyWeak,
+          title: 'ترميز كثيف (%)',
+          detail:
+              'الترميز الكثيف قد يُستخدم لتمويه محتوى الرابط (وفي روابط عربية سليمة كثيرة أيضًا).',
+          points: 3,
+        ),
+      );
     }
 
     // 11) تنزيلات الملفات. نفحص اسم الملف النهائي في المسار، وأسماء الملفات
@@ -1096,8 +1286,9 @@ class UrlAnalyzer {
     final fileName = path.endsWith('/') || pathSegments.isEmpty
         ? ''
         : pathSegments.last;
-    final queryDownloadNames =
-        _explicitDownloadFileNames(_rawQueryAndFragment(raw).query);
+    final queryDownloadNames = _explicitDownloadFileNames(
+      _rawQueryAndFragment(raw).query,
+    );
     final downloadCandidates = <String>[
       if (fileName.isNotEmpty) fileName,
       ...queryDownloadNames,
@@ -1117,14 +1308,16 @@ class UrlAnalyzer {
     }
     final dangerous = executableExt != null;
     if (executableExt != null) {
-      f.add(Finding(
-        code: 'executable_download',
-        severity: Severity.danger,
-        title: 'تحميل ملف تنفيذي أو حزمة تثبيت ($executableExt)',
-        detail:
-            'هذا النوع قد يكون ملفًا قابلًا للتشغيل أو حزمة تثبيت. لا تفتحه إلا إذا كنت تتوقعه ومن مصدر موثوق.',
-        points: 30,
-      ));
+      f.add(
+        Finding(
+          code: 'executable_download',
+          severity: Severity.danger,
+          title: 'تحميل ملف تنفيذي أو حزمة تثبيت ($executableExt)',
+          detail:
+              'هذا النوع قد يكون ملفًا قابلًا للتشغيل أو حزمة تثبيت. لا تفتحه إلا إذا كنت تتوقعه ومن مصدر موثوق.',
+          points: 30,
+        ),
+      );
     }
 
     String? scriptExt;
@@ -1140,15 +1333,17 @@ class UrlAnalyzer {
       if (scriptExt != null) break;
     }
     if (!dangerous && scriptExt != null) {
-      f.add(Finding(
-        code: 'script_download',
-        severity: Severity.warn,
-        family: kFamilyWeak,
-        title: 'ملف شيفرة برمجية ($scriptExt)',
-        detail:
-            'الملف يحتوي على شيفرة قد تُنفّذ عند تشغيلها أو تضمينها في صفحة. امتداد JavaScript وحده لا يثبت أن الملف ضار، ومجرد تنزيله لا يعني تشغيله.',
-        points: 8,
-      ));
+      f.add(
+        Finding(
+          code: 'script_download',
+          severity: Severity.warn,
+          family: kFamilyWeak,
+          title: 'ملف شيفرة برمجية ($scriptExt)',
+          detail:
+              'الملف يحتوي على شيفرة قد تُنفّذ عند تشغيلها أو تضمينها في صفحة. امتداد JavaScript وحده لا يثبت أن الملف ضار، ومجرد تنزيله لا يعني تشغيله.',
+          points: 8,
+        ),
+      );
     }
 
     String? diskImageExt;
@@ -1164,35 +1359,42 @@ class UrlAnalyzer {
       if (diskImageExt != null) break;
     }
     if (!dangerous && scriptExt == null && diskImageExt != null) {
-      f.add(Finding(
-        code: 'disk_image_download',
-        severity: Severity.warn,
-        family: kFamilyWeak,
-        title: 'صورة قرص أو حاوية تثبيت ($diskImageExt)',
-        detail:
-            'هذا امتداد لحاوية قد تضم ملفات متعددة، وليس ملفًا تنفيذيًا بحد ذاته. نوع الحاوية وحده لا يثبت وجود محتوى ضار.',
-        points: 8,
-      ));
+      f.add(
+        Finding(
+          code: 'disk_image_download',
+          severity: Severity.warn,
+          family: kFamilyWeak,
+          title: 'صورة قرص أو حاوية تثبيت ($diskImageExt)',
+          detail:
+              'هذا امتداد لحاوية قد تضم ملفات متعددة، وليس ملفًا تنفيذيًا بحد ذاته. نوع الحاوية وحده لا يثبت وجود محتوى ضار.',
+          points: 8,
+        ),
+      );
     }
 
     final disguisedExt = executableExt ?? scriptExt ?? diskImageExt;
-    final disguisedFileName = executableFileName ??
+    final disguisedFileName =
+        executableFileName ??
         (scriptExt != null ? scriptFileName : null) ??
         (diskImageExt != null ? diskImageFileName : null) ??
         fileName;
     if (disguisedExt != null) {
-      final disguised = kDocumentExt.any((documentExt) =>
-          disguisedFileName.endsWith('$documentExt$disguisedExt'));
+      final disguised = kDocumentExt.any(
+        (documentExt) =>
+            disguisedFileName.endsWith('$documentExt$disguisedExt'),
+      );
       if (disguised) {
-        f.add(const Finding(
-          code: 'double_extension',
-          severity: Severity.warn,
-          family: kFamilyWeak,
-          title: 'امتداد مزدوج يخفي نوع الملف',
-          detail:
-              'اسم الملف يجمع امتداد مستند أو صورة مع امتداد ملف نشط أو حاوية. قد يكون هذا أسلوبًا لإظهار الملف كأنه مستند عادي بينما نوعه النهائي مختلف.',
-          points: 10,
-        ));
+        f.add(
+          const Finding(
+            code: 'double_extension',
+            severity: Severity.warn,
+            family: kFamilyWeak,
+            title: 'امتداد مزدوج يخفي نوع الملف',
+            detail:
+                'اسم الملف يجمع امتداد مستند أو صورة مع امتداد ملف نشط أو حاوية. قد يكون هذا أسلوبًا لإظهار الملف كأنه مستند عادي بينما نوعه النهائي مختلف.',
+            points: 10,
+          ),
+        );
       }
     }
 
@@ -1207,15 +1409,17 @@ class UrlAnalyzer {
       if (macroExt != null) break;
     }
     if (macroExt != null) {
-      f.add(Finding(
-        code: 'macro_document_download',
-        severity: Severity.warn,
-        family: kFamilyWeak,
-        title: 'مستند يدعم وحدات ماكرو ($macroExt)',
-        detail:
-            'هذا النوع من مستندات Office قد يحتوي على وحدات ماكرو. لا تفعّل الماكرو في ملف غير متوقع أو غير موثوق.',
-        points: 8,
-      ));
+      f.add(
+        Finding(
+          code: 'macro_document_download',
+          severity: Severity.warn,
+          family: kFamilyWeak,
+          title: 'مستند يدعم وحدات ماكرو ($macroExt)',
+          detail:
+              'هذا النوع من مستندات Office قد يحتوي على وحدات ماكرو. لا تفعّل الماكرو في ملف غير متوقع أو غير موثوق.',
+          points: 8,
+        ),
+      );
     }
 
     if (!dangerous &&
@@ -1231,13 +1435,15 @@ class UrlAnalyzer {
           }
         }
         if (archiveExt == null) continue;
-        f.add(Finding(
-          code: 'archive_download',
-          severity: Severity.warn,
-          title: 'ملف مضغوط ($archiveExt)',
-          detail: 'الملفات المضغوطة قد تُستخدم لإخفاء ملفات ضارة عن الفلاتر.',
-          points: 12,
-        ));
+        f.add(
+          Finding(
+            code: 'archive_download',
+            severity: Severity.warn,
+            title: 'ملف مضغوط ($archiveExt)',
+            detail: 'الملفات المضغوطة قد تُستخدم لإخفاء ملفات ضارة عن الفلاتر.',
+            points: 12,
+          ),
+        );
         break;
       }
     }
@@ -1251,14 +1457,16 @@ class UrlAnalyzer {
         !stuffingDone &&
         f.any((x) => _contextCodes.contains(x.code))) {
       f.removeWhere((x) => x.code == 'keywords');
-      f.add(Finding(
-        code: 'keywords_in_context',
-        severity: Severity.warn,
-        title: 'كلمات دخول/تحقق مع مؤشرات أخرى',
-        detail:
-            'وُجدت: ${credHits.join('، ')}، وتتزامن مع مؤشرات أخرى في الرابط. اجتماع الاثنين هو الذي يرفع الشك، وليست الكلمات وحدها.',
-        points: 6,
-      ));
+      f.add(
+        Finding(
+          code: 'keywords_in_context',
+          severity: Severity.warn,
+          title: 'كلمات دخول/تحقق مع مؤشرات أخرى',
+          detail:
+              'وُجدت: ${credHits.join('، ')}، وتتزامن مع مؤشرات أخرى في الرابط. اجتماع الاثنين هو الذي يرفع الشك، وليست الكلمات وحدها.',
+          points: 6,
+        ),
+      );
     }
 
     // حدود دنيا لتجمعات إشارات نادرة جدًا في المواقع السليمة (راجع _applyComboFloor).
@@ -1272,13 +1480,15 @@ class UrlAnalyzer {
     );
 
     if (!f.any((x) => x.points > 0 || x.severity == Severity.good)) {
-      f.add(const Finding(
-        code: 'no_indicators',
-        severity: Severity.good,
-        title: 'لا علامات تصيّد شائعة',
-        detail:
-            'لم يطابق الرابط أي قاعدة فحص. هذا لا يضمن أنه آمن، فقد يكون دومينًا جديدًا مخترقًا.',
-      ));
+      f.add(
+        const Finding(
+          code: 'no_indicators',
+          severity: Severity.good,
+          title: 'لا علامات تصيّد شائعة',
+          detail:
+              'لم يطابق الرابط أي قاعدة فحص. هذا لا يضمن أنه آمن، فقد يكون دومينًا جديدًا مخترقًا.',
+        ),
+      );
     }
 
     final parts = UrlParts(
@@ -1325,17 +1535,21 @@ class UrlAnalyzer {
     r'^(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+([a-z]{2,24})(?::\d{1,5})?(?:[/?#].*)?$',
     caseSensitive: false,
   );
-  static final RegExp _domainInUserInfo =
-      RegExp(r'(?:[a-z0-9\-]+\.)+([a-z]{2,24})', caseSensitive: false);
+  static final RegExp _domainInUserInfo = RegExp(
+    r'(?:[a-z0-9\-]+\.)+([a-z]{2,24})',
+    caseSensitive: false,
+  );
   static final RegExp _nonArabicWord = RegExp(r'[^a-z0-9ء-ي]+');
   static final List<MapEntry<String, RegExp>> _arCredRe =
       <MapEntry<String, RegExp>>[
-    for (final w in kCredWordsAr) MapEntry<String, RegExp>(w, buildKeywordRegex(w)),
-  ];
+        for (final w in kCredWordsAr)
+          MapEntry<String, RegExp>(w, buildKeywordRegex(w)),
+      ];
   static final List<MapEntry<String, RegExp>> _arGeneralRe =
       <MapEntry<String, RegExp>>[
-    for (final w in kUrlWordsAr) MapEntry<String, RegExp>(w, buildKeywordRegex(w)),
-  ];
+        for (final w in kUrlWordsAr)
+          MapEntry<String, RegExp>(w, buildKeywordRegex(w)),
+      ];
 
   /// كلمات عربية (دخول/تحقق وكلمات مالية/مخالفات) في النص. بنطابق على نص موحّد
   /// والفواصل (- _ / + مسافة) بتتحول لمسافة، فـ "تسجيل-الدخول" تطابق "تسجيل الدخول".
@@ -1427,13 +1641,13 @@ class UrlAnalyzer {
       String key;
       String value;
       try {
-        key = _decodeQueryComponentFully(pair.substring(0, separator))
-            .trim()
-            .toLowerCase();
+        key = _decodeQueryComponentFully(
+          pair.substring(0, separator),
+        ).trim().toLowerCase();
         if (!downloadKeys.contains(key)) continue;
-        value = _decodeQueryComponentFully(pair.substring(separator + 1))
-            .trim()
-            .replaceAll('\\', '/');
+        value = _decodeQueryComponentFully(
+          pair.substring(separator + 1),
+        ).trim().replaceAll('\\', '/');
       } on FormatException {
         // A malformed parameter must not abort the whole scan.
         continue;
@@ -1528,28 +1742,37 @@ class UrlAnalyzer {
       }
     }
 
-    final brand = has('brand_impersonation') ||
+    final brand =
+        has('brand_impersonation') ||
         has('brand_lookalike') ||
         has('brand_transposition') ||
         has('official_lookalike');
     final sensitive = allHits.isNotEmpty || riskyTld || extraLabels >= 2;
 
     if (has('userinfo_at') && _userInfoLooksLikeDomain(n.userInfo)) {
-      raise(UrlWeights.floorUserInfoDomain,
-          'الجزء قبل @ مكتوب كأنه اسم موقع آخر. المتصفح يتجاهله ويذهب لما بعد @، وهذا الشكل لا يستخدمه موقع سليم تقريبًا.');
+      raise(
+        UrlWeights.floorUserInfoDomain,
+        'الجزء قبل @ مكتوب كأنه اسم موقع آخر. المتصفح يتجاهله ويذهب لما بعد @، وهذا الشكل لا يستخدمه موقع سليم تقريبًا.',
+      );
     }
     if (brand && has('homograph')) {
-      raise(UrlWeights.floorBrandHomograph,
-          'اسم علامة معروفة مكتوب بحروف متشابهة من أنظمة كتابة مختلفة.');
+      raise(
+        UrlWeights.floorBrandHomograph,
+        'اسم علامة معروفة مكتوب بحروف متشابهة من أنظمة كتابة مختلفة.',
+      );
     }
     if (brand && sensitive) {
-      raise(UrlWeights.floorBrandContext,
-          'اسم علامة معروفة داخل دومين ليس لها، مع كلمات حساسة أو مؤشرات أخرى. هذا هو الشكل الكلاسيكي للتصيّد.');
+      raise(
+        UrlWeights.floorBrandContext,
+        'اسم علامة معروفة داخل دومين ليس لها، مع كلمات حساسة أو مؤشرات أخرى. هذا هو الشكل الكلاسيكي للتصيّد.',
+      );
     }
     if ((has('brand_typo') || has('brand_transposition')) &&
         credHits.isNotEmpty) {
-      raise(UrlWeights.floorBrandTypo,
-          'خطأ إملائي مقصود في اسم علامة معروفة مع كلمات دخول/تحقق.');
+      raise(
+        UrlWeights.floorBrandTypo,
+        'خطأ إملائي مقصود في اسم علامة معروفة مع كلمات دخول/تحقق.',
+      );
     }
     if (has('ip_obfuscated')) {
       raise(
@@ -1560,24 +1783,30 @@ class UrlAnalyzer {
       );
     }
     if (has('ip_host') && !has('ip_internal') && allHits.isNotEmpty) {
-      raise(UrlWeights.floorPublicIpWords,
-          'عنوان IP عام مباشر مع كلمات حساسة (دخول/دفع/تحقق...) بدل اسم موقع.');
+      raise(
+        UrlWeights.floorPublicIpWords,
+        'عنوان IP عام مباشر مع كلمات حساسة (دخول/دفع/تحقق...) بدل اسم موقع.',
+      );
     }
     if (has('host_encoded') && credHits.isNotEmpty) {
-      raise(UrlWeights.floorEncodedHostWords,
-          'اسم الدومين نفسه مكتوب بترميز %XX مع كلمات دخول/تحقق.');
+      raise(
+        UrlWeights.floorEncodedHostWords,
+        'اسم الدومين نفسه مكتوب بترميز %XX مع كلمات دخول/تحقق.',
+      );
     }
 
     if (floor == 0) return;
     final total = aggregateScore(f);
     if (floor > total) {
-      f.add(Finding(
-        code: 'combo_floor',
-        severity: Severity.danger,
-        title: 'اجتماع علامات خطر نادر في المواقع السليمة',
-        detail: why,
-        points: floor - total,
-      ));
+      f.add(
+        Finding(
+          code: 'combo_floor',
+          severity: Severity.danger,
+          title: 'اجتماع علامات خطر نادر في المواقع السليمة',
+          detail: why,
+          points: floor - total,
+        ),
+      );
     }
   }
 
@@ -1627,12 +1856,12 @@ class UrlAnalyzer {
       final key = decode(pair[0]).trim().toLowerCase();
       final value = decode(pair[1]).trim();
       if (value.isEmpty) continue;
-      final secretKey = _secretQueryKeys.contains(key) ||
+      final secretKey =
+          _secretQueryKeys.contains(key) ||
           key.endsWith('_token') ||
           key.endsWith('_secret') ||
           key.endsWith('_password');
-      final emailKey =
-          _emailQueryKeys.contains(key) || key.endsWith('_email');
+      final emailKey = _emailQueryKeys.contains(key) || key.endsWith('_email');
       if (secretKey) secretKeys.add(key);
       if (emailKey) emailKeys.add(key);
       if (_emailQueryValue.hasMatch(value)) emailValueFound = true;
@@ -1641,24 +1870,28 @@ class UrlAnalyzer {
     final findings = <Finding>[];
     if (secretKeys.isNotEmpty) {
       final names = secretKeys.join('، ');
-      findings.add(Finding(
-        code: 'sensitive_query_parameter',
-        severity: Severity.info,
-        title: 'بيانات حساسة داخل استعلام الرابط',
-        detail:
-            'يحتوي الاستعلام على أسماء معاملات قد تحمل رمز دخول أو سرًا ($names). لم تُعرض قيم هذه المعاملات في التقرير. تجنّب مشاركة الرابط علنًا.',
-      ));
+      findings.add(
+        Finding(
+          code: 'sensitive_query_parameter',
+          severity: Severity.info,
+          title: 'بيانات حساسة داخل استعلام الرابط',
+          detail:
+              'يحتوي الاستعلام على أسماء معاملات قد تحمل رمز دخول أو سرًا ($names). لم تُعرض قيم هذه المعاملات في التقرير. تجنّب مشاركة الرابط علنًا.',
+        ),
+      );
     }
     if (emailKeys.isNotEmpty || emailValueFound) {
       final names = emailKeys.join('، ');
       final keyDescription = names.isEmpty ? '' : ' ($names)';
-      findings.add(Finding(
-        code: 'email_in_query',
-        severity: Severity.info,
-        title: 'عنوان بريد إلكتروني داخل استعلام الرابط',
-        detail:
-            'يبدو أن أحد معاملات الرابط يحتوي على عنوان بريد إلكتروني$keyDescription. لم يُعرض عنوان البريد نفسه. انتبه عند مشاركة الرابط أو نشره.',
-      ));
+      findings.add(
+        Finding(
+          code: 'email_in_query',
+          severity: Severity.info,
+          title: 'عنوان بريد إلكتروني داخل استعلام الرابط',
+          detail:
+              'يبدو أن أحد معاملات الرابط يحتوي على عنوان بريد إلكتروني$keyDescription. لم يُعرض عنوان البريد نفسه. انتبه عند مشاركة الرابط أو نشره.',
+        ),
+      );
     }
     return findings;
   }

@@ -118,120 +118,144 @@ class UrlEvasion {
   static void _hidden(NormalizedUrl n, List<Finding> f) {
     if (n.invisibleRemoved > 0) {
       final kinds = n.invisibleKinds.map(InvisibleChars.label).join('، ');
-      f.add(Finding(
-        code: 'hidden_chars',
-        severity: Severity.danger,
-        title: 'حروف خفية داخل الرابط',
-        detail:
-            'وُجد ${n.invisibleRemoved} حرف غير مرئي${kinds.isEmpty ? '' : ' ($kinds)'} داخل الرابط (أو داخل اسم الموقع) وتم حذفها قبل التحليل. وجودها أسلوب لتمويه الرابط وكسر الفلاتر. علامات الاتجاه العادية (LRM/RLM) في مسار الرابط أو آخره لا تُحتسب.',
-        points: UrlWeights.hiddenChars,
-      ));
+      f.add(
+        Finding(
+          code: 'hidden_chars',
+          severity: Severity.danger,
+          title: 'حروف خفية داخل الرابط',
+          detail:
+              'وُجد ${n.invisibleRemoved} حرف غير مرئي${kinds.isEmpty ? '' : ' ($kinds)'} داخل الرابط (أو داخل اسم الموقع) وتم حذفها قبل التحليل. وجودها أسلوب لتمويه الرابط وكسر الفلاتر. علامات الاتجاه العادية (LRM/RLM) في مسار الرابط أو آخره لا تُحتسب.',
+          points: UrlWeights.hiddenChars,
+        ),
+      );
     } else if (n.directionMarksRemoved > 0) {
-      f.add(Finding(
-        code: 'direction_marks',
-        severity: Severity.info,
-        title: 'علامات اتجاه نص طبيعية في الرابط',
-        detail:
-            'وُجد ${n.directionMarksRemoved} علامة اتجاه (LRM/RLM) في مسار الرابط أو استعلامه. بتظهر طبيعيًا مع النص العربي المختلط، فتم تجاهلها ولم تُحتسب كخطر.',
-      ));
+      f.add(
+        Finding(
+          code: 'direction_marks',
+          severity: Severity.info,
+          title: 'علامات اتجاه نص طبيعية في الرابط',
+          detail:
+              'وُجد ${n.directionMarksRemoved} علامة اتجاه (LRM/RLM) في مسار الرابط أو استعلامه. بتظهر طبيعيًا مع النص العربي المختلط، فتم تجاهلها ولم تُحتسب كخطر.',
+        ),
+      );
     }
   }
 
   static void _encoding(NormalizedUrl n, List<Finding> f) {
     if (n.hostEncoded) {
       if (n.hostDelimiterTrick) {
-        f.add(const Finding(
-          code: 'ambiguous_host',
-          severity: Severity.danger,
-          title: 'دومين مموّه بترميز (%)',
-          detail:
-              'اسم الدومين مكتوب بترميز %XX وبعد فكه يظهر فيه فاصل (/ ? # @). أدوات مختلفة تقرأ الدومين الحقيقي بشكل مختلف، وهذا أسلوب معروف للتحايل.',
-          points: UrlWeights.ambiguousHost,
-        ));
+        f.add(
+          const Finding(
+            code: 'ambiguous_host',
+            severity: Severity.danger,
+            title: 'دومين مموّه بترميز (%)',
+            detail:
+                'اسم الدومين مكتوب بترميز %XX وبعد فكه يظهر فيه فاصل (/ ? # @). أدوات مختلفة تقرأ الدومين الحقيقي بشكل مختلف، وهذا أسلوب معروف للتحايل.',
+            points: UrlWeights.ambiguousHost,
+          ),
+        );
       } else {
         // الحرف الخفي المرمّز (مثل %E2%80%8B) هو سبب الترميز غالبًا، وبيتحسب في
         // hidden_chars. فنخفّض النقاط هنا عشان ما يتعدّش نفس التمويه مرتين.
         final withHidden = n.invisibleRemoved > 0;
-        f.add(Finding(
-          code: 'host_encoded',
-          severity: Severity.warn,
-          title: 'اسم الدومين مكتوب بترميز (%)',
-          detail: withHidden
-              ? 'اسم الدومين فيه ترميز %XX (غالبًا للحرف الخفي المذكور أعلاه، فما اتحسبش مرتين). بعد فك الترميز الدومين هو "${n.host}".'
-              : 'المواقع الحقيقية لا تكتب اسم الدومين بترميز %XX. بعد فك الترميز الدومين هو "${n.host}".',
-          points: withHidden
-              ? UrlWeights.hostEncodedWithHidden
-              : UrlWeights.hostEncoded,
-        ));
+        f.add(
+          Finding(
+            code: 'host_encoded',
+            severity: Severity.warn,
+            title: 'اسم الدومين مكتوب بترميز (%)',
+            detail: withHidden
+                ? 'اسم الدومين فيه ترميز %XX (غالبًا للحرف الخفي المذكور أعلاه، فما اتحسبش مرتين). بعد فك الترميز الدومين هو "${n.host}".'
+                : 'المواقع الحقيقية لا تكتب اسم الدومين بترميز %XX. بعد فك الترميز الدومين هو "${n.host}".',
+            points: withHidden
+                ? UrlWeights.hostEncodedWithHidden
+                : UrlWeights.hostEncoded,
+          ),
+        );
       }
     }
     if (n.encodingRounds >= 3) {
-      f.add(Finding(
-        code: 'multi_encoding',
-        severity: Severity.warn,
-        title: 'ترميز متعدد المستويات (${n.encodingRounds})',
-        detail:
-            'احتاج الرابط ${n.encodingRounds} جولات من فك الترميز ليظهر محتواه. الترميز المتكرر يُستخدم لتهريب الرابط من الفلاتر.',
-        points: UrlWeights.multiEncoding,
-      ));
+      f.add(
+        Finding(
+          code: 'multi_encoding',
+          severity: Severity.warn,
+          title: 'ترميز متعدد المستويات (${n.encodingRounds})',
+          detail:
+              'احتاج الرابط ${n.encodingRounds} جولات من فك الترميز ليظهر محتواه. الترميز المتكرر يُستخدم لتهريب الرابط من الفلاتر.',
+          points: UrlWeights.multiEncoding,
+        ),
+      );
     } else if (n.encodingRounds == 2) {
-      f.add(const Finding(
-        code: 'double_encoding',
-        severity: Severity.info,
-        title: 'ترميز مزدوج',
-        detail: 'جزء من الرابط مرمّز مرتين (مثل %252F). نادر في الروابط العادية.',
-        points: UrlWeights.doubleEncoding,
-      ));
+      f.add(
+        const Finding(
+          code: 'double_encoding',
+          severity: Severity.info,
+          title: 'ترميز مزدوج',
+          detail:
+              'جزء من الرابط مرمّز مرتين (مثل %252F). نادر في الروابط العادية.',
+          points: UrlWeights.doubleEncoding,
+        ),
+      );
     }
   }
 
   static void _structure(NormalizedUrl n, List<Finding> f) {
     if (n.schemeMalformed) {
-      f.add(const Finding(
-        code: 'bad_scheme_format',
-        severity: Severity.warn,
-        title: 'صيغة بروتوكول غير قياسية',
-        detail:
-            'البروتوكول مكتوب بشكل مختلف عن http:// أو https:// (شرطة ناقصة أو زيادة أو \\). المتصفحات تتسامح معه، لكن فلاتر كثيرة لا تتعرف عليه.',
-        points: UrlWeights.badSchemeFormat,
-      ));
+      f.add(
+        const Finding(
+          code: 'bad_scheme_format',
+          severity: Severity.warn,
+          title: 'صيغة بروتوكول غير قياسية',
+          detail:
+              'البروتوكول مكتوب بشكل مختلف عن http:// أو https:// (شرطة ناقصة أو زيادة أو \\). المتصفحات تتسامح معه، لكن فلاتر كثيرة لا تتعرف عليه.',
+          points: UrlWeights.badSchemeFormat,
+        ),
+      );
     }
     if (n.rfcHost.isNotEmpty) {
-      f.add(Finding(
-        code: 'parser_mismatch',
-        severity: Severity.danger,
-        title: 'الرابط يُقرأ بشكلين مختلفين',
-        detail:
-            'المتصفح هيذهب لـ "${n.host}"، لكن أدوات وفلاتر كثيرة ستقرأ الرابط على أنه "${n.rfcHost}" بسبب \\ و @. أسلوب معروف لتمرير رابط خبيث على أنه موقع مألوف.',
-        points: UrlWeights.parserMismatch,
-      ));
+      f.add(
+        Finding(
+          code: 'parser_mismatch',
+          severity: Severity.danger,
+          title: 'الرابط يُقرأ بشكلين مختلفين',
+          detail:
+              'المتصفح هيذهب لـ "${n.host}"، لكن أدوات وفلاتر كثيرة ستقرأ الرابط على أنه "${n.rfcHost}" بسبب \\ و @. أسلوب معروف لتمرير رابط خبيث على أنه موقع مألوف.',
+          points: UrlWeights.parserMismatch,
+        ),
+      );
     } else if (n.backslashInAuthority) {
-      f.add(const Finding(
-        code: 'backslash_authority',
-        severity: Severity.warn,
-        title: 'شرطة معكوسة (\\) في عنوان الموقع',
-        detail:
-            'المتصفح يعتبر \\ مثل / فينهي اسم الدومين عندها، لكن أدوات أخرى تقرأ الرابط بشكل مختلف. أسلوب لإخفاء الوجهة الحقيقية.',
-        points: UrlWeights.backslash,
-      ));
+      f.add(
+        const Finding(
+          code: 'backslash_authority',
+          severity: Severity.warn,
+          title: 'شرطة معكوسة (\\) في عنوان الموقع',
+          detail:
+              'المتصفح يعتبر \\ مثل / فينهي اسم الدومين عندها، لكن أدوات أخرى تقرأ الرابط بشكل مختلف. أسلوب لإخفاء الوجهة الحقيقية.',
+          points: UrlWeights.backslash,
+        ),
+      );
     }
     if (n.spaceInAuthority) {
-      f.add(const Finding(
-        code: 'space_in_host',
-        severity: Severity.warn,
-        title: 'مسافات داخل اسم الدومين',
-        detail:
-            'اسم الدومين فيه مسافات (المتصفح كان هيرفضه). أزلناها لتحليل الدومين المقصود.',
-        points: UrlWeights.spaceInHost,
-      ));
+      f.add(
+        const Finding(
+          code: 'space_in_host',
+          severity: Severity.warn,
+          title: 'مسافات داخل اسم الدومين',
+          detail:
+              'اسم الدومين فيه مسافات (المتصفح كان هيرفضه). أزلناها لتحليل الدومين المقصود.',
+          points: UrlWeights.spaceInHost,
+        ),
+      );
     }
     if (n.defanged) {
-      f.add(const Finding(
-        code: 'defanged',
-        severity: Severity.info,
-        title: 'رابط مكتوب بصيغة محمية',
-        detail: 'الرابط مكتوب بشكل hxxp أو [.] لتعطيله. فكّيناه للتحليل. لا تفتحه بعد إعادة تفعيله إلا بعد التأكد.',
-      ));
+      f.add(
+        const Finding(
+          code: 'defanged',
+          severity: Severity.info,
+          title: 'رابط مكتوب بصيغة محمية',
+          detail:
+              'الرابط مكتوب بشكل hxxp أو [.] لتعطيله. فكّيناه للتحليل. لا تفتحه بعد إعادة تفعيله إلا بعد التأكد.',
+        ),
+      );
     }
   }
 
@@ -259,71 +283,87 @@ class UrlEvasion {
     if (ip == null) return;
 
     if (ip.isDocumentation) {
-      f.add(Finding(
-        code: 'ip_documentation',
-        severity: Severity.info,
-        title: 'عنوان IP مخصص للتوثيق والاختبارات',
-        detail:
-            'العنوان ${ip.canonical} من نطاق مخصص للأمثلة والتوثيق، وليس عنوان موقع عام. لا يُعد وجوده دليلًا على التصيّد.',
-      ));
+      f.add(
+        Finding(
+          code: 'ip_documentation',
+          severity: Severity.info,
+          title: 'عنوان IP مخصص للتوثيق والاختبارات',
+          detail:
+              'العنوان ${ip.canonical} من نطاق مخصص للأمثلة والتوثيق، وليس عنوان موقع عام. لا يُعد وجوده دليلًا على التصيّد.',
+        ),
+      );
       if (!ip.obfuscated) return;
     }
 
-    final localOrReserved = ip.isInternal || ip.isReserved || ip.isDocumentation;
+    final localOrReserved =
+        ip.isInternal || ip.isReserved || ip.isDocumentation;
     if (ip.obfuscated) {
-      f.add(Finding(
-        code: 'ip_obfuscated',
-        severity: Severity.danger,
-        title: 'عنوان IP مموّه',
-        detail:
-            '"${n.hostAsWritten}" هو في الحقيقة العنوان ${ip.canonical}، مكتوب بصيغة ${_radixText(ip)} لإخفاء إنه IP مباشر.',
-        points: UrlWeights.ipObfuscated,
-      ));
+      f.add(
+        Finding(
+          code: 'ip_obfuscated',
+          severity: Severity.danger,
+          title: 'عنوان IP مموّه',
+          detail:
+              '"${n.hostAsWritten}" هو في الحقيقة العنوان ${ip.canonical}، مكتوب بصيغة ${_radixText(ip)} لإخفاء إنه IP مباشر.',
+          points: UrlWeights.ipObfuscated,
+        ),
+      );
     } else if (localOrReserved) {
-      f.add(Finding(
-        code: 'ip_host',
-        severity: Severity.info,
-        title: 'الرابط يستخدم عنوان IP محليًا أو محجوزًا',
-        detail:
-            'العنوان ${ip.canonical} من نوع ${_kindText[ip.kind] ?? 'خاص/محجوز'}. استخدام عنوان IP مباشر لا يثبت التصيّد، وهذا العنوان ليس مضيفًا عامًا عاديًا.',
-        points: 0,
-      ));
+      f.add(
+        Finding(
+          code: 'ip_host',
+          severity: Severity.info,
+          title: 'الرابط يستخدم عنوان IP محليًا أو محجوزًا',
+          detail:
+              'العنوان ${ip.canonical} من نوع ${_kindText[ip.kind] ?? 'خاص/محجوز'}. استخدام عنوان IP مباشر لا يثبت التصيّد، وهذا العنوان ليس مضيفًا عامًا عاديًا.',
+          points: 0,
+        ),
+      );
     } else {
-      f.add(Finding(
-        code: 'ip_host',
-        severity: Severity.danger,
-        title: ip.form == IpForm.ipv6
-            ? 'الرابط يستخدم عنوان IPv6 مباشرًا'
-            : 'الرابط يستخدم عنوان IP مباشرًا',
-        detail: 'المواقع الحقيقية نادرًا ما تطلب بياناتك عبر عنوان IP عام مباشر (${ip.canonical}).',
-        points: UrlWeights.ipHost,
-      ));
+      f.add(
+        Finding(
+          code: 'ip_host',
+          severity: Severity.danger,
+          title: ip.form == IpForm.ipv6
+              ? 'الرابط يستخدم عنوان IPv6 مباشرًا'
+              : 'الرابط يستخدم عنوان IP مباشرًا',
+          detail:
+              'المواقع الحقيقية نادرًا ما تطلب بياناتك عبر عنوان IP عام مباشر (${ip.canonical}).',
+          points: UrlWeights.ipHost,
+        ),
+      );
     }
 
     if (ip.isInternal || ip.isReserved || ip.isDocumentation) {
       final what = _kindText[ip.kind] ?? 'عنوان غير مخصص للاستضافة العامة';
-      f.add(Finding(
-        code: 'ip_internal',
-        severity: Severity.warn,
-        title: ip.isInternal ? 'العنوان محلي أو خاص' : 'العنوان محجوز أو مخصص',
-        detail:
-            '${ip.canonical}: $what. لن يتصل التطبيق بهذا العنوان أثناء الفحص المتقدم.',
-        points: UrlWeights.ipInternal,
-      ));
+      f.add(
+        Finding(
+          code: 'ip_internal',
+          severity: Severity.warn,
+          title: ip.isInternal
+              ? 'العنوان محلي أو خاص'
+              : 'العنوان محجوز أو مخصص',
+          detail:
+              '${ip.canonical}: $what. لن يتصل التطبيق بهذا العنوان أثناء الفحص المتقدم.',
+          points: UrlWeights.ipInternal,
+        ),
+      );
     }
   }
 
   static void _userInfo(NormalizedUrl n, List<Finding> f) {
     if (n.userInfo.isEmpty && n.atCount == 0) return;
     final shown = n.userInfo.isEmpty ? '(فاضي)' : n.userInfo;
-    f.add(Finding(
-      code: 'userinfo_at',
-      severity: Severity.danger,
-      title: 'يحتوي على @ قبل الدومين',
-      detail:
-          'كل ما قبل علامة @ يتجاهله المتصفح. الرابط يعرض "$shown" لكن الوجهة الفعلية هي "${n.host}". المحتال يضع اسمًا مألوفًا قبل @ ليخدعك.',
-      points: UrlWeights.userInfo,
-    ));
+    f.add(
+      Finding(
+        code: 'userinfo_at',
+        severity: Severity.danger,
+        title: 'يحتوي على @ قبل الدومين',
+        detail:
+            'كل ما قبل علامة @ يتجاهله المتصفح. الرابط يعرض "$shown" لكن الوجهة الفعلية هي "${n.host}". المحتال يضع اسمًا مألوفًا قبل @ ليخدعك.',
+        points: UrlWeights.userInfo,
+      ),
+    );
     if (officialBrandOf(n.host) != null) return;
     final ui = n.userInfo.toLowerCase();
     Brand? hit;
@@ -345,14 +385,16 @@ class UrlEvasion {
       }
     }
     if (hit != null) {
-      f.add(Finding(
-        code: 'userinfo_brand',
-        severity: Severity.danger,
-        title: 'اسم ${hit.name} قبل @',
-        detail:
-            'الجزء قبل @ يذكر ${hit.name} ليوهمك أن الرابط تابع لها، لكن الموقع الحقيقي "${n.host}".',
-        points: UrlWeights.userInfoBrand,
-      ));
+      f.add(
+        Finding(
+          code: 'userinfo_brand',
+          severity: Severity.danger,
+          title: 'اسم ${hit.name} قبل @',
+          detail:
+              'الجزء قبل @ يذكر ${hit.name} ليوهمك أن الرابط تابع لها، لكن الموقع الحقيقي "${n.host}".',
+          points: UrlWeights.userInfoBrand,
+        ),
+      );
     }
   }
 
@@ -360,14 +402,16 @@ class UrlEvasion {
     if (n.ip != null || n.unicodeHost.isEmpty) return;
 
     if (n.compatFolded) {
-      f.add(Finding(
-        code: 'compat_chars',
-        severity: Severity.danger,
-        title: 'حروف مزخرفة في الدومين',
-        detail:
-            'الدومين مكتوب بحروف مزخرفة أو عريضة (مثل ｐａｙｐａｌ أو 𝐩𝐚𝐲𝐩𝐚𝐥) والمتصفح يحوّلها لحروف عادية: "${n.host}". هذا تمويه متعمد.',
-        points: UrlWeights.compatChars,
-      ));
+      f.add(
+        Finding(
+          code: 'compat_chars',
+          severity: Severity.danger,
+          title: 'حروف مزخرفة في الدومين',
+          detail:
+              'الدومين مكتوب بحروف مزخرفة أو عريضة (مثل ｐａｙｐａｌ أو 𝐩𝐚𝐲𝐩𝐚𝐥) والمتصفح يحوّلها لحروف عادية: "${n.host}". هذا تمويه متعمد.',
+          points: UrlWeights.compatChars,
+        ),
+      );
     }
 
     final labels = n.unicodeHost.split('.');
@@ -375,20 +419,25 @@ class UrlEvasion {
     final sepLook =
         n.separatorLookalike || scans.any((s) => s.separatorLookalikes > 0);
     if (sepLook) {
-      f.add(const Finding(
-        code: 'separator_lookalike',
-        severity: Severity.danger,
-        title: 'رمز يشبه فاصل الرابط في الدومين',
-        detail:
-            'الدومين فيه رمز شكله مثل / أو . أو @ لكنه حرف مختلف، لإيهامك أن الرابط ينتهي في مكان غير حقيقي.',
-        points: UrlWeights.separatorLookalike,
-      ));
+      f.add(
+        const Finding(
+          code: 'separator_lookalike',
+          severity: Severity.danger,
+          title: 'رمز يشبه فاصل الرابط في الدومين',
+          detail:
+              'الدومين فيه رمز شكله مثل / أو . أو @ لكنه حرف مختلف، لإيهامك أن الرابط ينتهي في مكان غير حقيقي.',
+          points: UrlWeights.separatorLookalike,
+        ),
+      );
     }
 
     final mixed = scans.any((s) => s.mixedScript);
-    final broadMixed = scans.any((s) => s.mixedUnicodeScripts && !s.mixedScript);
+    final broadMixed = scans.any(
+      (s) => s.mixedUnicodeScripts && !s.mixedScript,
+    );
     final whole = scans.any((s) => s.wholeLookalike);
-    final anyNonAscii = scans.any((s) => s.nonAscii > 0) || n.unicodeHost != n.host;
+    final anyNonAscii =
+        scans.any((s) => s.nonAscii > 0) || n.unicodeHost != n.host;
 
     Brand? lookBrand;
     if (n.skeletonHost != n.unicodeHost && officialBrandOf(n.host) == null) {
@@ -397,7 +446,9 @@ class UrlEvasion {
 
     final reasons = <String>[];
     if (mixed) {
-      reasons.add('يخلط حروفًا من أنظمة كتابة مختلفة (مثل لاتيني + سيريلي) تبدو متطابقة');
+      reasons.add(
+        'يخلط حروفًا من أنظمة كتابة مختلفة (مثل لاتيني + سيريلي) تبدو متطابقة',
+      );
     }
     if (whole) {
       reasons.add('كل حروفه غير اللاتينية لها شبيه لاتيني فيظهر كاسم عادي');
@@ -406,63 +457,78 @@ class UrlEvasion {
       reasons.add('يبدو مثل "${n.skeletonHost}" لكنه مكتوب بحروف مختلفة');
     }
     if (broadMixed && !mixed) {
-      f.add(const Finding(
-        code: 'mixed_unicode_scripts',
-        severity: Severity.info,
-        title: 'خلط أنظمة كتابة داخل اسم الدومين',
-        detail: 'اسم الدومين يجمع أكثر من نظام كتابة داخل الجزء نفسه. قد يكون ذلك مشروعًا في بعض اللغات، لكنه يستحق التأكد من شكل الاسم الأصلي ووجهته.',
-        points: 3,
-        family: kFamilyWeak,
-      ));
+      f.add(
+        const Finding(
+          code: 'mixed_unicode_scripts',
+          severity: Severity.info,
+          title: 'خلط أنظمة كتابة داخل اسم الدومين',
+          detail:
+              'اسم الدومين يجمع أكثر من نظام كتابة داخل الجزء نفسه. قد يكون ذلك مشروعًا في بعض اللغات، لكنه يستحق التأكد من شكل الاسم الأصلي ووجهته.',
+          points: 3,
+          family: kFamilyWeak,
+        ),
+      );
     }
     if (reasons.isNotEmpty) {
-      f.add(Finding(
-        code: 'homograph',
-        severity: Severity.danger,
-        title: 'دومين بحروف متشابهة (Homograph)',
-        detail: 'الدومين "${n.unicodeHost}" ${reasons.join('، و')}.',
-        points: UrlWeights.homograph,
-      ));
+      f.add(
+        Finding(
+          code: 'homograph',
+          severity: Severity.danger,
+          title: 'دومين بحروف متشابهة (Homograph)',
+          detail: 'الدومين "${n.unicodeHost}" ${reasons.join('، و')}.',
+          points: UrlWeights.homograph,
+        ),
+      );
     } else if (anyNonAscii && !n.badPunycode) {
-      f.add(Finding(
-        code: 'idn',
-        severity: Severity.info,
-        title: 'دومين بحروف دولية (IDN)',
-        detail:
-            'الدومين "${n.unicodeHost}" فيه حروف غير لاتينية. غالبًا سليم (مواقع بالعربية أو الصينية مثلًا)، لكن راجع الكتابة جيدًا.',
-        points: UrlWeights.idn,
-      ));
+      f.add(
+        Finding(
+          code: 'idn',
+          severity: Severity.info,
+          title: 'دومين بحروف دولية (IDN)',
+          detail:
+              'الدومين "${n.unicodeHost}" فيه حروف غير لاتينية. غالبًا سليم (مواقع بالعربية أو الصينية مثلًا)، لكن راجع الكتابة جيدًا.',
+          points: UrlWeights.idn,
+        ),
+      );
     }
     if (lookBrand != null) {
-      f.add(Finding(
-        code: 'official_lookalike',
-        severity: Severity.danger,
-        title: 'ينتحل الدومين الرسمي لـ ${lookBrand.name}',
-        detail:
-            '"${n.unicodeHost}" نسخة متشابهة الشكل من "${n.skeletonHost}" الرسمي، لكنها دومين مختلف تمامًا.',
-        points: UrlWeights.officialLookalike,
-      ));
+      f.add(
+        Finding(
+          code: 'official_lookalike',
+          severity: Severity.danger,
+          title: 'ينتحل الدومين الرسمي لـ ${lookBrand.name}',
+          detail:
+              '"${n.unicodeHost}" نسخة متشابهة الشكل من "${n.skeletonHost}" الرسمي، لكنها دومين مختلف تمامًا.',
+          points: UrlWeights.officialLookalike,
+        ),
+      );
     }
     if (n.badPunycode) {
-      f.add(const Finding(
-        code: 'bad_punycode',
-        severity: Severity.warn,
-        title: 'ترميز Punycode غير صالح',
-        detail: 'الدومين فيه جزء xn-- لا يمكن فكه. الدومينات السليمة لا تحتوي هذا.',
-        points: UrlWeights.badPunycode,
-      ));
+      f.add(
+        const Finding(
+          code: 'bad_punycode',
+          severity: Severity.warn,
+          title: 'ترميز Punycode غير صالح',
+          detail:
+              'الدومين فيه جزء xn-- لا يمكن فكه. الدومينات السليمة لا تحتوي هذا.',
+          points: UrlWeights.badPunycode,
+        ),
+      );
     }
   }
 
   static void _invalid(NormalizedUrl n, List<Finding> f) {
     if (n.valid || n.dangerousScheme.isNotEmpty || n.errors.isEmpty) return;
     final why = n.errors.map((e) => _errorText[e] ?? e).toSet().join('، ');
-    f.add(Finding(
-      code: 'invalid_url',
-      severity: Severity.warn,
-      title: 'شكل الرابط غير صالح',
-      detail: 'السبب: $why. الرابط بهذا الشكل لن يفتحه المتصفح كما هو، وغالبًا هو مكتوب بشكل مقصود أو مكسور.',
-      points: UrlWeights.invalidUrl,
-    ));
+    f.add(
+      Finding(
+        code: 'invalid_url',
+        severity: Severity.warn,
+        title: 'شكل الرابط غير صالح',
+        detail:
+            'السبب: $why. الرابط بهذا الشكل لن يفتحه المتصفح كما هو، وغالبًا هو مكتوب بشكل مقصود أو مكسور.',
+        points: UrlWeights.invalidUrl,
+      ),
+    );
   }
 }

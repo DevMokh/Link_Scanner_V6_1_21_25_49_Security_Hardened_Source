@@ -83,7 +83,10 @@ class IntelTile extends StatelessWidget {
             Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(color: alpha(c, 0.10), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: alpha(c, 0.10),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Icon(_icon, color: c, size: 19),
             ),
             const SizedBox(width: 10),
@@ -93,18 +96,38 @@ class IntelTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(result.source, style: const TextStyle(color: C.textPrimary, fontWeight: FontWeight.w800, fontSize: 12.5))),
+                      Expanded(
+                        child: Text(
+                          result.source,
+                          style: const TextStyle(
+                            color: C.textPrimary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
                       const SizedBox(width: 7),
                       StatusBadge(label: _statusLabel, color: c, dot: false),
                     ],
                   ),
                   const SizedBox(height: 5),
-                  Text(result.message, style: const TextStyle(color: C.textSecondary, fontSize: 11.5, height: 1.4)),
+                  Text(
+                    result.message,
+                    style: const TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 11.5,
+                      height: 1.4,
+                    ),
+                  ),
                   if (result.fromCache && result.checkedAt != null) ...[
                     const SizedBox(height: 5),
                     Text(
                       'نتيجة محفوظة محليًا • آخر تحقق ${_formatCheckedAt(result.checkedAt!)}',
-                      style: const TextStyle(color: C.muted, fontSize: 10, height: 1.3),
+                      style: const TextStyle(
+                        color: C.muted,
+                        fontSize: 10,
+                        height: 1.3,
+                      ),
                     ),
                   ],
                 ],
@@ -115,7 +138,6 @@ class IntelTile extends StatelessWidget {
       ),
     );
   }
-
 }
 
 /// سلسلة التحويلات

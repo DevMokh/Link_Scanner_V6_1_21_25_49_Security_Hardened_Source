@@ -9,10 +9,7 @@ void main() {
       );
       expect(result.valid, isTrue);
       expect(result.removed, containsAll(<String>['utm_source', 'fbclid']));
-      expect(
-        result.cleaned,
-        'https://example.com/path?keep=a%2Fb#section',
-      );
+      expect(result.cleaned, 'https://example.com/path?keep=a%2Fb#section');
     });
 
     test('لا يحذف المعامل العام ref لأنه قد يحمل معنى وظيفيًا', () {
@@ -65,7 +62,9 @@ void main() {
     });
 
     test('يقبل دومينًا معروفًا بدون scheme ويحافظ على شكل الخرج', () {
-      final result = UrlCleaner.clean('example.com/path?utm_source=mail&keep=1');
+      final result = UrlCleaner.clean(
+        'example.com/path?utm_source=mail&keep=1',
+      );
       expect(result.valid, isTrue);
       expect(result.removed, <String>['utm_source']);
       expect(result.cleaned, 'example.com/path?keep=1');

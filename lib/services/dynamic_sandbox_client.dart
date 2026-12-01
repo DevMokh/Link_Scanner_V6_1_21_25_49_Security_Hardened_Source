@@ -48,7 +48,9 @@ class DynamicSandboxReport {
     final analysisStatus = json['analysis_status'];
     if (json['schema_version'] != '1' ||
         (analysisStatus != 'completed' && analysisStatus != 'partial')) {
-      throw const FormatException('Unsupported or incomplete sandbox response.');
+      throw const FormatException(
+        'Unsupported or incomplete sandbox response.',
+      );
     }
     final rawFindings = json['findings'];
     final findings = <Finding>[];
@@ -59,18 +61,24 @@ class DynamicSandboxReport {
         final title = _bounded(map['title'], 180);
         final detail = _bounded(map['detail'], 900);
         if (title.isEmpty) continue;
-        findings.add(Finding(
-          code: _bounded(map['code'], 80),
-          severity: _severity(map['severity']),
-          title: title,
-          detail: detail,
-          points: _intInRange(map['points'], 0, 35),
-        ));
+        findings.add(
+          Finding(
+            code: _bounded(map['code'], 80),
+            severity: _severity(map['severity']),
+            title: title,
+            detail: detail,
+            points: _intInRange(map['points'], 0, 35),
+          ),
+        );
       }
     }
     final rawChain = json['redirect_chain'];
     final chain = rawChain is List
-        ? rawChain.whereType<String>().take(12).map((v) => _bounded(v, 2048)).toList(growable: false)
+        ? rawChain
+              .whereType<String>()
+              .take(12)
+              .map((v) => _bounded(v, 2048))
+              .toList(growable: false)
         : const <String>[];
     final signals = json['signals'] is Map
         ? Map<String, dynamic>.from(json['signals'] as Map)
@@ -154,7 +162,10 @@ class DynamicSandboxClient {
         );
       }
       if (token.trim().length < 32) {
-        return DynamicSandboxReport.failure(targetUrl, 'مفتاح خدمة Chromium غير مضبوط أو قصير.');
+        return DynamicSandboxReport.failure(
+          targetUrl,
+          'مفتاح خدمة Chromium غير مضبوط أو قصير.',
+        );
       }
 
       client = HttpClient()
@@ -168,14 +179,19 @@ class DynamicSandboxClient {
       request.followRedirects = false;
       request.headers.contentType = ContentType.json;
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer ${token.trim()}');
+      request.headers.set(
+        HttpHeaders.authorizationHeader,
+        'Bearer ${token.trim()}',
+      );
       request.write(jsonEncode(<String, Object>{'url': targetUrl}));
 
       final response = await request.close().timeout(_timeout);
       final bytes = <int>[];
       await for (final chunk in response.timeout(_timeout)) {
         if (bytes.length + chunk.length > _maxResponseBytes) {
-          throw const FormatException('Sandbox response exceeded the 256 KB limit.');
+          throw const FormatException(
+            'Sandbox response exceeded the 256 KB limit.',
+          );
         }
         bytes.addAll(chunk);
       }
@@ -187,16 +203,32 @@ class DynamicSandboxClient {
         );
       }
       final decoded = jsonDecode(body);
-      if (decoded is! Map) throw const FormatException('Invalid sandbox response.');
-      return DynamicSandboxReport.fromJson(targetUrl, Map<String, dynamic>.from(decoded));
+      if (decoded is! Map)
+        throw const FormatException('Invalid sandbox response.');
+      return DynamicSandboxReport.fromJson(
+        targetUrl,
+        Map<String, dynamic>.from(decoded),
+      );
     } on TimeoutException {
-      return DynamicSandboxReport.failure(targetUrl, 'انتهت مهلة الاتصال بخدمة Chromium المعزولة.');
+      return DynamicSandboxReport.failure(
+        targetUrl,
+        'انتهت مهلة الاتصال بخدمة Chromium المعزولة.',
+      );
     } on SocketException {
-      return DynamicSandboxReport.failure(targetUrl, 'تعذر الاتصال بخدمة Chromium المعزولة.');
+      return DynamicSandboxReport.failure(
+        targetUrl,
+        'تعذر الاتصال بخدمة Chromium المعزولة.',
+      );
     } on FormatException catch (e) {
-      return DynamicSandboxReport.failure(targetUrl, 'استجابة خدمة Chromium غير صالحة: ${e.message}');
+      return DynamicSandboxReport.failure(
+        targetUrl,
+        'استجابة خدمة Chromium غير صالحة: ${e.message}',
+      );
     } catch (_) {
-      return DynamicSandboxReport.failure(targetUrl, 'تعذر تنفيذ التحليل الديناميكي في الخدمة المعزولة.');
+      return DynamicSandboxReport.failure(
+        targetUrl,
+        'تعذر تنفيذ التحليل الديناميكي في الخدمة المعزولة.',
+      );
     } finally {
       client?.close(force: true);
     }

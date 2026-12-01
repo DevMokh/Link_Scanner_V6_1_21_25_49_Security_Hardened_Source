@@ -194,7 +194,9 @@ class CyberButton extends StatelessWidget {
             colors: <Color>[C.accentPrimary, C.accentDeep],
           ),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: enabled ? glow(C.accentPrimary, opacity: 0.28, blur: 20) : null,
+          boxShadow: enabled
+              ? glow(C.accentPrimary, opacity: 0.28, blur: 20)
+              : null,
         ),
         child: Material(
           color: Colors.transparent,
@@ -250,11 +252,11 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CyberButton(
-        label: label,
-        icon: icon,
-        onPressed: onPressed,
-        height: height,
-      );
+    label: label,
+    icon: icon,
+    onPressed: onPressed,
+    height: height,
+  );
 }
 
 /// Legacy panel API, now rendered with the shared frosted-glass treatment.
@@ -272,11 +274,11 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassCard(
-        padding: padding,
-        borderColor: borderColor,
-        radius: 18,
-        child: child,
-      );
+    padding: padding,
+    borderColor: borderColor,
+    radius: 18,
+    child: child,
+  );
 }
 
 class SectionTitle extends StatelessWidget {
@@ -321,9 +323,9 @@ class SectionTitle extends StatelessWidget {
 
 InputDecoration fieldDecoration({String? hint, Widget? suffix}) {
   OutlineInputBorder border(Color c) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: c),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: c),
+  );
   return InputDecoration(
     hintText: hint,
     hintStyle: const TextStyle(color: C.textSecondary, fontSize: 13),
@@ -344,20 +346,20 @@ void toast(BuildContext context, String message) {
 }
 
 ButtonStyle outlineButtonStyle() => OutlinedButton.styleFrom(
-      foregroundColor: C.textPrimary,
-      side: BorderSide(color: alpha(C.borderGlass, 0.9)),
-      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 15),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-    );
+  foregroundColor: C.textPrimary,
+  side: BorderSide(color: alpha(C.borderGlass, 0.9)),
+  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 15),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+);
 
 ButtonStyle filledButtonStyle() => FilledButton.styleFrom(
-      backgroundColor: C.accentPrimary,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-    );
+  backgroundColor: C.accentPrimary,
+  foregroundColor: Colors.white,
+  elevation: 0,
+  padding: const EdgeInsets.symmetric(vertical: 14),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+);
 
 /// Retained for older screens; now a soft indigo/cyan ambient field, not a hacker grid.
 class CyberGrid extends StatelessWidget {
@@ -367,10 +369,8 @@ class CyberGrid extends StatelessWidget {
   final double opacity;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _CyberGridPainter(opacity),
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _CyberGridPainter(opacity), child: child);
 }
 
 class _CyberGridPainter extends CustomPainter {
@@ -384,14 +384,20 @@ class _CyberGridPainter extends CustomPainter {
       ..shader = RadialGradient(
         center: const Alignment(0.75, -0.9),
         radius: 1.1,
-        colors: <Color>[alpha(C.accentPrimary, opacity * 0.25), Colors.transparent],
+        colors: <Color>[
+          alpha(C.accentPrimary, opacity * 0.25),
+          Colors.transparent,
+        ],
       ).createShader(rect);
     canvas.drawRect(rect, paint);
     final secondary = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.9, 0.8),
         radius: 0.9,
-        colors: <Color>[alpha(C.statusCyan, opacity * 0.12), Colors.transparent],
+        colors: <Color>[
+          alpha(C.statusCyan, opacity * 0.12),
+          Colors.transparent,
+        ],
       ).createShader(rect);
     canvas.drawRect(rect, secondary);
   }

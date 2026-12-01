@@ -60,7 +60,10 @@ void main() {
     final now = DateTime(2026, 6, 1, 12, 0);
 
     test('أقل من دقيقة', () {
-      expect(agoText(now.subtract(const Duration(seconds: 20)), now: now), 'الآن');
+      expect(
+        agoText(now.subtract(const Duration(seconds: 20)), now: now),
+        'الآن',
+      );
     });
 
     test('دقائق وساعات وأيام', () {

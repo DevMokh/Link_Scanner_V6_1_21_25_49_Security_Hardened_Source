@@ -142,5 +142,7 @@ class _GaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GaugePainter old) =>
-      old.value != value || old.color != color || old.fallbackColor != fallbackColor;
+      old.value != value ||
+      old.color != color ||
+      old.fallbackColor != fallbackColor;
 }

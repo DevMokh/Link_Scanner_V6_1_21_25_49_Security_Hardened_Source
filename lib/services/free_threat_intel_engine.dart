@@ -18,7 +18,8 @@ class FreeThreatIntelEngine {
       return IntelResult(
         source: source,
         status: IntelStatus.error,
-        message: 'تعذر الاتصال بالمصدر؛ بقية فحوص التطبيق تستمر ولا يعني ذلك أن الرابط آمن.',
+        message:
+            'تعذر الاتصال بالمصدر؛ بقية فحوص التطبيق تستمر ولا يعني ذلك أن الرابط آمن.',
       );
     }
   }
@@ -33,39 +34,58 @@ class FreeThreatIntelEngine {
     final requests = <Future<IntelResult>>[];
 
     if (skipDomainAge) {
-      requests.add(Future<IntelResult>.value(const IntelResult(
-        source: 'عمر الدومين (RDAP)',
-        status: IntelStatus.skipped,
-        message: 'لا ينطبق على عنوان IP أو رابط مختصر.',
-      )));
+      requests.add(
+        Future<IntelResult>.value(
+          const IntelResult(
+            source: 'عمر الدومين (RDAP)',
+            status: IntelStatus.skipped,
+            message: 'لا ينطبق على عنوان IP أو رابط مختصر.',
+          ),
+        ),
+      );
     } else {
-      requests.add(_isolate('عمر الدومين (RDAP)', () => cache.lookup(
-        sourceId: 'rdap',
-        target: domain,
-        cleanTtl: const Duration(hours: 24),
-        hitTtl: const Duration(hours: 1),
-        fetch: () => OnlineIntel.rdap(domain),
-      )));
+      requests.add(
+        _isolate(
+          'عمر الدومين (RDAP)',
+          () => cache.lookup(
+            sourceId: 'rdap',
+            target: domain,
+            cleanTtl: const Duration(hours: 24),
+            hitTtl: const Duration(hours: 1),
+            fetch: () => OnlineIntel.rdap(domain),
+          ),
+        ),
+      );
     }
 
     // PhishTank is a free community lookup. The caller reaches this class only
     // after the user has accepted the advanced online-scan consent dialog.
-    requests.add(_isolate('PhishTank', () => cache.lookup(
-      sourceId: 'phishtank',
-      target: url,
-      cleanTtl: const Duration(minutes: 15),
-      hitTtl: const Duration(hours: 6),
-      fetch: () => OnlineIntel.phishTank(url),
-    )));
+    requests.add(
+      _isolate(
+        'PhishTank',
+        () => cache.lookup(
+          sourceId: 'phishtank',
+          target: url,
+          cleanTtl: const Duration(minutes: 15),
+          hitTtl: const Duration(hours: 6),
+          fetch: () => OnlineIntel.phishTank(url),
+        ),
+      ),
+    );
 
     // Firestore receives only a SHA-256 URL fingerprint, never the raw URL.
-    requests.add(_isolate('قاعدة التهديدات (Firestore)', () => cache.lookup(
-      sourceId: 'firestore_threats_v1',
-      target: url,
-      cleanTtl: const Duration(minutes: 10),
-      hitTtl: const Duration(hours: 2),
-      fetch: () => FirestoreThreatLookup.inspect(url),
-    )));
+    requests.add(
+      _isolate(
+        'قاعدة التهديدات (Firestore)',
+        () => cache.lookup(
+          sourceId: 'firestore_threats_v1',
+          target: url,
+          cleanTtl: const Duration(minutes: 10),
+          hitTtl: const Duration(hours: 2),
+          fetch: () => FirestoreThreatLookup.inspect(url),
+        ),
+      ),
+    );
 
     // Future.wait preserves source order; each future is isolated separately.
     return Future.wait<IntelResult>(requests);

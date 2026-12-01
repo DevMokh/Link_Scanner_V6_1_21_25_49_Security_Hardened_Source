@@ -8,7 +8,12 @@ void main() {
   group('BatchInput.parse', () {
     test('روابط عادية مفصولة بمسافات وفواصل (عربية وإنجليزية)', () {
       final p = BatchInput.parse('https://a.com/x, www.b.com ; c.org،d.eg');
-      expect(p.links, <String>['https://a.com/x', 'www.b.com', 'c.org', 'd.eg']);
+      expect(p.links, <String>[
+        'https://a.com/x',
+        'www.b.com',
+        'c.org',
+        'd.eg',
+      ]);
       expect(p.unrecognized, isEmpty);
       expect(p.overflow, 0);
     });
@@ -19,7 +24,9 @@ void main() {
     });
 
     test('اسم موقع قبل @ (paypal.com@evil.com) = رابط مش إيميل', () {
-      expect(BatchInput.parse('paypal.com@evil.com').links, <String>['paypal.com@evil.com']);
+      expect(BatchInput.parse('paypal.com@evil.com').links, <String>[
+        'paypal.com@evil.com',
+      ]);
       expect(BatchInput.isEmail('paypal.com@evil.com'), isFalse);
     });
 
@@ -27,20 +34,21 @@ void main() {
       final parsed = BatchInput.parse(
         'javascript:alert(1)\ndata:text/html;charset=utf-8,test\nhttps://\nhttp://',
       );
-      expect(
-        parsed.links,
-        <String>[
-          'javascript:alert(1)',
-          'data:text/html;charset=utf-8,test',
-          'https://',
-          'http://',
-        ],
-      );
+      expect(parsed.links, <String>[
+        'javascript:alert(1)',
+        'data:text/html;charset=utf-8,test',
+        'https://',
+        'http://',
+      ]);
       expect(parsed.unrecognized, isEmpty);
     });
 
     test('إيميل حقيقي بيتتجاهل (مش رابط)', () {
-      for (final e in <String>['ahmed@gmail.com', 'john.smith@example.com', 'a_b-c@mail.example.org']) {
+      for (final e in <String>[
+        'ahmed@gmail.com',
+        'john.smith@example.com',
+        'a_b-c@mail.example.org',
+      ]) {
         final p = BatchInput.parse(e);
         expect(p.links, isEmpty, reason: e);
         expect(p.unrecognized, isEmpty, reason: e);
@@ -48,7 +56,9 @@ void main() {
     });
 
     test('مضيف رقمي (hex أو عشري كبير) بمسار', () {
-      expect(BatchInput.parse('0x7f000001/login').links, <String>['0x7f000001/login']);
+      expect(BatchInput.parse('0x7f000001/login').links, <String>[
+        '0x7f000001/login',
+      ]);
       expect(BatchInput.parse('3232235777/x').links, <String>['3232235777/x']);
     });
 
@@ -65,11 +75,14 @@ void main() {
       expect(p.unrecognized, isEmpty);
     });
 
-    test('نص فيه / أو \\ ومش متعرف عليه كرابط: بيظهر "غير مفحوص" بدل ما يختفي', () {
-      final p = BatchInput.parse('foo/bar C:\\\\Windows\\\\x hello');
-      expect(p.links, isEmpty);
-      expect(p.unrecognized, <String>['foo/bar', 'C:\\\\Windows\\\\x']);
-    });
+    test(
+      'نص فيه / أو \\ ومش متعرف عليه كرابط: بيظهر "غير مفحوص" بدل ما يختفي',
+      () {
+        final p = BatchInput.parse('foo/bar C:\\\\Windows\\\\x hello');
+        expect(p.links, isEmpty);
+        expect(p.unrecognized, <String>['foo/bar', 'C:\\\\Windows\\\\x']);
+      },
+    );
 
     test('علامات ترقيم حوالين الرابط بتتشال', () {
       final p = BatchInput.parse('(https://a.com/x). "www.b.com",');
@@ -89,7 +102,8 @@ void main() {
     });
 
     test('الأقواس المتوازنة جوّا الرابط ما بتتقطعش (ويكيبيديا)', () {
-      const wiki = 'https://en.wikipedia.org/wiki/Python_(programming_language)';
+      const wiki =
+          'https://en.wikipedia.org/wiki/Python_(programming_language)';
       expect(BatchInput.parse(wiki).links, <String>[wiki]);
       // نقطة بعد الرابط، أو رابط بين أقواس في جملة.
       expect(BatchInput.parse('$wiki.').links, <String>[wiki]);
@@ -98,18 +112,15 @@ void main() {
     });
 
     test('قوس قفل زيادة (من جملة) بيتشال، والمتوازن بيفضل', () {
-      expect(
-        BatchInput.parse('(https://a.com/x)').links,
-        <String>['https://a.com/x'],
-      );
-      expect(
-        BatchInput.parse('[https://a.com/x]').links,
-        <String>['https://a.com/x'],
-      );
-      expect(
-        BatchInput.parse('https://a.com/p(1)').links,
-        <String>['https://a.com/p(1)'],
-      );
+      expect(BatchInput.parse('(https://a.com/x)').links, <String>[
+        'https://a.com/x',
+      ]);
+      expect(BatchInput.parse('[https://a.com/x]').links, <String>[
+        'https://a.com/x',
+      ]);
+      expect(BatchInput.parse('https://a.com/p(1)').links, <String>[
+        'https://a.com/p(1)',
+      ]);
     });
 
     test('الدفعة المكونة من 40 رابطًا لا تُقص عند الحد الافتراضي', () {
