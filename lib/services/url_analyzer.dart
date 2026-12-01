@@ -489,8 +489,15 @@ class UrlAnalyzer {
     var publicSuffix = '';
     var pslListed = true;
     if (!isIp) {
-      final m = PublicSuffixList.instance
-          .lookup(n.unicodeHost.isEmpty ? host : n.unicodeHost);
+      // استخدم نفس مسار فك IDN المستخدم في registrableDomain؛ الاعتماد على
+      // unicodeHost وحده قد يجعل عدد أجزاء المضيف غير متطابق مع host بعد التطبيع.
+      final lookupHost = host
+          .split('.')
+          .map((label) => label.startsWith('xn--')
+              ? (UrlNormalizer.decodePunycode(label.substring(4)) ?? label)
+              : label)
+          .join('.');
+      final m = PublicSuffixList.instance.lookup(lookupHost);
       if (m != null && m.labels.length == labels.length) {
         publicSuffix =
             labels.sublist(labels.length - m.suffixLength).join('.');
@@ -501,8 +508,12 @@ class UrlAnalyzer {
         pslListed = m.listed;
       }
     }
-    // لو المضيف نفسه لاحقة عامة (github.io) بنعتبره هو الدومين للمقارنات.
-    final domain = isIp ? host : (registrable.isEmpty ? host : registrable);
+    // استخدم الدومين المسجّل المحسوب من PSL؛ لو المضيف نفسه لاحقة عامة
+    // (مثل github.io) نحتفظ بالمضيف كما هو للمقارنات.
+    final domain = isIp
+        ? host
+        : (registrable.isEmpty ? registrableDomain(host) : registrable);
+
 
     final Brand? exact = isIp ? null : _officialOf(host);
     final Brand? regionalBrand =
