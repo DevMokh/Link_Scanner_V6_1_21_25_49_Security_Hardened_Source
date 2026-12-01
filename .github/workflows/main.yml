@@ -170,9 +170,22 @@ jobs:
           chmod 600 test/fixtures/test_key.pem
           openssl x509 -in test/fixtures/test_cert.pem -noout -checkhost localhost
 
-      # إلزامي: أي اختبار بيفشل = فشل الـ job.
+      # إلزامي: أي اختبار بيفشل = فشل الـ job. نحفظ المخرجات حتى لو فشلت
+      # خطوة الاختبار، لتسهيل تحديد الاختبار والـ stack trace من الهاتف.
       - name: Run tests
-        run: flutter test --reporter expanded
+        run: |
+          set -o pipefail
+          mkdir -p build
+          flutter test --reporter expanded 2>&1 | tee build/flutter-test.log
+
+      - name: Upload Flutter test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flutter-test-diagnostics
+          path: build/flutter-test.log
+          if-no-files-found: warn
+          retention-days: 7
 
       # Repeatable offline quality/performance snapshot; informational only.
       # The synthetic metrics are not production accuracy claims and do not gate APK builds.
