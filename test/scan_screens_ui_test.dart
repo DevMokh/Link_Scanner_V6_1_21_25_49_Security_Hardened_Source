@@ -5,7 +5,6 @@ import 'package:cobra_shield/screens/message_scan_screen.dart';
 import 'package:cobra_shield/services/history_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(Widget child) {
   // These tests assert content and callbacks, not animation timing.
@@ -36,9 +35,8 @@ HistoryItem _item(int id, String title, Verdict verdict) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    await HistoryStore.instance.clear();
+  setUp(() {
+    HistoryStore.instance.replaceItemsForTest(<HistoryItem>[]);
   });
 
   testWidgets('message scan clearly states that message text stays local', (
@@ -73,15 +71,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await HistoryStore.instance.add(
+    HistoryStore.instance.replaceItemsForTest(<HistoryItem>[
       _item(1, 'partial.example', Verdict.partialScan),
-    );
-    await HistoryStore.instance.add(
       _item(2, 'failed.example', Verdict.analysisFailed),
-    );
-    await HistoryStore.instance.add(
       _item(3, 'clear.example', Verdict.noIndicators),
-    );
+    ]);
 
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
     await tester.pump(const Duration(milliseconds: 300));
