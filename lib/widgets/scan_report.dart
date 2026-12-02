@@ -44,8 +44,8 @@ class ScanSummaryCard extends StatelessWidget {
     final showGauge = result.hasScore;
     return GlassCard(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-      borderColor: alpha(color, 0.52),
-      radius: 24,
+      borderColor: alpha(color, 0.34),
+      radius: 22,
       child: Column(
         children: [
           if (heading != null)
@@ -70,12 +70,11 @@ class ScanSummaryCard extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
-              color: alpha(color, 0.15),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: alpha(color, 0.55)),
-              boxShadow: glow(color, opacity: 0.25, blur: 14),
+              color: alpha(color, 0.10),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: alpha(color, 0.34), width: 0.8),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -152,14 +151,14 @@ class FindingTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(13),
         child: Container(
-          color: alpha(C.surface2, 0.72),
+          color: alpha(C.surfaceRaised, 0.78),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(width: 4, color: c),
+                Container(width: 3, color: c),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -773,7 +772,7 @@ class _ExpandableReportSection extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 9),
     decoration: BoxDecoration(
       color: alpha(C.surface2, .72),
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(14),
       border: Border.all(color: alpha(section.color, .3)),
     ),
     child: Theme(
