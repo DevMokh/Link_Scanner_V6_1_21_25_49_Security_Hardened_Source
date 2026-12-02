@@ -4,7 +4,7 @@ import '../core/models.dart';
 import '../core/theme.dart';
 import 'common.dart';
 
-/// ملخص إحصائي بسيط لكل الفحوصات المحفوظة على الجهاز.
+/// ملخص السجل الحقيقي: لا يعرض أرقامًا عامة أو نتائج افتراضية.
 class StatsCard extends StatelessWidget {
   const StatsCard({super.key, required this.items});
 
@@ -46,93 +46,136 @@ class StatsCard extends StatelessWidget {
         msgs++;
       }
     }
-    final total = items.length;
-    final blocked = high + mid;
 
-    Widget bar(Color c, int n) {
-      if (n == 0) return const SizedBox.shrink();
+    final total = items.length;
+    final flagged = high + mid;
+
+    Widget segment(Color color, int count) {
+      if (count == 0) return const SizedBox.shrink();
       return Expanded(
-        flex: n,
-        child: Container(height: 8, color: c),
+        flex: count,
+        child: Container(height: 9, color: color),
       );
     }
 
-    Widget stat(String label, int n, Color c) {
-      return Expanded(
-        child: Column(
+    Widget stat(String label, int count, Color color, IconData icon) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+        decoration: BoxDecoration(
+          color: alpha(color, 0.07),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: alpha(color, 0.20)),
+        ),
+        child: Row(
           children: [
-            Text(
-              '$n',
-              style: TextStyle(
-                color: c,
-                fontWeight: FontWeight.w900,
-                fontSize: 23,
+            Icon(icon, color: color, size: 17),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: C.textSecondary, fontSize: 10, fontWeight: FontWeight.w700),
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: const TextStyle(
-                color: C.muted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
+            MonospaceText(
+              '$count',
+              color: color,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
             ),
           ],
         ),
       );
     }
 
-    return Panel(
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      radius: 22,
+      borderColor: alpha(C.accentPrimary, 0.25),
+      gradient: const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: <Color>[Color(0xFF19283D), Color(0xFF132132)],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.shield_moon_rounded, color: C.accent, size: 22),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  blocked == 0
-                      ? (incomplete == 0
-                            ? 'فحصت $total - لا مؤشرات واضحة'
-                            : 'نتائج بلا مؤشرات: $low - غير مكتمل: $incomplete')
-                      : 'كشفت $blocked نتيجة مريبة من أصل $total',
-                  style: const TextStyle(
-                    color: C.text,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14.5,
-                  ),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: alpha(C.accentPrimary, 0.14),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.27)),
                 ),
+                child: const Icon(Icons.query_stats_rounded, color: C.accentPrimary, size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'مؤشرات السجل',
+                      style: TextStyle(color: C.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'ملخص الفحوصات المحفوظة على هذا الجهاز',
+                      style: TextStyle(color: C.textSecondary, fontSize: 9.5, height: 1.35),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  MonospaceText('$total', color: C.textPrimary, fontSize: 22, fontWeight: FontWeight.w900),
+                  const Text('TOTAL', style: TextStyle(color: C.textSecondary, fontSize: 7.5, fontWeight: FontWeight.w800, letterSpacing: 0.7)),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(8),
             child: Row(
               children: [
-                bar(C.green, low),
-                bar(C.amber, mid),
-                bar(C.red, high),
-                bar(C.muted, incomplete),
+                segment(C.statusSafe, low),
+                segment(C.statusWarning, mid),
+                segment(C.statusDanger, high),
+                segment(C.textSecondary, incomplete),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          Row(
+          const SizedBox(height: 12),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 2.7,
             children: [
-              stat('لا مؤشرات', low, C.green),
-              stat('مشبوه', mid, C.amber),
-              stat('خطير', high, C.red),
-              stat('غير مكتمل', incomplete, C.muted),
+              stat('دون مؤشرات', low, C.statusSafe, Icons.shield_outlined),
+              stat('مشبوه', mid, C.statusWarning, Icons.warning_amber_rounded),
+              stat('خطير / مؤكد', high, C.statusDanger, Icons.gpp_bad_rounded),
+              stat('غير مكتمل', incomplete, C.textSecondary, Icons.pending_actions_rounded),
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            'روابط: $urls - رسائل: $msgs',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: C.muted, fontSize: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('روابط $urls', style: const TextStyle(color: C.statusCyan, fontSize: 10, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 14),
+              Text('رسائل $msgs', style: const TextStyle(color: C.textSecondary, fontSize: 10, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 14),
+              Text('مريبة أو خطيرة $flagged', style: const TextStyle(color: C.statusWarning, fontSize: 10, fontWeight: FontWeight.w700)),
+            ],
           ),
         ],
       ),
