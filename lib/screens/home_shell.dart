@@ -221,7 +221,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     width: 34,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: selected ? alpha(C.accent, 0.16) : Colors.transparent,
+                      color: selected
+                          ? alpha(C.accent, 0.16)
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Icon(
