@@ -258,7 +258,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                   },
                   style: outlineButtonStyle(),
                   icon: const Icon(Icons.image_search_rounded, size: 17),
-                  label: const Text('فحص صورة', style: TextStyle(fontSize: 10.5)),
+                  label: const Text('افحص من صورة أو لقطة شاشة', style: TextStyle(fontSize: 10.5)),
                 ),
               ),
             ],
