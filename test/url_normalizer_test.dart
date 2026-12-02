@@ -357,10 +357,12 @@ void main() {
       expect(UrlNormalizer.parseIpv6('0:0:0:0:0:0:0:0')!.kind, 'unspecified');
       expect(UrlNormalizer.parseIpv6('0::')!.kind, 'unspecified');
     });
-    test('IPv4 عام مضمّن في mapped/NAT64/6to4 يفضل عام (مش محلي)', () {
+    test('IPv4 العام المضمّن يتبع سياسة العناوين الانتقالية المحظورة', () {
       expect(UrlNormalizer.parseIpv6('::ffff:808:808')!.kind, 'public');
       expect(UrlNormalizer.parseIpv6('64:ff9b::808:808')!.kind, 'public');
-      expect(UrlNormalizer.parseIpv6('2002:808:808::')!.kind, 'public');
+      // The entire deprecated 6to4 prefix is denied by NetGuard and the
+      // Chromium sandbox, even if its embedded IPv4 address is public.
+      expect(UrlNormalizer.parseIpv6('2002:808:808::')!.kind, 'reserved');
       expect(UrlNormalizer.parseIpv6('2606:4700::1111')!.kind, 'public');
     });
     test('غير صالح', () {
