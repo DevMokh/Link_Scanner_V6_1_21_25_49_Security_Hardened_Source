@@ -178,8 +178,8 @@ ThemeData buildTheme() {
     outlineVariant: alpha(C.borderGlass, 0.72),
   );
 
-  // Cairo is the intended Arabic face. The fallback keeps rendering reliable on
-  // installations where the Cairo font asset has not yet been bundled.
+  // Cairo is bundled as a local variable font through pubspec.yaml, so Arabic
+  // typography remains consistent offline and across supported devices.
   final textTheme = ThemeData.dark().textTheme.apply(
     bodyColor: C.textPrimary,
     displayColor: C.textPrimary,
