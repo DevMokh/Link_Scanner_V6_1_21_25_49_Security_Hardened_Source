@@ -61,6 +61,9 @@ jobs:
           channel: stable
 
       # Cairo variable font is pinned to an official Google Fonts commit and verified by Git blob SHA.
+      - name: Resolve package language version before formatting
+        run: flutter pub get --enforce-lockfile
+
       - name: Bundle licensed Cairo Arabic font
         run: |
           set -euo pipefail
