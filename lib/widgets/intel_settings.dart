@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/build_flags.dart';
 import '../core/theme.dart';
 import '../services/settings_store.dart';
 import 'common.dart';
 
-// Hidden in public builds. Enable only for internal developer builds.
-const bool _showChromiumAdminSettings = bool.fromEnvironment(
-  'ENABLE_CHROMIUM_ADMIN_SETTINGS',
-  defaultValue: false,
-);
 
 /// إعدادات الفحص المتقدم ومفاتيح الخدمات الخارجية الاختيارية.
 class IntelSettingsPanel extends StatefulWidget {
@@ -145,7 +141,7 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                   style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
                 ),
               ),
-              if (_showChromiumAdminSettings) ...[
+              if (kEnableChromiumAdminSettings) ...[
                 const Divider(color: C.line, height: 28),
                 const SectionTitle('محرك Chromium المعزول'),
                 SwitchListTile(
