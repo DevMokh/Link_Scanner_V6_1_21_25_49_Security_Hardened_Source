@@ -42,15 +42,15 @@ class AppDrawer extends StatelessWidget {
   }
 
   Widget _label(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
+    padding: const EdgeInsets.fromLTRB(18, 14, 18, 7),
     child: Text(
       text.toUpperCase(),
       style: const TextStyle(
         color: C.secondary,
-        fontSize: 9,
-        fontFamily: 'monospace',
-        fontWeight: FontWeight.w900,
-        letterSpacing: 0.75,
+        fontSize: 10,
+        fontFamily: 'Cairo',
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.1,
       ),
     ),
   );
@@ -63,15 +63,15 @@ class AppDrawer extends StatelessWidget {
     bool selected = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
         color: selected ? alpha(C.accent, 0.13) : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: () => _go(context, action),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
@@ -80,14 +80,14 @@ class AppDrawer extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, color: selected ? C.accent : C.muted, size: 19),
+                Icon(icon, color: selected ? C.accent : C.muted, size: 20),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Text(
                     label,
                     style: TextStyle(
                       color: selected ? C.accent : C.text,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
                     ),
                   ),
@@ -182,7 +182,7 @@ class AppDrawer extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: C.surface,
                           border: Border.all(color: C.line),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(11),
                         ),
                         child: Row(
                           children: [
@@ -197,14 +197,14 @@ class AppDrawer extends StatelessWidget {
                             const SizedBox(width: 7),
                             Expanded(
                               child: Text(
-                                'LOCAL-FIRST ANALYSIS',
+                                _t('تحليل محلي أولاً', 'LOCAL-FIRST ANALYSIS'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: C.statusSafe,
-                                  fontSize: 9,
-                                  fontFamily: 'monospace',
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: 9.5,
+                                  fontFamily: 'Cairo',
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ),
@@ -334,7 +334,7 @@ class AppDrawer extends StatelessWidget {
                             side: BorderSide(color: alpha(C.red, 0.35)),
                             padding: const EdgeInsets.symmetric(vertical: 11),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           icon: const Icon(
