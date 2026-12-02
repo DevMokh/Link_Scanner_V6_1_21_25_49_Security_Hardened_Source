@@ -5,7 +5,6 @@ import '../core/theme.dart';
 import '../services/settings_store.dart';
 import 'common.dart';
 
-
 /// إعدادات الفحص المتقدم ومفاتيح الخدمات الخارجية الاختيارية.
 class IntelSettingsPanel extends StatefulWidget {
   const IntelSettingsPanel({super.key});
@@ -138,11 +137,7 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 ),
                 subtitle: const Text(
                   'عند الموافقة، يتتبع التحويلات ويرسل اسم الدومين إلى RDAP والرابط الكامل إلى PhishTank. يمكنك إيقافه لمنع الاستعلامات الخارجية؛ الفحص المحلي يظل متاحًا.',
-                  style: TextStyle(
-                      color: C.muted,
-                      fontSize: 12,
-                      height: 1.45,
-                    ),
+                  style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
                 ),
               ),
               if (kEnableChromiumAdminSettings) ...[
