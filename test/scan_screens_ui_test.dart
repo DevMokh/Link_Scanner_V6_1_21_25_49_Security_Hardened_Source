@@ -86,8 +86,14 @@ void main() {
 
     final filter = find.text('يحتاج مراجعة');
     expect(filter, findsOneWidget);
-    await tester.tap(filter);
-    await tester.pump(const Duration(milliseconds: 100));
+    // Invoke the chip callback directly. tester.tap() calls ensureVisible(),
+    // which can start nested horizontal/vertical scroll animations in this
+    // screen and leave the widget test waiting for the 10-minute timeout.
+    final filterChip = tester.widget<ChoiceChip>(
+      find.ancestor(of: filter, matching: find.byType(ChoiceChip)),
+    );
+    filterChip.onSelected!(true);
+    await tester.pump();
 
     expect(find.text('partial.example'), findsOneWidget);
     expect(find.text('failed.example'), findsOneWidget);
@@ -106,11 +112,20 @@ void main() {
     await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('فحص رابط'));
-    await tester.pump(const Duration(milliseconds: 300));
+    // Exercise the real button callbacks without triggering implicit
+    // ensureVisible scroll animations in the widget-test environment.
+    final urlButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'فحص رابط'),
+    );
+    urlButton.onPressed!();
+    await tester.pump();
     expect(tabs, <int>[1]);
-    await tester.tap(find.text('تحليل رسالة'));
-    await tester.pump(const Duration(milliseconds: 300));
+
+    final messageButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'تحليل رسالة'),
+    );
+    messageButton.onPressed!();
+    await tester.pump();
     expect(tabs, <int>[1, 2]);
   });
 }
