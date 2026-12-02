@@ -149,7 +149,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: alpha(color, 0.08),
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: alpha(color, 0.35)),
       ),
       child: Text(
@@ -175,7 +175,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
             Panel(
               child: Column(
@@ -311,7 +311,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: C.surface,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: alpha(
                             l.hasScore ? levelColor(l.level) : C.amber,
