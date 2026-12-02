@@ -182,7 +182,7 @@ def parse_public_http_url(raw: str) -> tuple[str, str, int]:
 
     # Backslashes and percent escapes in an authority are parsed differently by
     # RFC-oriented and browser-oriented URL parsers. Reject them before DNS.
-    if "\\\\" in parsed.netloc or "%" in parsed.netloc:
+    if "\\" in parsed.netloc or "%" in parsed.netloc:
         raise ValueError("URL authority contains a forbidden backslash or percent escape")
 
     raw_host = parsed.hostname
@@ -435,8 +435,6 @@ def assess_snapshot(snapshot: Any, requested_url: str) -> tuple[list[dict[str, A
         return (scheme, hostname, port)
 
     final_origin = origin(final)
-    requested_origin = origin(requested)
-
     findings: list[dict[str, Any]] = []
 
     def add(code: str, severity: str, title_text: str, detail: str, points: int) -> None:
@@ -598,6 +596,8 @@ def assess_snapshot(snapshot: Any, requested_url: str) -> tuple[list[dict[str, A
         "snapshot_malformed": malformed,
     }
     return findings[:30], signals
+
+
 def request_policy(method: str, resource_type: str) -> tuple[bool, str]:
     if method.upper() not in {"GET", "HEAD"}:
         return False, "non_read_method"
