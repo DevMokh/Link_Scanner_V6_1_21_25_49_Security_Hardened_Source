@@ -30,7 +30,7 @@ class AppHeader extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(UiRadius.control),
               border: Border.all(color: alpha(C.accentPrimary, 0.24), width: 0.8),
             ),
             child: Icon(icon, color: C.accentPrimary, size: 21),
@@ -40,7 +40,7 @@ class AppHeader extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, top + 8, 16, 12),
       child: GlassCard(
         padding: const EdgeInsets.fromLTRB(15, 13, 14, 14),
-        radius: 22,
+        radius: UiRadius.panel,
         borderColor: alpha(C.borderGlass, 0.82),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
