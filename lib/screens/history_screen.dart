@@ -292,7 +292,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               icon: Icons.history_rounded,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(15, 2, 15, 30),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -300,7 +300,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     StatsCard(items: items),
                     const SizedBox(height: 14),
                     GlassCard(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       radius: 18,
                       child: TextField(
                         controller: _search,
@@ -452,7 +452,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             height: 58,
                             decoration: BoxDecoration(
                               color: alpha(C.accentPrimary, 0.12),
-                              borderRadius: BorderRadius.circular(17),
+                              borderRadius: BorderRadius.circular(13),
                               border: Border.all(
                                 color: alpha(C.accentPrimary, 0.25),
                               ),
@@ -538,7 +538,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 9),
         decoration: BoxDecoration(
           color: alpha(C.statusDanger, 0.18),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
         ),
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsetsDirectional.only(end: 22),
@@ -563,7 +563,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: alpha(color, 0.12),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: alpha(color, 0.28)),
                     ),
                     child: MonospaceText(
