@@ -225,7 +225,7 @@ def parse_public_http_url(raw: str) -> tuple[str, str, int]:
         label_pattern = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
         if any(not label_pattern.fullmatch(label) for label in labels):
             raise ValueError("Target hostname contains an invalid DNS label")
-        if len(labels) < 2:
+        if len(labels) < 2 and host != "localhost":
             raise ValueError("Single-label/local hostnames are not allowed")
 
         # Prevent libc/DNS shorthand interpretations such as 127.1, 2130706433,
