@@ -112,7 +112,10 @@ class HomeDashboard extends StatelessWidget {
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: alpha(C.accentPrimary, 0.24), width: 0.8),
+              border: Border.all(
+                color: alpha(C.accentPrimary, 0.24),
+                width: 0.8,
+              ),
             ),
             child: const Center(
               child: LinkScannerLogo(size: 29, glowing: false),
