@@ -17,6 +17,18 @@ class HistoryStore extends ChangeNotifier {
   final List<HistoryItem> _items = <HistoryItem>[];
   List<HistoryItem> get items => List<HistoryItem>.unmodifiable(_items);
 
+  /// Replaces only the in-memory snapshot for widget tests; never touches
+  /// SharedPreferences or the production persistence queue.
+  @visibleForTesting
+  void replaceItemsForTest(Iterable<HistoryItem> items) {
+    _mutationVersion++;
+    _items
+      ..clear()
+      ..addAll(items.take(maxItems));
+    _saveQueue = Future<void>.value();
+    notifyListeners();
+  }
+
   Future<void>? _loadInFlight;
   Future<void> _saveQueue = Future<void>.value();
   int _mutationVersion = 0;
