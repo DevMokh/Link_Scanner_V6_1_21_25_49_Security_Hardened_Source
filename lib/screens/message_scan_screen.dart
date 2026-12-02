@@ -121,7 +121,10 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                 decoration: BoxDecoration(
                   color: alpha(C.accentPrimary, 0.13),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: alpha(C.accentPrimary, 0.22), width: 0.8),
+                  border: Border.all(
+                    color: alpha(C.accentPrimary, 0.22),
+                    width: 0.8,
+                  ),
                 ),
                 child: const Icon(
                   Icons.mark_email_read_rounded,
