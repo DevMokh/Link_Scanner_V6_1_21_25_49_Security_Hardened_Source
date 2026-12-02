@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/app_info.dart';
+import '../core/build_flags.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../services/advanced_scanner.dart';
@@ -206,7 +207,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             'هذا الفحص المتقدم يتصل بالإنترنت وقد يكشف عنوان IP ونوع User-Agent للمواقع التي يفحصها:\n\n'
             '• الموقع ووجهات التحويل: يتتبع التحويلات بطلبات محدودة، ويقرأ HTML وملفات JavaScript دون تنفيذها على الهاتف.\n'
             '• الخصوصية المحلية: لا تُرسل Cookies أو جلسات أو Authorization من هاتفك.\n'
-            '• Chromium المعزول: ${SettingsStore.instance.dynamicSandboxConfigured ? 'سيتم إرسال الرابط الكامل إلى خادم Chromium الذي ضبطته؛ ينفّذ JavaScript داخل حاوية مؤقتة، ولا يستورد جلسات أو Cookies، ولا يضغط أزرارًا أو يرسل نماذج، ويمنع POST/PUT/PATCH/DELETE وأنواعاً من الموارد. استخدم الخدمة التي تديرها فقط ولا تفحص روابطاً خاصة أو روابط دخول موقعة.' : 'غير مفعّل؛ لن يتم تشغيل Chromium الديناميكي ما لم تضبط خادم HTTPS ومفتاحه من الإعدادات.'}\n'
+            '• Chromium المعزول: ${kEnableChromiumAdminSettings && SettingsStore.instance.dynamicSandboxConfigured ? 'سيتم إرسال الرابط الكامل إلى خادم Chromium الذي ضبطته؛ ينفّذ JavaScript داخل حاوية مؤقتة، ولا يستورد جلسات أو Cookies، ولا يضغط أزرارًا أو يرسل نماذج، ويمنع POST/PUT/PATCH/DELETE وأنواعاً من الموارد. استخدم الخدمة التي تديرها فقط ولا تفحص روابطاً خاصة أو روابط دخول موقعة.' : 'غير متاح في هذا الإصدار العام؛ سيستمر التحليل دون تشغيل متصفح ديناميكي.'}\n'
             '• DNS وRIPEstat: يُحلّ عنوان الموقع، ويُرسل عنوان IP العام للوجهة إلى stat.ripe.net لمعرفة ASN والشبكة والدولة.\n'
             '• RDAP: يُرسل اسم الدومين المسجّل فقط لمعرفة بيانات التسجيل.\n'
             '• Firestore: يُرسل التطبيق بصمة SHA-256 للرابط للتحقق من وجود مؤشر في قاعدة التهديدات؛ لا يُرسل الرابط الخام إلى Firestore. البصمة ليست تشفيرًا وقد يمكن تخمين بصمات الروابط الشائعة.\n'
@@ -281,7 +282,9 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
       if (!ok) return;
       await s.setIntelConsent(true);
     }
-    if (s.dynamicSandboxConfigured && !s.dynamicSandboxConsent) {
+    if (kEnableChromiumAdminSettings &&
+        s.dynamicSandboxConfigured &&
+        !s.dynamicSandboxConsent) {
       final ok = await _askDynamicSandboxConsent();
       if (!ok) return;
       await s.setDynamicSandboxConsent(true);
