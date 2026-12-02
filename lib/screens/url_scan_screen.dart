@@ -354,7 +354,10 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 decoration: BoxDecoration(
                   color: alpha(C.accentPrimary, 0.14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: alpha(C.accentPrimary, 0.22), width: 0.8),
+                  border: Border.all(
+                    color: alpha(C.accentPrimary, 0.22),
+                    width: 0.8,
+                  ),
                 ),
                 child: const Icon(
                   Icons.travel_explore_rounded,
