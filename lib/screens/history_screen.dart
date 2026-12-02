@@ -12,7 +12,7 @@ import '../widgets/app_header.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_card.dart';
 
-enum _HistoryFilter { all, safe, suspicious, malicious }
+enum _HistoryFilter { all, safe, suspicious, malicious, needsReview }
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key, required this.onTab});
@@ -44,7 +44,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       case _HistoryFilter.suspicious:
         return _t('مشبوه', 'Suspicious');
       case _HistoryFilter.malicious:
-        return _t('خطير', 'Malicious');
+        return _t('خطير', 'High risk');
+      case _HistoryFilter.needsReview:
+        return _t('يحتاج مراجعة', 'Needs review');
     }
   }
 
@@ -102,6 +104,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
             (item.verdict == Verdict.suspicious &&
                 (item.level == RiskLevel.high ||
                     item.level == RiskLevel.critical));
+      case _HistoryFilter.needsReview:
+        return item.verdict == Verdict.partialScan ||
+            item.verdict == Verdict.insufficient ||
+            item.verdict == Verdict.invalidInput ||
+            item.verdict == Verdict.analysisFailed;
     }
   }
 
@@ -285,7 +292,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               icon: Icons.history_rounded,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(15, 2, 15, 30),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -293,7 +300,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     StatsCard(items: items),
                     const SizedBox(height: 14),
                     GlassCard(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       radius: 18,
                       child: TextField(
                         controller: _search,
@@ -394,20 +401,40 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     if (filtered.isEmpty)
                       GlassCard(
                         padding: const EdgeInsets.symmetric(
-                          vertical: 25,
+                          vertical: 22,
                           horizontal: 16,
                         ),
-                        child: Center(
-                          child: Text(
-                            _t(
-                              'لا توجد نتائج مطابقة للبحث أو التصفية.',
-                              'No results match the current search or filters.',
-                            ),
-                            style: const TextStyle(
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.filter_alt_off_rounded,
                               color: C.textSecondary,
-                              fontSize: 12,
+                              size: 28,
                             ),
-                          ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _t(
+                                'لا توجد نتائج مطابقة للبحث أو التصفية.',
+                                'No results match the current search or filters.',
+                              ),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: C.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              onPressed: () {
+                                _search.clear();
+                                setState(() => _filter = _HistoryFilter.all);
+                              },
+                              icon: const Icon(Icons.restart_alt_rounded),
+                              label: Text(
+                                _t('إعادة ضبط الفلاتر', 'Reset filters'),
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     else
@@ -415,34 +442,78 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ] else
                     GlassCard(
                       padding: const EdgeInsets.symmetric(
-                        vertical: 38,
+                        vertical: 28,
                         horizontal: 16,
                       ),
                       child: Column(
                         children: [
-                          const Icon(
-                            Icons.inbox_outlined,
-                            color: C.textSecondary,
-                            size: 42,
+                          Container(
+                            width: 58,
+                            height: 58,
+                            decoration: BoxDecoration(
+                              color: alpha(C.accentPrimary, 0.12),
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(
+                                color: alpha(C.accentPrimary, 0.25),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.history_rounded,
+                              color: C.accentPrimary,
+                              size: 29,
+                            ),
                           ),
-                          const SizedBox(height: 11),
+                          const SizedBox(height: 12),
                           Text(
-                            _t('لا توجد فحوصات بعد', 'No scans yet'),
-                            style: TextStyle(
-                              color: C.textSecondary,
-                              fontWeight: FontWeight.w700,
+                            _t('السجل لسه فاضي', 'Your history is empty'),
+                            style: const TextStyle(
+                              color: C.textPrimary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
                             ),
                           ),
                           const SizedBox(height: 5),
                           Text(
                             _t(
-                              'نتائج الفحوصات التي تجريها ستظهر هنا.',
-                              'Your scan results will appear here.',
+                              'ابدأ بفحص رابط أو رسالة، والملخصات هتظهر هنا على جهازك.',
+                              'Scan a link or message. Local summaries will appear here.',
                             ),
-                            style: TextStyle(
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
                               color: C.textSecondary,
-                              fontSize: 11,
+                              fontSize: 11.5,
+                              height: 1.5,
                             ),
+                          ),
+                          const SizedBox(height: 15),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => widget.onTab(1),
+                                  style: outlineButtonStyle(),
+                                  icon: const Icon(
+                                    Icons.link_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(_t('فحص رابط', 'Scan URL')),
+                                ),
+                              ),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => widget.onTab(2),
+                                  style: outlineButtonStyle(),
+                                  icon: const Icon(
+                                    Icons.message_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    _t('تحليل رسالة', 'Scan message'),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -467,7 +538,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 9),
         decoration: BoxDecoration(
           color: alpha(C.statusDanger, 0.18),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
         ),
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsetsDirectional.only(end: 22),
@@ -492,7 +563,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: alpha(color, 0.12),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: alpha(color, 0.28)),
                     ),
                     child: MonospaceText(

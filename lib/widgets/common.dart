@@ -12,9 +12,9 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.borderColor,
-    this.radius = 20,
+    this.radius = UiRadius.panel,
     this.glowColor,
-    this.blur = 14,
+    this.blur = 0,
     this.margin,
     this.gradient,
   });
@@ -30,31 +30,40 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = DecoratedBox(
+      decoration: BoxDecoration(
+        color: gradient == null ? C.surfaceGlass : null,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: borderColor ?? alpha(C.borderGlass, 0.78),
+          width: 0.8,
+        ),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: glowColor == null
             ? null
-            : glow(glowColor!, opacity: 0.12, blur: 24, spread: 0.2),
+            : <BoxShadow>[
+                BoxShadow(
+                  color: alpha(glowColor!, 0.07),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: gradient == null ? C.surfaceGlass : null,
-              gradient: gradient,
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(
-                color: borderColor ?? alpha(C.borderGlass, 0.78),
-                width: 1,
-              ),
-            ),
-            child: Padding(padding: padding, child: child),
-          ),
-        ),
+        child: blur > 0
+            ? BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: surface,
+              )
+            : surface,
       ),
     );
   }
@@ -78,11 +87,11 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: alpha(color, 0.11),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: alpha(color, 0.34)),
+        color: alpha(color, 0.10),
+        borderRadius: BorderRadius.circular(UiRadius.badge),
+        border: Border.all(color: alpha(color, 0.28), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -92,8 +101,8 @@ class StatusBadge extends StatelessWidget {
             const SizedBox(width: 6),
           ] else if (dot) ...[
             Container(
-              width: 7,
-              height: 7,
+              width: 6,
+              height: 6,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 7),
@@ -104,9 +113,9 @@ class StatusBadge extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: color,
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.15,
+              letterSpacing: 0.05,
             ),
           ),
         ],
@@ -188,14 +197,17 @@ class CyberButton extends StatelessWidget {
       opacity: enabled ? 1 : 0.42,
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[C.accentPrimary, C.accentDeep],
-          ),
-          borderRadius: BorderRadius.circular(16),
+          color: C.accentPrimary,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: alpha(C.onAccent, 0.10), width: 0.7),
           boxShadow: enabled
-              ? glow(C.accentPrimary, opacity: 0.28, blur: 20)
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: alpha(C.accentPrimary, 0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
               : null,
         ),
         child: Material(
@@ -276,7 +288,7 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) => GlassCard(
     padding: padding,
     borderColor: borderColor,
-    radius: 18,
+    radius: UiRadius.card,
     child: child,
   );
 }
@@ -290,7 +302,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(1, 8, 1, 10),
+      padding: const EdgeInsets.fromLTRB(1, 12, 1, 10),
       child: Row(
         children: [
           Container(
@@ -298,8 +310,7 @@ class SectionTitle extends StatelessWidget {
             height: 17,
             decoration: BoxDecoration(
               color: C.accentPrimary,
-              borderRadius: BorderRadius.circular(4),
-              boxShadow: glow(C.accentPrimary, opacity: 0.24, blur: 9),
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
           const SizedBox(width: 9),
@@ -308,9 +319,9 @@ class SectionTitle extends StatelessWidget {
               text,
               style: const TextStyle(
                 color: C.textPrimary,
-                fontSize: 13,
+                fontSize: 13.5,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.1,
+                letterSpacing: 0,
               ),
             ),
           ),
@@ -323,16 +334,16 @@ class SectionTitle extends StatelessWidget {
 
 InputDecoration fieldDecoration({String? hint, Widget? suffix}) {
   OutlineInputBorder border(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: c),
+    borderRadius: BorderRadius.circular(UiRadius.control),
+    borderSide: BorderSide(color: c, width: 0.9),
   );
   return InputDecoration(
     hintText: hint,
     hintStyle: const TextStyle(color: C.textSecondary, fontSize: 13),
     filled: true,
-    fillColor: alpha(C.backgroundPrimary, 0.78),
+    fillColor: C.surfaceInset,
     suffixIcon: suffix,
-    contentPadding: const EdgeInsets.all(14),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
     enabledBorder: border(alpha(C.borderGlass, 0.9)),
     focusedBorder: border(C.accentPrimary),
     border: border(alpha(C.borderGlass, 0.9)),
@@ -347,9 +358,9 @@ void toast(BuildContext context, String message) {
 
 ButtonStyle outlineButtonStyle() => OutlinedButton.styleFrom(
   foregroundColor: C.textPrimary,
-  side: BorderSide(color: alpha(C.borderGlass, 0.9)),
-  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 15),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  side: BorderSide(color: alpha(C.borderGlass, 0.9), width: 0.9),
+  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
 );
 
 ButtonStyle filledButtonStyle() => FilledButton.styleFrom(
@@ -357,8 +368,12 @@ ButtonStyle filledButtonStyle() => FilledButton.styleFrom(
   foregroundColor: Colors.white,
   elevation: 0,
   padding: const EdgeInsets.symmetric(vertical: 14),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  textStyle: const TextStyle(
+    fontWeight: FontWeight.w800,
+    fontSize: 13.5,
+    fontFamily: 'Cairo',
+  ),
 );
 
 /// Retained for older screens; now a soft indigo/cyan ambient field, not a hacker grid.

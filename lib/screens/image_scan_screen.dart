@@ -10,6 +10,7 @@ import '../services/message_analyzer.dart';
 import '../services/ocr_service.dart';
 import '../services/ocr_text.dart';
 import '../widgets/common.dart';
+import '../widgets/app_header.dart';
 import '../widgets/scan_report.dart';
 
 /// فحص رسالة من صورة (سكرين شوت): استخراج النص بالكاميرا/المعرض محليًا،
@@ -149,7 +150,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: alpha(color, 0.08),
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: alpha(color, 0.35)),
       ),
       child: Text(
@@ -163,195 +164,342 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: C.bg,
-        foregroundColor: C.text,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'فحص من صورة',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-          children: [
-            Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.image_search_rounded,
-                        color: C.accent,
-                        size: 22,
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'استخرج نص من سكرين شوت للرسالة، راجعه، ثم افحصه.',
-                          style: TextStyle(
-                            color: C.text,
-                            fontSize: 13,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _ocrNotice(),
-                  const SizedBox(height: 12),
-                  if (_image != null) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(7),
-                      child: Image.file(
-                        _image!,
-                        height: 160,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _busy
-                              ? null
-                              : () => _pick(ImageSource.gallery),
-                          style: outlineButtonStyle(),
-                          icon: const Icon(
-                            Icons.photo_library_outlined,
-                            size: 18,
-                          ),
-                          label: const Text('من المعرض'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _busy
-                              ? null
-                              : () => _pick(ImageSource.camera),
-                          style: outlineButtonStyle(),
-                          icon: const Icon(
-                            Icons.photo_camera_outlined,
-                            size: 18,
-                          ),
-                          label: const Text('صوّر الآن'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_busy) ...[
-                    const SizedBox(height: 12),
-                    const Row(
-                      children: [
-                        SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: C.accent,
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'جارٍ قراءة النص...',
-                          style: TextStyle(color: C.muted, fontSize: 12.5),
-                        ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _ctrl,
-                    minLines: 5,
-                    maxLines: 9,
-                    style: const TextStyle(
-                      color: C.text,
-                      fontSize: 14,
-                      height: 1.5,
-                    ),
-                    decoration: fieldDecoration(
-                      hint: 'النص المستخرج هيظهر هنا. راجعه قبل الفحص...',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  PrimaryButton(
-                    onPressed: _scan,
-                    icon: Icons.radar_rounded,
-                    label: 'افحص النص',
-                    height: 50,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'الصورة والنص لا يغادران جهازك. لا يُحفظ نص الرسالة في السجل.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: C.muted, fontSize: 12),
-                  ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: <Color>[
+                  Color(0xFF111E2E),
+                  Color(0xFF0A111B),
+                  Color(0xFF0B1420),
                 ],
               ),
             ),
-            if (r != null) ...[
-              const SizedBox(height: 16),
-              ScanSummaryCard(result: r),
-              const SizedBox(height: 14),
-              FindingsList(findings: r.findings),
-              if (r.links.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                SectionTitle('الروابط داخل النص (${r.links.length})'),
-                for (final l in r.links)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: C.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: alpha(
-                            l.hasScore ? levelColor(l.level) : C.amber,
-                            0.4,
-                          ),
+          ),
+          SafeArea(
+            top: false,
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                const AppHeader(
+                  title: 'فحص صورة ورسالة',
+                  subtitle: 'استخراج النص محليًا ثم مراجعته وتحليله',
+                  icon: Icons.document_scanner_rounded,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 30),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GlassCard(
+                        padding: const EdgeInsets.all(17),
+                        radius: 23,
+                        borderColor: alpha(C.statusCyan, 0.30),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: <Color>[Color(0xFF182B3B), Color(0xFF132333)],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    color: alpha(C.statusCyan, 0.13),
+                                    borderRadius: BorderRadius.circular(13),
+                                    border: Border.all(
+                                      color: alpha(C.statusCyan, 0.28),
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.image_search_rounded,
+                                    color: C.statusCyan,
+                                    size: 23,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Expanded(
+                                  child: Text(
+                                    'حوّل لقطة الشاشة إلى دليل قابل للفحص',
+                                    style: TextStyle(
+                                      color: C.textPrimary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                                const StatusBadge(
+                                  label: 'LOCAL OCR',
+                                  color: C.statusSafe,
+                                  dot: false,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            const Text(
+                              'استخرج النص من الرسالة، راجعه وصحّح أي أخطاء، ثم شغّل تحليل الاحتيال.',
+                              style: TextStyle(
+                                color: C.textSecondary,
+                                fontSize: 11,
+                                height: 1.55,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            _ocrNotice(),
+                            const SizedBox(height: 13),
+                            if (_image != null) ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(15),
+                                child: Image.file(
+                                  _image!,
+                                  height: 205,
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.center,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    height: 120,
+                                    alignment: Alignment.center,
+                                    color: C.surfaceInset,
+                                    child: const Icon(
+                                      Icons.broken_image_outlined,
+                                      color: C.textSecondary,
+                                      size: 30,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ] else
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 22,
+                                  horizontal: 14,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: alpha(C.backgroundPrimary, 0.40),
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: alpha(C.borderGlass, 0.85),
+                                  ),
+                                ),
+                                child: const Column(
+                                  children: [
+                                    Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      color: C.statusCyan,
+                                      size: 32,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'أضف صورة رسالة أو لقطة شاشة',
+                                      style: TextStyle(
+                                        color: C.textPrimary,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    SizedBox(height: 3),
+                                    Text(
+                                      'PNG / JPG من المعرض أو صورة جديدة بالكاميرا',
+                                      style: TextStyle(
+                                        color: C.textSecondary,
+                                        fontSize: 9.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _pick(ImageSource.gallery),
+                                    style: outlineButtonStyle(),
+                                    icon: const Icon(
+                                      Icons.photo_library_outlined,
+                                      size: 17,
+                                    ),
+                                    label: const Text(
+                                      'اختيار صورة',
+                                      style: TextStyle(fontSize: 10.5),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _pick(ImageSource.camera),
+                                    style: outlineButtonStyle(),
+                                    icon: const Icon(
+                                      Icons.photo_camera_outlined,
+                                      size: 17,
+                                    ),
+                                    label: const Text(
+                                      'فتح الكاميرا',
+                                      style: TextStyle(fontSize: 10.5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (_busy) ...[
+                              const SizedBox(height: 13),
+                              const Row(
+                                children: [
+                                  SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: C.statusCyan,
+                                    ),
+                                  ),
+                                  SizedBox(width: 9),
+                                  Text(
+                                    'جارٍ استخراج النص على الجهاز...',
+                                    style: TextStyle(
+                                      color: C.statusCyan,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            const SectionTitle('راجع النص المستخرج'),
+                            TextField(
+                              controller: _ctrl,
+                              minLines: 5,
+                              maxLines: 9,
+                              textDirection: TextDirection.rtl,
+                              textAlignVertical: TextAlignVertical.top,
+                              style: const TextStyle(
+                                color: C.textPrimary,
+                                fontSize: 13.5,
+                                height: 1.6,
+                              ),
+                              decoration: fieldDecoration(
+                                hint:
+                                    'النص المستخرج هيظهر هنا. راجعه وصحّح الروابط قبل الفحص...',
+                              ),
+                            ),
+                            const SizedBox(height: 13),
+                            PrimaryButton(
+                              onPressed: _busy ? null : _scan,
+                              icon: Icons.manage_search_rounded,
+                              label: 'حلّل النص المستخرج',
+                              height: 53,
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: alpha(C.statusSafe, 0.07),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: alpha(C.statusSafe, 0.18),
+                                ),
+                              ),
+                              child: const Row(
+                                children: [
+                                  Icon(
+                                    Icons.lock_outline_rounded,
+                                    color: C.statusSafe,
+                                    size: 15,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'الصورة والنص لا يغادران جهازك. لا يُحفظ نص الرسالة في السجل.',
+                                      style: TextStyle(
+                                        color: C.textSecondary,
+                                        fontSize: 10.5,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                l.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: C.text,
-                                  fontFamily: 'monospace',
-                                  fontSize: 12.5,
+                      if (r != null) ...[
+                        const SizedBox(height: 16),
+                        ScanSummaryCard(result: r),
+                        const SizedBox(height: 14),
+                        FindingsList(findings: r.findings),
+                        if (r.links.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          SectionTitle('الروابط داخل النص (${r.links.length})'),
+                          for (final l in r.links)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: GlassCard(
+                                padding: const EdgeInsets.all(12),
+                                radius: 14,
+                                borderColor: alpha(
+                                  l.hasScore ? levelColor(l.level) : C.amber,
+                                  0.36,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: Text(
+                                          l.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: C.textPrimary,
+                                            fontFamily: 'monospace',
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      l.hasScore
+                                          ? '${l.score}/100'
+                                          : l.headline,
+                                      style: TextStyle(
+                                        color: l.hasScore
+                                            ? levelColor(l.level)
+                                            : C.statusWarning,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                          Text(
-                            l.hasScore ? '${l.score}/100' : l.headline,
-                            style: TextStyle(
-                              color: l.hasScore ? levelColor(l.level) : C.amber,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12.5,
-                            ),
-                          ),
                         ],
-                      ),
-                    ),
+                      ],
+                    ],
                   ),
+                ),
               ],
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

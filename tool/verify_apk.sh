@@ -26,7 +26,7 @@ unzip -tq "$apk" >/dev/null || fail "APK zip integrity check failed"
 ok "zip integrity"
 
 entries=$(unzip -Z1 "$apk")
-need() { printf '%s\n' "$entries" | grep -qxF "$1" || fail "missing entry in APK: $1"; ok "entry $1"; }
+need() { grep -qxF -- "$1" <<< "$entries" || fail "missing entry in APK: $1"; ok "entry $1"; }
 need AndroidManifest.xml
 need classes.dex
 need lib/arm64-v8a/libflutter.so
@@ -53,7 +53,7 @@ aapt2=$(find_tool aapt2) || fail "aapt2 not found (Android SDK build-tools requi
 apksigner=$(find_tool apksigner) || fail "apksigner not found (Android SDK build-tools required)"
 
 badging=$("$aapt2" dump badging "$apk")
-pkg_line=$(printf '%s\n' "$badging" | grep -m1 '^package:') || fail "no package line in badging"
+pkg_line=$(grep -m1 '^package:' <<< "$badging") || fail "no package line in badging"
 got_name=$(printf '%s\n' "$pkg_line" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
 got_code=$(printf '%s\n' "$pkg_line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
 got_pkg=$(printf '%s\n' "$pkg_line" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
@@ -63,7 +63,7 @@ got_pkg=$(printf '%s\n' "$pkg_line" | sed -n "s/^package: name='\([^']*\)'.*/\1/
 ok "package $got_pkg version $got_name+$got_code"
 
 if [ "$mode" = release ]; then
-  if printf '%s\n' "$badging" | grep -q '^application-debuggable'; then
+  if grep -q '^application-debuggable' <<< "$badging"; then
     fail "release APK is marked debuggable"
   fi
   ok "not debuggable"
@@ -78,15 +78,15 @@ deny='READ_SMS|RECEIVE_SMS|SEND_SMS|READ_CONTACTS|WRITE_CONTACTS|READ_CALL_LOG|A
 if printf '%s\n' "$perms" | grep -E "(^|\.)($deny)$"; then
   fail "APK requests a permission the app must not need (see list above)"
 fi
-printf '%s\n' "$perms" | grep -qx 'android.permission.INTERNET' || fail "INTERNET permission missing"
-printf '%s\n' "$perms" | grep -qx 'android.permission.CAMERA' || fail "CAMERA permission missing (QR scanning)"
+grep -qx 'android.permission.INTERNET' <<< "$perms" || fail "INTERNET permission missing"
+grep -qx 'android.permission.CAMERA' <<< "$perms" || fail "CAMERA permission missing (QR scanning)"
 ok "permissions"
 
 # التوقيع
 sig=$("$apksigner" verify --verbose --print-certs "$apk") || fail "apksigner verify failed"
-printf '%s\n' "$sig" | head -12
+sed -n '1,12p' <<< "$sig"
 if [ "$mode" = release ]; then
-  if printf '%s\n' "$sig" | grep -qi 'Android Debug'; then
+  if grep -qi 'Android Debug' <<< "$sig"; then
     fail "release APK is signed with the Android debug certificate"
   fi
   ok "release signed with a non-debug certificate"

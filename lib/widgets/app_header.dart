@@ -26,22 +26,30 @@ class AppHeader extends StatelessWidget {
     final badge = icon == null
         ? const LinkScannerLogo(size: 38, glowing: false)
         : Container(
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: alpha(C.accentPrimary, 0.32)),
+              borderRadius: BorderRadius.circular(UiRadius.control),
+              border: Border.all(
+                color: alpha(C.accentPrimary, 0.24),
+                width: 0.8,
+              ),
             ),
             child: Icon(icon, color: C.accentPrimary, size: 21),
           );
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(15, top + 10, 15, 14),
+      padding: EdgeInsets.fromLTRB(16, top + 8, 16, 12),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(13, 11, 12, 12),
-        radius: 20,
-        blur: 16,
+        padding: const EdgeInsets.fromLTRB(15, 13, 14, 14),
+        radius: UiRadius.panel,
+        borderColor: alpha(C.accentPrimary, 0.22),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: <Color>[Color(0xFF17273A), Color(0xFF121E2D)],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -58,26 +66,26 @@ class AppHeader extends StatelessWidget {
                 const SizedBox(width: 7),
                 const Expanded(
                   child: Text(
-                    'LINK SCANNER  /  PRECISION INTELLIGENCE',
+                    'كاشف الروابط  •  فحص محلي',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: C.statusCyan,
-                      fontSize: 8.5,
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.45,
+                      fontSize: 10,
+                      fontFamily: 'Cairo',
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0,
                     ),
                   ),
                 ),
                 const StatusBadge(
-                  label: 'V5',
+                  label: 'V6',
                   color: C.accentPrimary,
                   dot: false,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Row(
               children: [
                 badge,
@@ -93,7 +101,7 @@ class AppHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: C.textPrimary,
-                          fontSize: 16.5,
+                          fontSize: 17,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -104,8 +112,8 @@ class AppHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: C.textSecondary,
-                          fontSize: 10.5,
-                          height: 1.3,
+                          fontSize: 11,
+                          height: 1.45,
                         ),
                       ),
                     ],
@@ -125,8 +133,8 @@ class AppHeader extends StatelessWidget {
                           button: true,
                           label: 'فتح القائمة الجانبية',
                           child: const SizedBox(
-                            width: 40,
-                            height: 40,
+                            width: 42,
+                            height: 42,
                             child: Center(child: AppMenuGlyph(size: 21)),
                           ),
                         ),
