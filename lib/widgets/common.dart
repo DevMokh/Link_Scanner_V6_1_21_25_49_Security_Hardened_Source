@@ -369,7 +369,11 @@ ButtonStyle filledButtonStyle() => FilledButton.styleFrom(
   elevation: 0,
   padding: const EdgeInsets.symmetric(vertical: 14),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, fontFamily: 'Cairo'),
+  textStyle: const TextStyle(
+    fontWeight: FontWeight.w800,
+    fontSize: 13.5,
+    fontFamily: 'Cairo',
+  ),
 );
 
 /// Retained for older screens; now a soft indigo/cyan ambient field, not a hacker grid.
