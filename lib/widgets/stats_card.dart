@@ -53,7 +53,7 @@ class StatsCard extends StatelessWidget {
       if (n == 0) return const SizedBox.shrink();
       return Expanded(
         flex: n,
-        child: Container(height: 10, color: c),
+        child: Container(height: 8, color: c),
       );
     }
 
@@ -66,11 +66,11 @@ class StatsCard extends StatelessWidget {
               style: TextStyle(
                 color: c,
                 fontWeight: FontWeight.w900,
-                fontSize: 22,
+                fontSize: 23,
               ),
             ),
             const SizedBox(height: 2),
-            Text(label, style: const TextStyle(color: C.muted, fontSize: 12)),
+            Text(label, style: const TextStyle(color: C.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
           ],
         ),
       );
@@ -100,9 +100,9 @@ class StatsCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(5),
             child: Row(
               children: [
                 bar(C.green, low),
@@ -112,7 +112,7 @@ class StatsCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               stat('لا مؤشرات', low, C.green),
