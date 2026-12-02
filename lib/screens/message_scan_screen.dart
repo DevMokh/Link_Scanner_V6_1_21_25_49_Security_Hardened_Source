@@ -107,9 +107,9 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
 
   Widget _inputPanel() {
     return GlassCard(
-      padding: const EdgeInsets.all(16),
-      radius: 18,
-      borderColor: alpha(C.accentPrimary, 0.22),
+      padding: const EdgeInsets.all(18),
+      radius: 21,
+      borderColor: alpha(C.accentPrimary, 0.18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -121,7 +121,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                 decoration: BoxDecoration(
                   color: alpha(C.accentPrimary, 0.13),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: alpha(C.accentPrimary, 0.28)),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.22), width: 0.8),
                 ),
                 child: const Icon(
                   Icons.mark_email_read_rounded,
@@ -241,8 +241,8 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
             decoration: BoxDecoration(
               color: alpha(C.statusSafe, 0.07),
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: alpha(C.statusSafe, 0.18)),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: alpha(C.statusSafe, 0.18), width: 0.8),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
