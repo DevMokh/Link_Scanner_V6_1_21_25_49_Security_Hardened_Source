@@ -7,17 +7,20 @@ import 'models.dart';
 class C {
   C._();
 
-  static const Color backgroundPrimary = Color(0xFF070B14);
-  static const Color backgroundSecondary = Color(0xFF0F172A);
-  static const Color surfaceGlass = Color(0xA61E293B);
-  static const Color borderGlass = Color(0xFF334155);
-  static const Color accentPrimary = Color(0xFF6366F1);
-  static const Color statusCyan = Color(0xFF06B6D4);
-  static const Color statusSafe = Color(0xFF10B981);
-  static const Color statusWarning = Color(0xFFF59E0B);
-  static const Color statusDanger = Color(0xFFEF4444);
-  static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
+  // Analytical dark palette: quiet surfaces, one clear accent, semantic verdict colors.
+  static const Color backgroundPrimary = Color(0xFF0A111B);
+  static const Color backgroundSecondary = Color(0xFF111C2A);
+  static const Color surfaceGlass = Color(0xFF142131);
+  static const Color surfaceRaised = Color(0xFF19283A);
+  static const Color surfaceInset = Color(0xFF0E1824);
+  static const Color borderGlass = Color(0xFF26384B);
+  static const Color accentPrimary = Color(0xFF8290FF);
+  static const Color statusCyan = Color(0xFF66C4D2);
+  static const Color statusSafe = Color(0xFF45B991);
+  static const Color statusWarning = Color(0xFFE0B36B);
+  static const Color statusDanger = Color(0xFFE47B82);
+  static const Color textPrimary = Color(0xFFF3F6FA);
+  static const Color textSecondary = Color(0xFFA5B2C1);
 
   // Backwards-compatible aliases used throughout the existing application.
   static const Color bg = backgroundPrimary;
@@ -25,7 +28,7 @@ class C {
   static const Color surface2 = backgroundSecondary;
   static const Color line = borderGlass;
   static const Color accent = accentPrimary;
-  static const Color accentDeep = Color(0xFF4F46E5);
+  static const Color accentDeep = Color(0xFF5968E8);
   static const Color secondary = statusCyan;
   static const Color green = statusSafe;
   static const Color amber = statusWarning;
@@ -34,6 +37,41 @@ class C {
   static const Color text = textPrimary;
   static const Color muted = textSecondary;
   static const Color onAccent = Color(0xFFFFFFFF);
+}
+
+/// Shared geometry and spacing scale for the analytical Bento layout.
+class UiSpace {
+  UiSpace._();
+
+  static const double xxs = 4;
+  static const double xs = 6;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double xxl = 24;
+  static const double section = 28;
+}
+
+class UiRadius {
+  UiRadius._();
+
+  static const double micro = 8;
+  static const double badge = 10;
+  static const double control = 12;
+  static const double tile = 16;
+  static const double card = 18;
+  static const double panel = 21;
+  static const double hero = 24;
+}
+
+class UiIconSize {
+  UiIconSize._();
+
+  static const double small = 16;
+  static const double medium = 20;
+  static const double large = 24;
+  static const double feature = 28;
 }
 
 Color alpha(Color c, double o) => c.withAlpha((o.clamp(0, 1) * 255).round());
@@ -135,70 +173,109 @@ ThemeData buildTheme() {
     surfaceContainerLow: C.backgroundSecondary,
     surfaceContainer: C.backgroundSecondary,
     surfaceContainerHigh: C.surfaceGlass,
-    surfaceContainerHighest: C.surfaceGlass,
+    surfaceContainerHighest: C.surfaceRaised,
     outline: C.borderGlass,
-    outlineVariant: alpha(C.borderGlass, 0.65),
+    outlineVariant: alpha(C.borderGlass, 0.72),
   );
+
+  // Cairo is bundled as a local variable font through pubspec.yaml, so Arabic
+  // typography remains consistent offline and across supported devices.
   final textTheme = ThemeData.dark().textTheme.apply(
     bodyColor: C.textPrimary,
     displayColor: C.textPrimary,
-    fontFamily: 'sans-serif',
+    fontFamily: 'Cairo',
   );
+
+  final controlShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(UiRadius.control),
+  );
+  final panelShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(UiRadius.card),
+    side: BorderSide(color: alpha(C.borderGlass, 0.82), width: 0.8),
+  );
+
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: scheme,
     scaffoldBackgroundColor: C.backgroundPrimary,
     visualDensity: VisualDensity.standard,
+    fontFamily: 'Cairo',
     textTheme: textTheme,
+    iconTheme: const IconThemeData(color: C.textSecondary, size: 20),
     appBarTheme: const AppBarTheme(
       backgroundColor: C.backgroundPrimary,
       foregroundColor: C.textPrimary,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        color: C.textPrimary,
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+        fontFamily: 'Cairo',
+      ),
     ),
     drawerTheme: const DrawerThemeData(
-      backgroundColor: C.backgroundPrimary,
+      backgroundColor: C.backgroundSecondary,
       surfaceTintColor: Colors.transparent,
+      width: 316,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusDirectional.horizontal(
+          end: Radius.circular(24),
+        ),
+      ),
     ),
     cardTheme: CardThemeData(
       color: C.surfaceGlass,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: alpha(C.borderGlass, 0.72)),
-      ),
+      margin: EdgeInsets.zero,
+      shape: panelShape,
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: C.textSecondary,
+      textColor: C.textPrimary,
+      minLeadingWidth: 36,
+      horizontalTitleGap: 12,
+      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 3),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: alpha(C.backgroundSecondary, 0.92),
-      indicatorColor: alpha(C.accentPrimary, 0.18),
+      backgroundColor: C.backgroundSecondary,
+      indicatorColor: alpha(C.accentPrimary, 0.16),
       surfaceTintColor: Colors.transparent,
-      height: 68,
+      height: 70,
+      elevation: 0,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
-        final on = states.contains(WidgetState.selected);
+        final selected = states.contains(WidgetState.selected);
         return IconThemeData(
-          color: on ? C.accentPrimary : C.textSecondary,
-          size: 22,
+          color: selected ? C.accentPrimary : C.textSecondary,
+          size: 21,
         );
       }),
       labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
-        final on = states.contains(WidgetState.selected);
+        final selected = states.contains(WidgetState.selected);
         return TextStyle(
-          color: on ? C.accentPrimary : C.textSecondary,
-          fontSize: 11,
-          fontWeight: on ? FontWeight.w800 : FontWeight.w500,
+          color: selected ? C.accentPrimary : C.textSecondary,
+          fontFamily: 'Cairo',
+          fontSize: 10.5,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
         );
       }),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: alpha(C.backgroundPrimary, 0.76),
-      hintStyle: const TextStyle(color: C.textSecondary),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      fillColor: C.surfaceInset,
+      isDense: false,
+      hintStyle: const TextStyle(
+        color: C.textSecondary,
+        fontFamily: 'Cairo',
+        fontSize: 12.5,
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(UiRadius.control),
         borderSide: BorderSide(color: alpha(C.borderGlass, 0.85)),
       ),
       enabledBorder: OutlineInputBorder(
@@ -207,7 +284,112 @@ ThemeData buildTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.accentPrimary, width: 1.5),
+        borderSide: const BorderSide(color: C.accentPrimary, width: 1.25),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: C.statusDanger),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: C.statusDanger, width: 1.25),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: C.accentPrimary,
+        foregroundColor: C.onAccent,
+        elevation: 0,
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        shape: controlShape,
+        textStyle: const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 13.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: C.textPrimary,
+        minimumSize: const Size(44, 44),
+        side: BorderSide(color: alpha(C.borderGlass, 0.92)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        shape: controlShape,
+        textStyle: const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: C.accentPrimary,
+        textStyle: const TextStyle(
+          fontFamily: 'Cairo',
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: C.textSecondary,
+        minimumSize: const Size(42, 42),
+        padding: const EdgeInsets.all(10),
+        shape: controlShape,
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: C.surfaceRaised,
+      selectedColor: alpha(C.accentPrimary, 0.18),
+      disabledColor: alpha(C.surfaceRaised, 0.55),
+      side: BorderSide(color: alpha(C.borderGlass, 0.78)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      labelStyle: const TextStyle(
+        color: C.textPrimary,
+        fontFamily: 'Cairo',
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: C.accentPrimary,
+        fontFamily: 'Cairo',
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: C.surfaceRaised,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: alpha(C.borderGlass, 0.88)),
+      ),
+      titleTextStyle: const TextStyle(
+        color: C.textPrimary,
+        fontFamily: 'Cairo',
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+      ),
+      contentTextStyle: const TextStyle(
+        color: C.textSecondary,
+        fontFamily: 'Cairo',
+        fontSize: 13,
+        height: 1.55,
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: C.surfaceRaised,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      dragHandleColor: C.borderGlass,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     switchTheme: SwitchThemeData(
@@ -219,7 +401,7 @@ ThemeData buildTheme() {
       trackColor: WidgetStateProperty.resolveWith<Color>(
         (states) => states.contains(WidgetState.selected)
             ? C.accentPrimary
-            : C.backgroundSecondary,
+            : C.surfaceInset,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith<Color>(
         (states) => states.contains(WidgetState.selected)
@@ -235,21 +417,30 @@ ThemeData buildTheme() {
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: C.accentPrimary,
-      linearTrackColor: C.backgroundSecondary,
+      linearTrackColor: C.surfaceRaised,
+      circularTrackColor: C.surfaceRaised,
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: C.accentPrimary,
       selectionHandleColor: C.accentPrimary,
       selectionColor: alpha(C.accentPrimary, 0.26),
     ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: C.accentPrimary),
+    dividerTheme: DividerThemeData(
+      color: alpha(C.borderGlass, 0.62),
+      thickness: 0.7,
+      space: 1,
     ),
-    dividerTheme: DividerThemeData(color: alpha(C.borderGlass, 0.55), space: 1),
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: C.backgroundSecondary,
-      contentTextStyle: TextStyle(color: C.textPrimary),
+      backgroundColor: C.surfaceRaised,
+      contentTextStyle: TextStyle(
+        color: C.textPrimary,
+        fontFamily: 'Cairo',
+        fontSize: 12.5,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+      ),
     ),
   );
 }

@@ -37,15 +37,81 @@ jobs:
   # ------------------------------------------------------------------
   # 1) البوابة: أي فشل هنا = لا يوجد APK.
   # ------------------------------------------------------------------
+  # تنسيق ملفات Dart يتم في job مستقل بصلاحية كتابة محدودة قبل بوابة الاختبارات.
+  # لا نشغّل اختبارات المشروع في هذا job؛ وظيفته الوحيدة تطبيق dart format وتحديث فرع PR نفسه.
+  format:
+    name: Apply Dart formatting
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      formatted_sha: ${{ steps.format_dart.outputs.formatted_sha }}
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+          channel: stable
+
+      # Cairo variable font is pinned to an official Google Fonts commit and verified by Git blob SHA.
+      - name: Resolve package language version before formatting
+        run: flutter pub get
+
+      - name: Bundle licensed Cairo Arabic font
+        run: |
+          set -euo pipefail
+          mkdir -p assets/fonts
+          if [ ! -s assets/fonts/Cairo-Variable.ttf ]; then
+            curl -fsSL --retry 3 --retry-delay 2 \
+              "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" \
+              -o assets/fonts/Cairo-Variable.ttf
+          fi
+          actual="$(git hash-object assets/fonts/Cairo-Variable.ttf)"
+          expected="25641b1c828857698457bcd9f5a102616b4e8033"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Cairo font checksum mismatch: $actual"
+            exit 1
+          fi
+
+      - name: Format and commit Dart files when needed
+        id: format_dart
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          dart format lib test tool
+          git add -- lib test tool assets/fonts pubspec.yaml
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Apply Dart formatting and bundle Cairo font"
+            git push origin "HEAD:refs/heads/$PR_BRANCH"
+          else
+            echo "Dart files and licensed font asset are already up to date."
+          fi
+          echo "formatted_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   verify:
     name: Format, analyze, test
+    needs: format
+    if: ${{ always() && (needs.format.result == 'success' || needs.format.result == 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ needs.format.outputs.formatted_sha || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Setup Flutter
@@ -170,9 +236,22 @@ jobs:
           chmod 600 test/fixtures/test_key.pem
           openssl x509 -in test/fixtures/test_cert.pem -noout -checkhost localhost
 
-      # إلزامي: أي اختبار بيفشل = فشل الـ job.
+      # إلزامي: أي اختبار بيفشل = فشل الـ job. نحفظ المخرجات حتى لو فشلت
+      # خطوة الاختبار، لتسهيل تحديد الاختبار والـ stack trace من الهاتف.
       - name: Run tests
-        run: flutter test --reporter expanded
+        run: |
+          set -o pipefail
+          mkdir -p build
+          flutter test --reporter expanded 2>&1 | tee build/flutter-test.log
+
+      - name: Upload Flutter test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flutter-test-diagnostics
+          path: build/flutter-test.log
+          if-no-files-found: warn
+          retention-days: 7
 
       # Repeatable offline quality/performance snapshot; informational only.
       # The synthetic metrics are not production accuracy claims and do not gate APK builds.
@@ -229,11 +308,12 @@ jobs:
       KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
       BUILD_TYPE: ${{ github.event.inputs.build_type || 'debug' }}
     steps:
-      # البناء يستخدم نفس commit الذي اجتاز بوابة الجودة.
+      # في PR نستخدم أحدث فرع الرأس بعد job التنسيق، وعلى push نستخدم commit الحدث.
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.ref || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           persist-credentials: false
 
       # استخدم نفس pubspec.lock الذي اجتاز التحليل والاختبارات في job التحقق.

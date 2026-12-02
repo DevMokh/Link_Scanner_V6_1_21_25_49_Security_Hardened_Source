@@ -33,7 +33,10 @@ String _tipOfDay() {
 int countThreats(List<HistoryItem> items) {
   var n = 0;
   for (final it in items) {
-    if (it.level == RiskLevel.high || it.level == RiskLevel.critical) n++;
+    if (it.hasFinalScore &&
+        (it.level == RiskLevel.high || it.level == RiskLevel.critical)) {
+      n++;
+    }
   }
   return n;
 }
@@ -46,10 +49,20 @@ int countUrlScans(List<HistoryItem> items) {
   return n;
 }
 
+/// لا تُعرض النتيجة على أنها بلا مؤشرات إلا إذا كان هذا هو الحكم المحفوظ فعلًا.
 int countSafeScans(List<HistoryItem> items) {
   var n = 0;
   for (final it in items) {
-    if (it.level == RiskLevel.low) n++;
+    if (it.verdict == Verdict.noIndicators) n++;
+  }
+  return n;
+}
+
+/// تشمل الفحوصات الجزئية، وغير الكافية، والمدخلات غير الصالحة، وأخطاء التحليل.
+int countIncompleteScans(List<HistoryItem> items) {
+  var n = 0;
+  for (final it in items) {
+    if (!it.hasFinalScore) n++;
   }
   return n;
 }
@@ -90,20 +103,22 @@ class HomeDashboard extends StatelessWidget {
   Widget _topBar(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(18, top + 10, 18, 16),
+      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 14),
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: alpha(C.accentPrimary, 0.35)),
-              boxShadow: glow(C.accentPrimary, opacity: 0.13, blur: 18),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: alpha(C.accentPrimary, 0.24),
+                width: 0.8,
+              ),
             ),
             child: const Center(
-              child: LinkScannerLogo(size: 31, glowing: false),
+              child: LinkScannerLogo(size: 29, glowing: false),
             ),
           ),
           const SizedBox(width: 12),
@@ -111,8 +126,8 @@ class HomeDashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Link Scanner V5',
+                Text(
+                  _t('كاشف الروابط', 'LINK SCANNER'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -124,14 +139,14 @@ class HomeDashboard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   _t(
-                    'ذكاء أمني دقيق • حماية الروابط',
-                    'PRECISION INTELLIGENCE • LINK PROTECTION',
+                    'افحص قبل ما تفتح • خصوصيتك أولاً',
+                    'INSPECT BEFORE OPENING • PRIVACY FIRST',
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: C.textSecondary,
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -157,140 +172,158 @@ class HomeDashboard extends StatelessWidget {
 
   Widget _shieldCard(String detail, int total) {
     return GlassCard(
-      padding: const EdgeInsets.all(17),
-      radius: 24,
-      borderColor: alpha(C.statusCyan, 0.30),
-      glowColor: C.accentPrimary,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+      padding: const EdgeInsets.all(20),
+      radius: 26,
+      borderColor: alpha(C.accentPrimary, 0.34),
+      gradient: const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
         colors: <Color>[
-          alpha(C.accentPrimary, 0.13),
-          alpha(C.statusCyan, 0.045),
-          alpha(C.surfaceGlass, 0.3),
+          Color(0xFF1C2C45),
+          Color(0xFF142235),
+          Color(0xFF171D32),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'SYSTEM SHIELD STATUS',
-                  style: TextStyle(
-                    color: C.textSecondary,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
+          Positioned(
+            right: -34,
+            top: -42,
+            child: Container(
+              width: 154,
+              height: 154,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: alpha(C.statusCyan, 0.12),
+                  width: 1.2,
                 ),
               ),
-              const StatusBadge(
-                label: 'LOCAL ENGINE READY',
-                color: C.statusSafe,
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 82,
-                height: 82,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: alpha(C.statusSafe, 0.10),
-                  border: Border.all(
-                    color: alpha(C.statusSafe, 0.34),
-                    width: 1.2,
-                  ),
-                  boxShadow: glow(C.statusSafe, opacity: 0.16, blur: 24),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.shield_rounded,
-                    color: C.statusSafe,
-                    size: 48,
-                  ),
+          Positioned(
+            right: -12,
+            top: -20,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: alpha(C.accentPrimary, 0.14),
+                  width: 1.1,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _t('الحماية جاهزة', 'PROTECTION READY'),
-                      style: const TextStyle(
-                        color: C.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: alpha(C.statusCyan, 0.12),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: alpha(C.statusCyan, 0.28)),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      detail,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: C.textSecondary,
-                        fontSize: 10.5,
-                        height: 1.45,
-                      ),
+                    child: const Icon(
+                      Icons.shield_moon_rounded,
+                      color: C.statusCyan,
+                      size: 25,
                     ),
-                    const SizedBox(height: 10),
-                    Row(
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.verified_user_outlined,
-                          color: C.statusCyan,
-                          size: 14,
+                        Text(
+                          _t('مركز الفحص الذكي', 'SECURITY WORKSPACE'),
+                          style: const TextStyle(
+                            color: C.textPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            _t(
-                              'NetGuard مدمج بطبقة الاتصال',
-                              'NetGuard protects outbound probes',
-                            ),
-                            style: const TextStyle(
-                              color: C.statusCyan,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _t(
+                            'تحليل أولي على جهازك',
+                            'ON-DEVICE FIRST ANALYSIS',
+                          ),
+                          style: const TextStyle(
+                            color: C.textSecondary,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.35,
                           ),
                         ),
                       ],
                     ),
+                  ),
+                  const StatusBadge(label: 'READY', color: C.statusSafe),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                _t('افحص قبل ما تثق', 'INSPECT BEFORE YOU TRUST'),
+                style: const TextStyle(
+                  color: C.textPrimary,
+                  fontSize: 23,
+                  height: 1.2,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                detail,
+                style: const TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 11.5,
+                  height: 1.55,
+                ),
+              ),
+              const SizedBox(height: 19),
+              Container(
+                padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+                decoration: BoxDecoration(
+                  color: alpha(C.backgroundPrimary, 0.42),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: alpha(C.borderGlass, 0.85)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 17,
+                      color: C.statusSafe,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _t(
+                          'سجل الفحوصات محفوظ محليًا',
+                          'SCAN HISTORY STAYS ON THIS DEVICE',
+                        ),
+                        style: const TextStyle(
+                          color: C.textSecondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    MonospaceText(
+                      '$total',
+                      color: C.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 15),
-          Divider(color: alpha(C.borderGlass, 0.65), height: 1),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Icon(
-                Icons.history_rounded,
-                color: C.textSecondary,
-                size: 15,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  _t('عمليات محفوظة على هذا الجهاز', 'ON-DEVICE SCAN HISTORY'),
-                  style: const TextStyle(color: C.textSecondary, fontSize: 9),
-                ),
-              ),
-              MonospaceText(
-                '$total',
-                color: C.textPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
               ),
             ],
           ),
@@ -306,48 +339,60 @@ class HomeDashboard extends StatelessWidget {
     Color color,
     String code,
   ) {
-    return Expanded(
-      child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
-        radius: 17,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      radius: 17,
+      borderColor: alpha(color, 0.24),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: alpha(color, 0.11),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: alpha(color, 0.24)),
+            ),
+            child: Icon(icon, color: color, size: 19),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: color, size: 17),
-                const Spacer(),
+                MonospaceText(
+                  value,
+                  color: color,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w900,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: C.textSecondary,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   code,
                   style: const TextStyle(
                     color: C.textSecondary,
                     fontFamily: 'monospace',
-                    fontSize: 7.5,
+                    fontSize: 7,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.55,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 9),
-            MonospaceText(
-              value,
-              color: color,
-              fontSize: 21,
-              fontWeight: FontWeight.w900,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: C.textSecondary,
-                fontSize: 8.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -363,62 +408,60 @@ class HomeDashboard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: GlassCard(
-          padding: const EdgeInsets.all(12),
-          radius: 17,
+          padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+          radius: 18,
           borderColor: featured
-              ? alpha(tint, 0.42)
-              : alpha(C.borderGlass, 0.72),
+              ? alpha(tint, 0.34)
+              : alpha(C.borderGlass, 0.82),
           glowColor: featured ? tint : null,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: alpha(tint, 0.13),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: alpha(tint, 0.27)),
-                ),
-                child: Icon(icon, color: tint, size: 20),
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: alpha(tint, 0.12),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(color: alpha(tint, 0.22), width: 0.8),
+                    ),
+                    child: Icon(icon, color: tint, size: 19),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    color: alpha(tint, 0.82),
+                    size: 15,
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: C.textPrimary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: C.textSecondary,
-                        fontSize: 9.2,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: C.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(width: 3),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: alpha(tint, 0.9),
-                size: 18,
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 9.5,
+                  height: 1.3,
+                ),
               ),
             ],
           ),
@@ -428,7 +471,9 @@ class HomeDashboard extends StatelessWidget {
   }
 
   Widget _recent(HistoryItem item) {
-    final color = levelColor(item.level);
+    final hasFinalScore = item.hasFinalScore;
+    final color = hasFinalScore ? levelColor(item.level) : C.statusWarning;
+    final resultLabel = hasFinalScore ? item.level.label : item.verdict.label;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GlassCard(
@@ -476,7 +521,7 @@ class HomeDashboard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${item.level.label} • ${agoText(item.time)}',
+                    '$resultLabel • ${agoText(item.time)}',
                     style: TextStyle(
                       color: color,
                       fontSize: 9.2,
@@ -487,7 +532,11 @@ class HomeDashboard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            StatusBadge(label: '${item.score}%', color: color, dot: false),
+            StatusBadge(
+              label: hasFinalScore ? '${item.score}%' : '—',
+              color: color,
+              dot: false,
+            ),
           ],
         ),
       ),
@@ -563,7 +612,7 @@ class HomeDashboard extends StatelessWidget {
           children: [
             _topBar(context),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -576,14 +625,41 @@ class HomeDashboard extends StatelessWidget {
                       onTab(1);
                     },
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 8, 6, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          color: C.textSecondary,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            _t(
+                              'الرابط لا يُفتح تلقائيًا. و«لا مؤشرات واضحة» ليست ضمانًا للأمان.',
+                              'Links are never opened automatically. "No indicators" is not a safety guarantee.',
+                            ),
+                            style: const TextStyle(
+                              color: C.textSecondary,
+                              fontSize: 9.5,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   GridView.count(
-                    crossAxisCount: 4,
+                    crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: 0.90,
+                    mainAxisSpacing: 9,
+                    crossAxisSpacing: 9,
+                    childAspectRatio: 2.15,
                     children: [
                       _QuickNode(
                         icon: Icons.link_rounded,
@@ -612,37 +688,40 @@ class HomeDashboard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  SectionTitle(_t('مؤشرات السجل', 'HISTORY TELEMETRY')),
-                  Row(
+                  SectionTitle(_t('ملخص نشاطك', 'YOUR SCAN SUMMARY')),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 9,
+                    crossAxisSpacing: 9,
+                    childAspectRatio: 2.25,
                     children: [
                       _stat(
                         Icons.shield_outlined,
                         '${countSafeScans(items)}',
                         _t('دون مؤشرات', 'NO FLAGS'),
                         C.statusSafe,
-                        'SAFE',
+                        'CLEAR',
                       ),
-                      const SizedBox(width: 8),
-                      _stat(
-                        Icons.link_rounded,
-                        '${countUrlScans(items)}',
-                        _t('روابط', 'URL SCANS'),
-                        C.statusCyan,
-                        'URL',
-                      ),
-                      const SizedBox(width: 8),
                       _stat(
                         Icons.warning_amber_rounded,
                         '${countThreats(items)}',
-                        _t('تهديدات', 'THREATS'),
+                        _t('مخاطر عالية', 'HIGH RISK'),
                         C.statusDanger,
                         'RISK',
                       ),
-                      const SizedBox(width: 8),
+                      _stat(
+                        Icons.link_rounded,
+                        '${countUrlScans(items)}',
+                        _t('فحوصات الروابط', 'URL SCANS'),
+                        C.statusCyan,
+                        'URL',
+                      ),
                       _stat(
                         Icons.manage_search_rounded,
                         '${items.length}',
-                        _t('الإجمالي', 'TOTAL'),
+                        _t('إجمالي الفحوصات', 'TOTAL SCANS'),
                         C.accentPrimary,
                         'ALL',
                       ),
@@ -660,8 +739,23 @@ class HomeDashboard extends StatelessWidget {
                       fontSize: 9.2,
                     ),
                   ),
+                  if (countIncompleteScans(items) > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _t(
+                        'فحوصات غير مكتملة: ${countIncompleteScans(items)} • لا تُحسب ضمن النتائج دون مؤشرات.',
+                        'Incomplete scans: ${countIncompleteScans(items)} • not counted as clear results.',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: C.statusWarning,
+                        fontSize: 9.2,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
-                  SectionTitle(_t('وحدات التحليل', 'ANALYSIS MODULES')),
+                  SectionTitle(_t('أدوات الفحص', 'INSPECTION TOOLS')),
                   Text(
                     _t(
                       'كل أدوات الفحص الأساسية في مكان واحد.',
@@ -677,9 +771,9 @@ class HomeDashboard extends StatelessWidget {
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 9,
-                    crossAxisSpacing: 9,
-                    childAspectRatio: 1.62,
+                    mainAxisSpacing: 11,
+                    crossAxisSpacing: 11,
+                    childAspectRatio: 1.28,
                     children: [
                       _toolTile(
                         icon: Icons.link_rounded,
@@ -745,7 +839,7 @@ class HomeDashboard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 17),
-                  SectionTitle(_t('التدريب والمعرفة', 'TRAINING & KNOWLEDGE')),
+                  SectionTitle(_t('التوعية الأمنية', 'SECURITY AWARENESS')),
                   Row(
                     children: [
                       Expanded(
@@ -778,7 +872,7 @@ class HomeDashboard extends StatelessWidget {
                   const SizedBox(height: 16),
                   if (items.isNotEmpty) ...[
                     SectionTitle(
-                      _t('النشاط الأخير', 'RECENT ACTIVITY'),
+                      _t('آخر الفحوصات', 'RECENT SCANS'),
                       trailing: TextButton(
                         onPressed: () => onTab(3),
                         child: Text(_t('عرض الكل', 'VIEW ALL')),
@@ -882,10 +976,9 @@ class _QuickScanOmniboxState extends State<QuickScanOmnibox> {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      padding: const EdgeInsets.all(12),
-      radius: 20,
-      borderColor: alpha(C.accentPrimary, 0.40),
-      glowColor: C.accentPrimary,
+      padding: const EdgeInsets.all(14),
+      radius: 22,
+      borderColor: alpha(C.accentPrimary, 0.30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1009,29 +1102,38 @@ class _QuickNode extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: GlassCard(
-          padding: const EdgeInsets.fromLTRB(5, 12, 5, 11),
-          radius: 17,
-          borderColor: alpha(tint, 0.32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          radius: 16,
+          borderColor: alpha(tint, 0.28),
+          child: Row(
             children: [
-              Icon(icon, color: tint, size: 23),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: C.textPrimary,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: alpha(tint, 0.12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, color: tint, size: 20),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  style: const TextStyle(
+                    color: C.textPrimary,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
+              Icon(Icons.arrow_forward_ios_rounded, color: tint, size: 12),
             ],
           ),
         ),
@@ -1055,7 +1157,7 @@ class _HeaderAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: alpha(C.surfaceGlass, 0.85),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
