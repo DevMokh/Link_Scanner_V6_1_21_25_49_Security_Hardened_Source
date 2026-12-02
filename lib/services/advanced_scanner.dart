@@ -1,3 +1,4 @@
+import '../core/build_flags.dart';
 import '../core/knowledge.dart';
 import '../core/models.dart';
 import 'link_expander.dart';
@@ -299,7 +300,9 @@ class AdvancedScanner {
     final s = SettingsStore.instance;
     Future<DynamicSandboxReport?> dynamicFuture =
         Future<DynamicSandboxReport?>.value(null);
-    if (s.dynamicSandboxConfigured && s.dynamicSandboxConsent) {
+    if (kEnableChromiumAdminSettings &&
+        s.dynamicSandboxConfigured &&
+        s.dynamicSandboxConsent) {
       onStep?.call(
         'تشغيل الصفحة داخل Chromium معزول (بدون جلسات أو إرسال نماذج)...',
       );
