@@ -41,8 +41,38 @@ def test_rejects_localhost_exact_and_trailing_dot_variants():
 
 
 def test_normalizes_root_dot_for_public_hostname():
-    _, host, port = parse_public_http_url("https://example.org./")
+    canonical, host, port = parse_public_http_url("https://example.org./")
     assert host == "example.org"
+    assert canonical == "https://example.org/"
+    assert port == 443
+
+
+def test_rejects_ambiguous_url_authorities_before_dns():
+    for url in (
+        r"https://example.com\evil.com/path",
+        "https://example.com%2eevil.com/",
+        "https://%65xample.com/",
+        "https://localhost。",
+        "https://example。com/",
+        "https://example．com/",
+        "https://example｡com/",
+        "https://127.1/",
+        "https://2130706433/",
+        "https://printer/",
+        "https://example.com../",
+    ):
+        try:
+            parse_public_http_url(url)
+            assert False, f"expected ambiguous authority rejection: {url!r}"
+        except ValueError:
+            pass
+
+
+def test_canonicalizes_unicode_idn_before_browser_navigation():
+    canonical, host, port = parse_public_http_url("https://bücher.example/path")
+    assert host.startswith("xn--")
+    assert "bücher" not in canonical
+    assert canonical.startswith("https://xn--")
     assert port == 443
 
 
@@ -84,7 +114,8 @@ def test_dynamic_detector_finds_external_password_form_without_submitting_it():
     findings, signals = assess_snapshot({
         "final_url": "https://landing.example/",
         "forms": [{"action": "https://collector.example/collect", "method": "post", "password_fields": 1}],
-        "iframes": [], "script_text": "", "body_text": "Sign in", "title": "Sign in"
+        "iframes": [], "script_text": "", "body_text": "Sign in", "title": "Sign in",
+        "script_text_truncated": False, "meta_refresh": None
     }, "https://landing.example/")
     assert signals["password_fields"] == 1
     assert any(x["code"] == "dynamic_external_credential_form" for x in findings)
@@ -94,13 +125,69 @@ def test_dynamic_detector_reports_hidden_external_iframe_and_captcha():
     findings, signals = assess_snapshot({
         "final_url": "https://example.org/", "forms": [],
         "iframes": [{"hidden": True, "external": True}], "script_text": "",
-        "body_text": "Please verify you are human", "title": "Security check"
+        "body_text": "Please verify you are human", "title": "Security check",
+        "script_text_truncated": False, "meta_refresh": None
     }, "https://example.org/")
     codes = {x["code"] for x in findings}
     assert "dynamic_hidden_external_iframe" in codes
     assert "dynamic_anti_automation_challenge" in codes
     assert signals["challenge_detected"] is True
 
+
+
+def test_dynamic_detector_marks_malformed_snapshot_as_partial_without_crashing():
+    from app.main import assess_snapshot
+
+    valid = {
+        "final_url": "https://example.org/",
+        "title": "Example",
+        "body_text": "Sign in",
+        "forms": [],
+        "iframes": [],
+        "script_text": "",
+        "script_text_truncated": False,
+        "meta_refresh": None,
+    }
+    malformed_samples = [
+        None,
+        [],
+        "not-an-object",
+        {**valid, "forms": "not-a-list"},
+        {**valid, "forms": [None]},
+        {**valid, "forms": ["bad-entry"]},
+        {**valid, "forms": [{"action": ["not", "a", "url"], "method": {}, "password_fields": "NaN"}]},
+        {**valid, "iframes": "not-a-list"},
+        {**valid, "iframes": [None]},
+        {**valid, "iframes": [{"hidden": "yes", "external": []}]},
+        {**valid, "script_text": {"untrusted": "object"}},
+        {**valid, "title": ["unexpected"]},
+        {**valid, "body_text": 123},
+        {**valid, "final_url": {"host": "example.org"}},
+        {**valid, "script_text_truncated": "false"},
+        {**valid, "meta_refresh": {"content": "malformed"}},
+    ]
+    for sample in malformed_samples:
+        findings, signals = assess_snapshot(sample, "https://example.org/")
+        assert signals["snapshot_malformed"] is True, sample
+        assert any(item["code"] == "dynamic_snapshot_schema_anomaly" for item in findings), sample
+
+
+def test_dynamic_detector_accepts_complete_well_typed_snapshot():
+    from app.main import assess_snapshot
+
+    findings, signals = assess_snapshot({
+        "final_url": "https://example.org/",
+        "title": "Example",
+        "body_text": "Welcome",
+        "forms": [{"action": "https://example.org/login", "method": "post", "password_fields": 1}],
+        "iframes": [{"hidden": False, "external": False}],
+        "script_text": "",
+        "script_text_truncated": False,
+        "meta_refresh": None,
+    }, "https://example.org/")
+    assert signals["snapshot_malformed"] is False
+    assert signals["password_fields"] == 1
+    assert not any(item["code"] == "dynamic_snapshot_schema_anomaly" for item in findings)
 
 def test_request_policy_blocks_form_posts_and_active_resources():
     assert request_policy("GET", "document")[0] is True
@@ -775,7 +862,7 @@ def test_health_endpoint_reports_hardened_sandbox_version():
     from fastapi.testclient import TestClient
     response = TestClient(app).get("/health")
     assert response.status_code == 200
-    assert response.json()["version"] == "1.2.2"
+    assert response.json()["version"] == "1.2.3"
 
 
 def test_reverse_proxy_example_sets_security_headers_and_hides_server_banner():
