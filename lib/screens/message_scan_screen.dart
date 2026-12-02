@@ -201,7 +201,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
               const SizedBox(width: 6),
               const Expanded(
                 child: Text(
-                  'أمثلة اختبار آمنة — لا تفتح الروابط الموجودة بها.',
+                  'أمثلة توضيحية للاختبار فقط — استخدمها دون فتح أي رابط.',
                   style: TextStyle(color: C.textSecondary, fontSize: 10, height: 1.4),
                 ),
               ),
@@ -278,7 +278,7 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'خصوصيتك محفوظة: نص الرسالة يُحلّل محليًا ولا يُرسل للخادم أو يُحفظ في السجل.',
+                    'التحليل محلي على الجهاز. نص الرسالة لا يُرسل للخادم ولا يُحفظ في السجل.',
                     style: TextStyle(color: C.textSecondary, fontSize: 10.5, height: 1.45),
                   ),
                 ),
