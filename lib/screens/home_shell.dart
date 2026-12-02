@@ -203,20 +203,34 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             borderRadius: BorderRadius.circular(14),
             onTap: () => _selectTab(index),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
               decoration: BoxDecoration(
-                color: selected ? alpha(C.accent, 0.13) : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+                color: selected ? alpha(C.accent, 0.08) : Colors.transparent,
+                borderRadius: BorderRadius.circular(13),
                 border: selected
-                    ? Border.all(color: alpha(C.accent, 0.38))
+                    ? Border.all(color: alpha(C.accent, 0.26), width: 0.8)
                     : null,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: selected ? C.accent : C.muted, size: 20),
-                  const SizedBox(height: 4),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 34,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: selected ? alpha(C.accent, 0.16) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: selected ? C.accent : C.muted,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
                   Text(
                     label,
                     maxLines: 1,
@@ -224,7 +238,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     style: TextStyle(
                       color: selected ? C.accent : C.muted,
                       fontSize: 9.5,
-                      fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     ),
                   ),
                 ],
@@ -260,14 +274,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           bottomNavigationBar: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
               child: GlassCard(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                radius: 24,
-                blur: 18,
-                borderColor: alpha(C.borderGlass, 0.82),
+                radius: 21,
+                borderColor: alpha(C.borderGlass, 0.88),
                 child: SizedBox(
-                  height: 62,
+                  height: 66,
                   child: Row(
                     children: [
                       _navItem(0, Icons.home_rounded, tr(S.navHome)),
