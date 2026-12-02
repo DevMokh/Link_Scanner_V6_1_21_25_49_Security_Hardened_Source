@@ -70,7 +70,14 @@ class StatsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(label, style: const TextStyle(color: C.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: const TextStyle(
+                color: C.muted,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       );
