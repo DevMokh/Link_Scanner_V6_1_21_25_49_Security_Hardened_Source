@@ -272,7 +272,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onLearn: () => openLearn(context),
             onSettings: () => openSettings(context),
           ),
-          body: IndexedStack(index: _index, children: _pages),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    stops: <double>[0, 0.45, 1],
+                    colors: <Color>[
+                      Color(0xFF101B2B),
+                      Color(0xFF0A111B),
+                      Color(0xFF0B1420),
+                    ],
+                  ),
+                ),
+              ),
+              IndexedStack(index: _index, children: _pages),
+            ],
+          ),
           bottomNavigationBar: SafeArea(
             top: false,
             child: Padding(
