@@ -3,21 +3,18 @@ import 'package:cobra_shield/core/theme.dart';
 import 'package:cobra_shield/screens/history_screen.dart';
 import 'package:cobra_shield/screens/message_scan_screen.dart';
 import 'package:cobra_shield/services/history_store.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget child) {
-  // These tests assert content and callbacks, not animation timing.
-  return TickerMode(
-    enabled: false,
-    child: MaterialApp(
-      theme: buildTheme(),
-      locale: const Locale('ar'),
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(body: child),
-      ),
+  // Keep tickers enabled: WidgetTester.tap may need a scroll animation
+  // to bring off-screen controls into view before dispatching a tap.
+  return MaterialApp(
+    theme: buildTheme(),
+    locale: const Locale('ar'),
+    home: Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(body: child),
     ),
   );
 }
@@ -36,9 +33,8 @@ HistoryItem _item(int id, String title, Verdict verdict) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    await HistoryStore.instance.clear();
+  setUp(() {
+    HistoryStore.instance.replaceItemsForTest(const <HistoryItem>[]);
   });
 
   testWidgets('message scan clearly states that message text stays local', (
@@ -73,15 +69,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await HistoryStore.instance.add(
+    HistoryStore.instance.replaceItemsForTest(<HistoryItem>[
       _item(1, 'partial.example', Verdict.partialScan),
-    );
-    await HistoryStore.instance.add(
       _item(2, 'failed.example', Verdict.analysisFailed),
-    );
-    await HistoryStore.instance.add(
       _item(3, 'clear.example', Verdict.noIndicators),
-    );
+    ]);
 
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
     await tester.pump(const Duration(milliseconds: 300));
@@ -89,12 +81,12 @@ void main() {
     final filter = find.text('يحتاج مراجعة');
     expect(filter, findsOneWidget);
     await tester.tap(filter);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
 
     expect(find.text('partial.example'), findsOneWidget);
     expect(find.text('failed.example'), findsOneWidget);
     expect(find.text('clear.example'), findsNothing);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('empty history offers working URL and message navigation', (
     tester,
@@ -109,10 +101,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.text('فحص رابط'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
     expect(tabs, <int>[1]);
+
     await tester.tap(find.text('تحليل رسالة'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
     expect(tabs, <int>[1, 2]);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 }
