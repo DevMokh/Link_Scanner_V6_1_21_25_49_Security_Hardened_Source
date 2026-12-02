@@ -231,7 +231,7 @@ def parse_public_http_url(raw: str) -> tuple[str, str, int]:
         # Prevent libc/DNS shorthand interpretations such as 127.1, 2130706433,
         # octal-looking IPv4, or hexadecimal integer hosts.
         numeric_host = re.fullmatch(
-            r"(?i)(?:0x[0-9a-f]+|[0-9]+)(?:\\.(?:0x[0-9a-f]+|[0-9]+))*",
+            r"(?i)(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))*",
             host,
         )
         if numeric_host:
