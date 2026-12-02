@@ -31,7 +31,10 @@ class AppHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
               borderRadius: BorderRadius.circular(UiRadius.control),
-              border: Border.all(color: alpha(C.accentPrimary, 0.24), width: 0.8),
+              border: Border.all(
+                color: alpha(C.accentPrimary, 0.24),
+                width: 0.8,
+              ),
             ),
             child: Icon(icon, color: C.accentPrimary, size: 21),
           );
