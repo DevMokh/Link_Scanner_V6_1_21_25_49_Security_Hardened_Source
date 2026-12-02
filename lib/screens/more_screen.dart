@@ -103,7 +103,7 @@ class MoreScreen extends StatelessWidget {
           icon: Icons.grid_view_rounded,
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -288,8 +288,8 @@ class MoreScreen extends StatelessWidget {
 
   Widget _consoleBanner() {
     return GlassCard(
-      padding: const EdgeInsets.all(14),
-      radius: 20,
+      padding: const EdgeInsets.all(16),
+      radius: 21,
       borderColor: alpha(C.accentPrimary, 0.28),
       child: Row(
         children: [
@@ -299,7 +299,7 @@ class MoreScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
               border: Border.all(color: alpha(C.accentPrimary, 0.30)),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
               Icons.grid_view_rounded,
@@ -356,7 +356,7 @@ class MoreScreen extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           child: GlassCard(
             padding: EdgeInsets.all(compact ? 11 : 12),
             radius: 18,
