@@ -35,8 +35,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
+    print('HISTORY_DIAG setup: before mock prefs');
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    print('HISTORY_DIAG setup: before history clear');
     await HistoryStore.instance.clear();
+    print('HISTORY_DIAG setup: after history clear');
   });
 
   testWidgets('message scan clearly states that message text stays local', (
@@ -71,18 +74,27 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    print('HISTORY_DIAG needs-review: before add partial');
     await HistoryStore.instance.add(
       _item(1, 'partial.example', Verdict.partialScan),
     );
+    print('HISTORY_DIAG needs-review: after add partial');
+    print('HISTORY_DIAG needs-review: before add failed');
     await HistoryStore.instance.add(
       _item(2, 'failed.example', Verdict.analysisFailed),
     );
+    print('HISTORY_DIAG needs-review: after add failed');
+    print('HISTORY_DIAG needs-review: before add clear');
     await HistoryStore.instance.add(
       _item(3, 'clear.example', Verdict.noIndicators),
     );
+    print('HISTORY_DIAG needs-review: after add clear');
 
+    print('HISTORY_DIAG needs-review: before pumpWidget');
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
+    print('HISTORY_DIAG needs-review: after pumpWidget');
     await tester.pump(const Duration(milliseconds: 300));
+    print('HISTORY_DIAG needs-review: after pump 300');
 
     final filter = find.text('يحتاج مراجعة');
     expect(filter, findsOneWidget);
@@ -98,7 +110,7 @@ void main() {
     expect(find.text('partial.example'), findsOneWidget);
     expect(find.text('failed.example'), findsOneWidget);
     expect(find.text('clear.example'), findsNothing);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('empty history offers working URL and message navigation', (
     tester,
@@ -109,8 +121,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final tabs = <int>[];
+    print('HISTORY_DIAG empty: before pumpWidget');
     await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
+    print('HISTORY_DIAG empty: after pumpWidget');
     await tester.pump(const Duration(milliseconds: 300));
+    print('HISTORY_DIAG empty: after pump 300');
 
     // Exercise the real button callbacks without triggering implicit
     // ensureVisible scroll animations in the widget-test environment.
@@ -127,5 +142,5 @@ void main() {
     messageButton.onPressed!();
     await tester.pump();
     expect(tabs, <int>[1, 2]);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 }
