@@ -23,8 +23,9 @@ void main() {
           time: DateTime.now(),
         ),
       );
-      final current = UrlAnalyzer.analyze('https://login.example.com/verify')
-          .parts!;
+      final current = UrlAnalyzer.analyze(
+        'https://login.example.com/verify',
+      ).parts!;
       final findings = CampaignCorrelator.analyze(current);
       expect(
         findings.any((f) => f.code == 'local_history_known_high_risk'),

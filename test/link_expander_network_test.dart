@@ -191,12 +191,15 @@ void main() {
       if (tlsStarted) await tls.close(force: true);
     });
 
-    test('شهادة موثوقة لاسم localhost: الاتصال المثبّت على IP ينجح (الاسم هو اللي بيتحقق)', () async {
-      LinkExpander.securityContextForTesting = trustTestCert;
-      final r = await LinkExpander.expand('https://localhost:${tls.port}/');
-      expect(r.error, isNull, reason: r.error);
-      expect(r.statusCode, 200);
-    });
+    test(
+      'شهادة موثوقة لاسم localhost: الاتصال المثبّت على IP ينجح (الاسم هو اللي بيتحقق)',
+      () async {
+        LinkExpander.securityContextForTesting = trustTestCert;
+        final r = await LinkExpander.expand('https://localhost:${tls.port}/');
+        expect(r.error, isNull, reason: r.error);
+        expect(r.statusCode, 200);
+      },
+    );
 
     test(
       'نفس السيرفر بالـ IP (127.0.0.1): الشهادة لا تطابق الاسم فيفشل',

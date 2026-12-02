@@ -394,7 +394,8 @@ class ScanResult {
           },
       ],
       'url_contents_redacted': true,
-      'disclaimer': 'No detected indicators is not a guarantee that the URL is safe. Full URL, path, query, and finding details were omitted from this share-safe JSON export.',
+      'disclaimer':
+          'No detected indicators is not a guarantee that the URL is safe. Full URL, path, query, and finding details were omitted from this share-safe JSON export.',
     };
   }
 

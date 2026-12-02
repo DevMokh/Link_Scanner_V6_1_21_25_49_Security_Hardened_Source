@@ -31,8 +31,9 @@ class CampaignCorrelator {
         exactHighRisk.add(HistoryItemRef(item.title, item.score, previousHost));
         continue;
       }
-      final previousDomain = UrlAnalyzer.registrableDomain(previousHost)
-          .toLowerCase();
+      final previousDomain = UrlAnalyzer.registrableDomain(
+        previousHost,
+      ).toLowerCase();
       if (currentDomain.isNotEmpty && previousDomain == currentDomain) {
         siblingHighRisk.add(
           HistoryItemRef(item.title, item.score, previousHost),

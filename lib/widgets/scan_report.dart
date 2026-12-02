@@ -445,7 +445,8 @@ class AdvancedReportDossier extends StatelessWidget {
         const Finding(
           severity: Severity.danger,
           title: 'تحويل إلى وجهة محظورة',
-          detail: 'أوقف NetGuard الاتصال قبل الوصول إلى الوجهة الداخلية أو غير العامة.',
+          detail:
+              'أوقف NetGuard الاتصال قبل الوصول إلى الوجهة الداخلية أو غير العامة.',
         ),
     ];
     final campaign = report.campaignFindings;

@@ -110,8 +110,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   void _openImage() {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const ImageScanScreen()));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ImageScanScreen()));
   }
 
   @override

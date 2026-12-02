@@ -81,24 +81,33 @@ const Map<S, String> _ar = <S, String>{
   S.levelMedium: 'مشبوه',
   S.levelHigh: 'خطير',
   S.levelCritical: 'احتيال مرجّح',
-  S.adviceLow: 'لم نجد علامات خطر واضحة، لكن هذا لا يعني أنه آمن 100%. افتحه فقط لو كنت تتوقعه من مصدر موثوق.',
-  S.adviceMedium: 'فيه علامات تستدعي الحذر. لا تُدخل أي بيانات أو أكواد، وتأكد من المصدر أولًا.',
+  S.adviceLow:
+      'لم نجد علامات خطر واضحة، لكن هذا لا يعني أنه آمن 100%. افتحه فقط لو كنت تتوقعه من مصدر موثوق.',
+  S.adviceMedium:
+      'فيه علامات تستدعي الحذر. لا تُدخل أي بيانات أو أكواد، وتأكد من المصدر أولًا.',
   S.adviceHigh:
       'علامات قوية على التصيّد. الأفضل ألا تفتحه، ولا تدخل أي بيانات.',
-  S.adviceCritical: 'يشبه الاحتيال بدرجة كبيرة. لا تفتحه، لا ترد، واحذف الرسالة أو أبلغ عنها.',
+  S.adviceCritical:
+      'يشبه الاحتيال بدرجة كبيرة. لا تفتحه، لا ترد، واحذف الرسالة أو أبلغ عنها.',
   S.verdictConfirmed: 'تهديد مؤكد',
-  S.adviceConfirmed: 'مصدر موثوق صنّف هذا المحتوى كتهديد. لا تفتحه ولا تدخل أي بيانات، واحذف الرسالة أو أبلغ عنها.',
+  S.adviceConfirmed:
+      'مصدر موثوق صنّف هذا المحتوى كتهديد. لا تفتحه ولا تدخل أي بيانات، واحذف الرسالة أو أبلغ عنها.',
   S.verdictInsufficient: 'معلومات غير كافية',
-  S.adviceInsufficient: 'المحتوى قليل أو غير واضح بما يكفي للحكم عليه. لا نستطيع القول إنه بلا مؤشرات؛ أضف تفاصيل أكثر أو تحقق من المصدر.',
+  S.adviceInsufficient:
+      'المحتوى قليل أو غير واضح بما يكفي للحكم عليه. لا نستطيع القول إنه بلا مؤشرات؛ أضف تفاصيل أكثر أو تحقق من المصدر.',
   S.verdictPartial: 'فحص جزئي',
-  S.advicePartial: 'الفحص لم يكتمل (مصدر فشل أو جزء من المحتوى لم يُفحص)، فلا نستطيع القول إنه بلا مؤشرات. تعامل معه بحذر وراجع تفاصيل النتيجة.',
+  S.advicePartial:
+      'الفحص لم يكتمل (مصدر فشل أو جزء من المحتوى لم يُفحص)، فلا نستطيع القول إنه بلا مؤشرات. تعامل معه بحذر وراجع تفاصيل النتيجة.',
   S.verdictInvalid: 'إدخال غير صالح',
-  S.adviceInvalid: 'المدخل ليس رابط ويب صالحًا (http/https)، فلم يتم فحصه ولا تُعرض له درجة خطر. راجع الكتابة وحاول مرة أخرى.',
+  S.adviceInvalid:
+      'المدخل ليس رابط ويب صالحًا (http/https)، فلم يتم فحصه ولا تُعرض له درجة خطر. راجع الكتابة وحاول مرة أخرى.',
   S.verdictFailed: 'فشل التحليل',
-  S.adviceFailed: 'حدث خطأ أثناء التحليل، فلا نعرف نتيجة هذا الفحص. اعتبره غير مفحوص وتعامل معه بحذر.',
+  S.adviceFailed:
+      'حدث خطأ أثناء التحليل، فلا نعرف نتيجة هذا الفحص. اعتبره غير مفحوص وتعامل معه بحذر.',
   S.copyReport: 'نسخ التقرير',
   S.languageLabel: 'لغة الواجهة',
-  S.languageHint: 'يترجم شريط التنقل وعناوين الشاشات ونتيجة الفحص. شرح المؤشرات التفصيلي والتدريب يفضلوا عربي حاليًا.',
+  S.languageHint:
+      'يترجم شريط التنقل وعناوين الشاشات ونتيجة الفحص. شرح المؤشرات التفصيلي والتدريب يفضلوا عربي حاليًا.',
 };
 
 const Map<S, String> _en = <S, String>{
@@ -129,23 +138,33 @@ const Map<S, String> _en = <S, String>{
   S.levelMedium: 'Suspicious',
   S.levelHigh: 'Dangerous',
   S.levelCritical: 'Likely scam',
-  S.adviceLow: "We didn't find clear danger signs, but that doesn't mean it's 100% safe. Only open it if you expect it from a source you trust.",
-  S.adviceMedium: 'There are signs that call for caution. Do not enter any data or codes, and verify the source first.',
-  S.adviceHigh: "Strong signs of phishing. It's best not to open it, and don't enter any data.",
-  S.adviceCritical: 'This strongly resembles a scam. Do not open it, do not reply, and delete or report the message.',
+  S.adviceLow:
+      "We didn't find clear danger signs, but that doesn't mean it's 100% safe. Only open it if you expect it from a source you trust.",
+  S.adviceMedium:
+      'There are signs that call for caution. Do not enter any data or codes, and verify the source first.',
+  S.adviceHigh:
+      "Strong signs of phishing. It's best not to open it, and don't enter any data.",
+  S.adviceCritical:
+      'This strongly resembles a scam. Do not open it, do not reply, and delete or report the message.',
   S.verdictConfirmed: 'Confirmed threat',
-  S.adviceConfirmed: 'A trusted source flagged this as a threat. Do not open it or enter any data, and delete or report the message.',
+  S.adviceConfirmed:
+      'A trusted source flagged this as a threat. Do not open it or enter any data, and delete or report the message.',
   S.verdictInsufficient: 'Not enough information',
-  S.adviceInsufficient: 'There is too little content to judge. We cannot say there are no indicators; add more detail or verify the source.',
+  S.adviceInsufficient:
+      'There is too little content to judge. We cannot say there are no indicators; add more detail or verify the source.',
   S.verdictPartial: 'Partial scan',
-  S.advicePartial: 'The scan did not complete (a source failed or part of the content was not checked), so we cannot say there are no indicators. Be careful and review the details.',
+  S.advicePartial:
+      'The scan did not complete (a source failed or part of the content was not checked), so we cannot say there are no indicators. Be careful and review the details.',
   S.verdictInvalid: 'Invalid input',
-  S.adviceInvalid: 'The input is not a valid web link (http/https), so it was not scanned and no risk score is shown. Check what you typed and try again.',
+  S.adviceInvalid:
+      'The input is not a valid web link (http/https), so it was not scanned and no risk score is shown. Check what you typed and try again.',
   S.verdictFailed: 'Analysis failed',
-  S.adviceFailed: 'An error occurred during analysis, so the result of this scan is unknown. Treat it as unscanned and be careful.',
+  S.adviceFailed:
+      'An error occurred during analysis, so the result of this scan is unknown. Treat it as unscanned and be careful.',
   S.copyReport: 'Copy report',
   S.languageLabel: 'Interface language',
-  S.languageHint: 'Translates the nav bar, screen headers and the scan verdict. Detailed finding explanations and training stay in Arabic for now.',
+  S.languageHint:
+      'Translates the nav bar, screen headers and the scan verdict. Detailed finding explanations and training stay in Arabic for now.',
 };
 
 String tr(S key) => (SettingsStore.instance.english ? _en : _ar)[key] ?? '';

@@ -352,21 +352,24 @@ void main() {
       expectAccounting(run, inputTokens: n);
     });
 
-    test('10) أكتر من 100 (105 و1000): الزيادة بتتعدّ وما بتتفحصش، والمجموع بيتطابق', () {
-      for (final n in <int>[105, 1000]) {
-        final run = runBatch(bulkText(n), analyzer: fakeAnalyzer);
-        expect(run.parsed.links.length, 100, reason: '$n');
-        expect(run.summary.recognized, 100, reason: '$n');
-        expect(run.summary.overflow, n - 100, reason: '$n');
-        expect(run.results.length, 100, reason: '$n');
-        expect(
-          run.report,
-          contains('تم تجاهل ${n - 100} رابطًا'),
-          reason: '$n',
-        );
-        expectAccounting(run, inputTokens: n, reason: '$n');
-      }
-    });
+    test(
+      '10) أكتر من 100 (105 و1000): الزيادة بتتعدّ وما بتتفحصش، والمجموع بيتطابق',
+      () {
+        for (final n in <int>[105, 1000]) {
+          final run = runBatch(bulkText(n), analyzer: fakeAnalyzer);
+          expect(run.parsed.links.length, 100, reason: '$n');
+          expect(run.summary.recognized, 100, reason: '$n');
+          expect(run.summary.overflow, n - 100, reason: '$n');
+          expect(run.results.length, 100, reason: '$n');
+          expect(
+            run.report,
+            contains('تم تجاهل ${n - 100} رابطًا'),
+            reason: '$n',
+          );
+          expectAccounting(run, inputTokens: n, reason: '$n');
+        }
+      },
+    );
 
     test('11) خطأ في منتصف الدفعة ما يوقّفش الباقي ولا يغيّر الترتيب', () {
       final links = <String>[

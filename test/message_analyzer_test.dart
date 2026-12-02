@@ -229,23 +229,26 @@ void main() {
       expect(ar.score, 12);
     });
 
-    test('كلمات عامة (login / bank / invoice) إشارات ضعيفة: نفس الدرجة بالعربي والإنجليزي ومش "مشبوه"', () {
-      final en = MessageAnalyzer.analyze(
-        'Please login to your bank account to view your invoice',
-      );
-      final ar = MessageAnalyzer.analyze(
-        'من فضلك سجل الدخول إلى حساب البنك لعرض الفاتورة',
-      );
-      const want = <String>{'msg_cta', 'msg_authority', 'msg_payment'};
-      expect(msgCodes(en), want);
-      expect(msgCodes(ar), want);
-      expect(en.score, 10);
-      expect(ar.score, 10);
-      expect(en.level, RiskLevel.low);
-      expect(ar.level, RiskLevel.low);
-      expect(en.verdict, Verdict.noIndicators);
-      expect(ar.verdict, Verdict.noIndicators);
-    });
+    test(
+      'كلمات عامة (login / bank / invoice) إشارات ضعيفة: نفس الدرجة بالعربي والإنجليزي ومش "مشبوه"',
+      () {
+        final en = MessageAnalyzer.analyze(
+          'Please login to your bank account to view your invoice',
+        );
+        final ar = MessageAnalyzer.analyze(
+          'من فضلك سجل الدخول إلى حساب البنك لعرض الفاتورة',
+        );
+        const want = <String>{'msg_cta', 'msg_authority', 'msg_payment'};
+        expect(msgCodes(en), want);
+        expect(msgCodes(ar), want);
+        expect(en.score, 10);
+        expect(ar.score, 10);
+        expect(en.level, RiskLevel.low);
+        expect(ar.level, RiskLevel.low);
+        expect(en.verdict, Verdict.noIndicators);
+        expect(ar.verdict, Verdict.noIndicators);
+      },
+    );
 
     test('طلب كود التحقق: نفس الإشارة بالعربي والإنجليزي', () {
       final en = MessageAnalyzer.analyze(

@@ -18,12 +18,13 @@ void mockHttp(
   )
   make,
 ) {
-  httpOverride = (
-    String method,
-    Uri uri, {
-    Map<String, String>? headers,
-    String? body,
-  }) async => make(method, uri, headers, body);
+  httpOverride =
+      (
+        String method,
+        Uri uri, {
+        Map<String, String>? headers,
+        String? body,
+      }) async => make(method, uri, headers, body);
 }
 
 HttpResult jsonRes(int status, Object body) =>
@@ -147,22 +148,24 @@ void main() {
         (await OnlineIntel.webRisk('https://a.example.com/', _key)).status,
         IntelStatus.error,
       );
-      httpOverride = (
-        String m,
-        Uri u, {
-        Map<String, String>? headers,
-        String? body,
-      }) async => throw const SocketException('x');
+      httpOverride =
+          (
+            String m,
+            Uri u, {
+            Map<String, String>? headers,
+            String? body,
+          }) async => throw const SocketException('x');
       expect(
         (await OnlineIntel.webRisk('https://a.example.com/', _key)).status,
         IntelStatus.error,
       );
-      httpOverride = (
-        String m,
-        Uri u, {
-        Map<String, String>? headers,
-        String? body,
-      }) async => throw TimeoutException('x');
+      httpOverride =
+          (
+            String m,
+            Uri u, {
+            Map<String, String>? headers,
+            String? body,
+          }) async => throw TimeoutException('x');
       expect(
         (await OnlineIntel.webRisk('https://a.example.com/', _key)).status,
         IntelStatus.error,
@@ -314,12 +317,13 @@ void main() {
         );
         OnlineIntel.resetPhishTankRateLimitForTesting();
 
-        httpOverride = (
-          String m,
-          Uri u, {
-          Map<String, String>? headers,
-          String? body,
-        }) async => throw const SocketException('offline');
+        httpOverride =
+            (
+              String m,
+              Uri u, {
+              Map<String, String>? headers,
+              String? body,
+            }) async => throw const SocketException('offline');
         expect(
           (await OnlineIntel.phishTank(sampleUrl)).status,
           IntelStatus.error,
@@ -328,12 +332,13 @@ void main() {
     );
 
     test('الاستجابة المقطوعة لا يتم اعتمادها', () async {
-      httpOverride = (
-        String m,
-        Uri u, {
-        Map<String, String>? headers,
-        String? body,
-      }) async => const HttpResult(200, '{"results":{}}', truncated: true);
+      httpOverride =
+          (
+            String m,
+            Uri u, {
+            Map<String, String>? headers,
+            String? body,
+          }) async => const HttpResult(200, '{"results":{}}', truncated: true);
       expect(
         (await OnlineIntel.phishTank(sampleUrl)).status,
         IntelStatus.error,
@@ -529,26 +534,31 @@ void main() {
       expect(r.status, IntelStatus.clean);
     });
 
-    test('فشل RDAP (مهلة/شبكة) = error بدون نقاط (مفيش نقاط عشوائية عند فشل مصدر خارجي)', () async {
-      httpOverride = (
-        String m,
-        Uri u, {
-        Map<String, String>? headers,
-        String? body,
-      }) async => throw TimeoutException('x');
-      final t = await OnlineIntel.rdap('a.example.com');
-      expect(t.status, IntelStatus.error);
-      expect(t.findings, isEmpty);
-      httpOverride = (
-        String m,
-        Uri u, {
-        Map<String, String>? headers,
-        String? body,
-      }) async => throw const SocketException('x');
-      final n = await OnlineIntel.rdap('a.example.com');
-      expect(n.status, IntelStatus.error);
-      expect(n.findings, isEmpty);
-    });
+    test(
+      'فشل RDAP (مهلة/شبكة) = error بدون نقاط (مفيش نقاط عشوائية عند فشل مصدر خارجي)',
+      () async {
+        httpOverride =
+            (
+              String m,
+              Uri u, {
+              Map<String, String>? headers,
+              String? body,
+            }) async => throw TimeoutException('x');
+        final t = await OnlineIntel.rdap('a.example.com');
+        expect(t.status, IntelStatus.error);
+        expect(t.findings, isEmpty);
+        httpOverride =
+            (
+              String m,
+              Uri u, {
+              Map<String, String>? headers,
+              String? body,
+            }) async => throw const SocketException('x');
+        final n = await OnlineIntel.rdap('a.example.com');
+        expect(n.status, IntelStatus.error);
+        expect(n.findings, isEmpty);
+      },
+    );
 
     test('404 / بدون تاريخ = skipped، و500 = error', () async {
       mockHttp((m, u, h, b) => const HttpResult(404, ''));

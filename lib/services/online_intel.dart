@@ -278,7 +278,8 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.error,
-          message: 'مفتاح Google Cloud غير صالح أو Web Risk API غير مفعّلة في المشروع.',
+          message:
+              'مفتاح Google Cloud غير صالح أو Web Risk API غير مفعّلة في المشروع.',
         );
       }
       if (r.status == 429) {
@@ -306,12 +307,14 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.clean,
-          message: 'لم يظهر الرابط في قوائم Web Risk التي تم الاستعلام عنها. هذا لا يضمن الأمان.',
+          message:
+              'لم يظهر الرابط في قوائم Web Risk التي تم الاستعلام عنها. هذا لا يضمن الأمان.',
           findings: <Finding>[
             Finding(
               severity: Severity.good,
               title: 'Google Web Risk: لا يوجد تطابق معروف',
-              detail: 'لم يظهر تطابق في قوائم التهديد المطلوبة؛ قد يكون التهديد جديدًا أو غير مدرج.',
+              detail:
+                  'لم يظهر تطابق في قوائم التهديد المطلوبة؛ قد يكون التهديد جديدًا أو غير مدرج.',
             ),
           ],
         );
@@ -454,7 +457,8 @@ class OnlineIntel {
       return IntelResult(
         source: src,
         status: IntelStatus.skipped,
-        message: 'تم إيقاف استعلام PhishTank مؤقتًا احترامًا لحد الطلبات. جرّب لاحقًا؛ لم يتم التحقق من الرابط بهذا المصدر.',
+        message:
+            'تم إيقاف استعلام PhishTank مؤقتًا احترامًا لحد الطلبات. جرّب لاحقًا؛ لم يتم التحقق من الرابط بهذا المصدر.',
       );
     }
     final last = _phishTankLastRequestAt;
@@ -462,7 +466,8 @@ class OnlineIntel {
       return const IntelResult(
         source: src,
         status: IntelStatus.skipped,
-        message: 'تم تأجيل استعلام PhishTank لثوانٍ قليلة لتقليل الطلبات. لم يتم التحقق من الرابط بهذا المصدر.',
+        message:
+            'تم تأجيل استعلام PhishTank لثوانٍ قليلة لتقليل الطلبات. لم يتم التحقق من الرابط بهذا المصدر.',
       );
     }
 
@@ -495,7 +500,8 @@ class OnlineIntel {
         return const IntelResult(
           source: src,
           status: IntelStatus.error,
-          message: 'PhishTank فرض حدًا للطلبات. أوقفنا الاستعلام مؤقتًا؛ لم يتم اعتبار الرابط نظيفًا.',
+          message:
+              'PhishTank فرض حدًا للطلبات. أوقفنا الاستعلام مؤقتًا؛ لم يتم اعتبار الرابط نظيفًا.',
         );
       }
       if (response.status != 200) {
@@ -539,7 +545,8 @@ class OnlineIntel {
             Finding(
               severity: Severity.good,
               title: 'PhishTank: لا يوجد تطابق معروف',
-              detail: 'لم يظهر الرابط في قاعدة PhishTank وقت الاستعلام؛ قد يكون تهديدًا جديدًا أو غير مدرج.',
+              detail:
+                  'لم يظهر الرابط في قاعدة PhishTank وقت الاستعلام؛ قد يكون تهديدًا جديدًا أو غير مدرج.',
             ),
           ],
         );
@@ -559,7 +566,8 @@ class OnlineIntel {
               code: 'phishtank_verified_phish',
               severity: Severity.danger,
               title: 'PhishTank: تصيّد مؤكد',
-              detail: 'الرابط موجود في قاعدة PhishTank وتم التحقق منه وما زال صالحًا.',
+              detail:
+                  'الرابط موجود في قاعدة PhishTank وتم التحقق منه وما زال صالحًا.',
               points: 85,
               confirmed: true,
               family: 'phishing',
@@ -570,7 +578,8 @@ class OnlineIntel {
       return const IntelResult(
         source: src,
         status: IntelStatus.info,
-        message: 'الرابط موجود في PhishTank لكن حالته غير مؤكدة أو لم تعد صالحة؛ لم نعتبره تهديدًا مؤكدًا.',
+        message:
+            'الرابط موجود في PhishTank لكن حالته غير مؤكدة أو لم تعد صالحة؛ لم نعتبره تهديدًا مؤكدًا.',
         findings: <Finding>[
           Finding(
             severity: Severity.info,
@@ -702,7 +711,8 @@ class OnlineIntel {
             Finding(
               severity: Severity.warn,
               title: 'VirusTotal: $mal محرك يرصده',
-              detail: 'عدد قليل من المحركات صنّفته خبيثًا. قد يكون إنذارًا كاذبًا، لكن تعامل بحذر.',
+              detail:
+                  'عدد قليل من المحركات صنّفته خبيثًا. قد يكون إنذارًا كاذبًا، لكن تعامل بحذر.',
               points: 35,
             ),
           ],

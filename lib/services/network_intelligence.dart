@@ -148,7 +148,8 @@ class NetworkIntelligence {
                 code: 'tls_certificate_present',
                 severity: Severity.info,
                 title: 'تم التحقق من مصافحة TLS',
-                detail: 'اكتملت مصافحة TLS وتحقق النظام من الشهادة. وجود شهادة صالحة لا يثبت أن محتوى الموقع آمن.',
+                detail:
+                    'اكتملت مصافحة TLS وتحقق النظام من الشهادة. وجود شهادة صالحة لا يثبت أن محتوى الموقع آمن.',
               ),
             );
           }
@@ -179,7 +180,8 @@ class NetworkIntelligence {
             code: 'tls_probe_timeout',
             severity: Severity.info,
             title: 'انتهت مهلة فحص TLS',
-            detail: 'لم تكتمل مصافحة TLS ضمن المهلة. لا يمكن استنتاج الأمان أو الضرر من ذلك.',
+            detail:
+                'لم تكتمل مصافحة TLS ضمن المهلة. لا يمكن استنتاج الأمان أو الضرر من ذلك.',
           ),
         );
       } catch (_) {

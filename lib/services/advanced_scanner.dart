@@ -137,7 +137,9 @@ class AdvancedReport {
           code: 'dynamic_sandbox_incomplete',
           severity: Severity.info,
           title: 'التحليل الديناميكي غير مكتمل',
-          detail: dynamicSandbox!.error ?? 'لم تكتمل جلسة Chromium المعزولة. غياب التحليل الديناميكي لا يعني أن الرابط آمن.',
+          detail:
+              dynamicSandbox!.error ??
+              'لم تكتمل جلسة Chromium المعزولة. غياب التحليل الديناميكي لا يعني أن الرابط آمن.',
         ),
       ]);
     }

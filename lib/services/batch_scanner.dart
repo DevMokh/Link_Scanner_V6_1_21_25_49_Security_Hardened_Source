@@ -11,7 +11,8 @@ ScanResult _analyzeOne(String url, ScanResult Function(String) analyzer) {
   } catch (_) {
     return ScanResult.failed(
       kind: ScanKind.url,
-      detail: 'حصل خطأ غير متوقع أثناء فحص هذا الرابط، فما نقدرش نحكم عليه. اعتبره غير مفحوص وتعامل بحذر.',
+      detail:
+          'حصل خطأ غير متوقع أثناء فحص هذا الرابط، فما نقدرش نحكم عليه. اعتبره غير مفحوص وتعامل بحذر.',
       title: url,
     );
   }

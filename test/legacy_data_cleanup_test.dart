@@ -33,8 +33,9 @@ void main() {
         for (final name in names) {
           await File('${directory.path}/$name').writeAsString('legacy');
         }
-        await File('${directory.path}/keep-this-file.txt')
-            .writeAsString('keep');
+        await File(
+          '${directory.path}/keep-this-file.txt',
+        ).writeAsString('keep');
       }
 
       await LegacyDataCleanup.removeOpenPhishCache(

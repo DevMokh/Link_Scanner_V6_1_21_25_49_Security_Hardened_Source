@@ -147,7 +147,8 @@ class PageBehaviorInspector {
               code: 'page_not_html',
               severity: Severity.info,
               title: 'الوجهة ليست صفحة HTML قابلة للتحليل',
-              detail: 'تم فحص استجابة HTTP، لكن نوع المحتوى لا يسمح بتحليل سلوك صفحة ويب. لم يتم تنفيذ أي محتوى.',
+              detail:
+                  'تم فحص استجابة HTTP، لكن نوع المحتوى لا يسمح بتحليل سلوك صفحة ويب. لم يتم تنفيذ أي محتوى.',
             ),
           ],
           browserStatus: browser.status,
@@ -179,7 +180,8 @@ class PageBehaviorInspector {
             code: 'external_script_inspection_incomplete',
             severity: Severity.info,
             title: 'تحليل بعض ملفات JavaScript الخارجية غير مكتمل',
-            detail: 'تعذر جلب كل ملفات JavaScript الخارجية أو تم قطع ملف بسبب حد الحجم/الوقت. قد تكون بعض المؤشرات غير ظاهرة.',
+            detail:
+                'تعذر جلب كل ملفات JavaScript الخارجية أو تم قطع ملف بسبب حد الحجم/الوقت. قد تكون بعض المؤشرات غير ظاهرة.',
           ),
         );
       }
@@ -223,7 +225,8 @@ class PageBehaviorInspector {
                 code: 'anti_automation_challenge',
                 severity: Severity.info,
                 title: 'تم رصد تحدي أو آلية مكافحة فحص آلي',
-                detail: 'ظهرت علامات تحدي أو منع وصول في إحدى الاستجابتين أو كلتيهما. قد تكون حماية CDN/WAF طبيعية أو إخفاءً للمحتوى؛ لا يمكن اعتبارها تصيّدًا بمفردها.',
+                detail:
+                    'ظهرت علامات تحدي أو منع وصول في إحدى الاستجابتين أو كلتيهما. قد تكون حماية CDN/WAF طبيعية أو إخفاءً للمحتوى؛ لا يمكن اعتبارها تصيّدًا بمفردها.',
                 points: 4,
                 family: kFamilyWeak,
               ),
@@ -234,17 +237,20 @@ class PageBehaviorInspector {
                 code: 'browser_behavior_variance',
                 severity: Severity.info,
                 title: 'استجابة الصفحة تختلف حسب بيئة الطلب',
-                detail: 'اختلفت حالة HTTP أو نوع المحتوى أو حجم الاستجابة بين متصفح هاتف وعميل الفحص. هذا يستحق مراجعة، لكنه لا يثبت وجود Cloaking لأن التصميم المتجاوب وأنظمة الحماية قد تسبب اختلافًا طبيعيًا.',
+                detail:
+                    'اختلفت حالة HTTP أو نوع المحتوى أو حجم الاستجابة بين متصفح هاتف وعميل الفحص. هذا يستحق مراجعة، لكنه لا يثبت وجود Cloaking لأن التصميم المتجاوب وأنظمة الحماية قد تسبب اختلافًا طبيعيًا.',
                 points: 2,
                 family: kFamilyWeak,
               ),
             );
           }
         } catch (_) {
-          differentialError = 'تم تحليل محتوى الصفحة، لكن تعذرت مقارنة استجابة المتصفح بطلب أداة الفحص.';
+          differentialError =
+              'تم تحليل محتوى الصفحة، لكن تعذرت مقارنة استجابة المتصفح بطلب أداة الفحص.';
         }
       } else {
-        differentialError = 'تم تحليل محتوى الصفحة، لكن لم يتبق وقت كافٍ لاختبار اختلاف الاستجابة حسب User-Agent.';
+        differentialError =
+            'تم تحليل محتوى الصفحة، لكن لم يتبق وقت كافٍ لاختبار اختلاف الاستجابة حسب User-Agent.';
       }
       if (differentialError != null) {
         findings.add(
@@ -252,7 +258,8 @@ class PageBehaviorInspector {
             code: 'user_agent_comparison_incomplete',
             severity: Severity.info,
             title: 'مقارنة سلوك User-Agent غير مكتملة',
-            detail: 'تعذر استكمال اختبار اختلاف استجابة الخادم بين متصفح الهاتف وأداة الفحص. لم يتم اعتبار ذلك علامة خطر.',
+            detail:
+                'تعذر استكمال اختبار اختلاف استجابة الخادم بين متصفح الهاتف وأداة الفحص. لم يتم اعتبار ذلك علامة خطر.',
           ),
         );
       }
@@ -265,7 +272,8 @@ class PageBehaviorInspector {
             code: 'page_content_truncated',
             severity: Severity.info,
             title: 'تحليل محتوى الصفحة محدود بالحجم',
-            detail: 'تجاوزت الصفحة أو أحد ملفات JavaScript حد القراءة الآمن. تم تحليل الجزء المتاح فقط، لذلك قد تكون بعض المؤشرات غير مرئية.',
+            detail:
+                'تجاوزت الصفحة أو أحد ملفات JavaScript حد القراءة الآمن. تم تحليل الجزء المتاح فقط، لذلك قد تكون بعض المؤشرات غير مرئية.',
           ),
         );
       }
@@ -528,7 +536,8 @@ class PageBehaviorInspector {
             code: 'credential_form_downgrade',
             severity: Severity.danger,
             title: 'نموذج بيانات اعتماد يرسل عبر HTTP',
-            detail: 'الصفحة مشفرة لكن نموذج كلمة المرور يرسل البيانات إلى اتصال غير مشفر.',
+            detail:
+                'الصفحة مشفرة لكن نموذج كلمة المرور يرسل البيانات إلى اتصال غير مشفر.',
             points: 30,
           ),
         );
@@ -604,7 +613,8 @@ class PageBehaviorInspector {
           code: 'external_meta_redirect',
           severity: Severity.warn,
           title: 'تحويل تلقائي إلى مضيف آخر داخل HTML',
-          detail: 'تحتوي الصفحة على meta refresh ينقل المتصفح إلى مضيف مختلف. تمت ملاحظة التحويل دون تنفيذه.',
+          detail:
+              'تحتوي الصفحة على meta refresh ينقل المتصفح إلى مضيف مختلف. تمت ملاحظة التحويل دون تنفيذه.',
           points: 12,
         ),
       );
@@ -632,8 +642,9 @@ class PageBehaviorInspector {
       r'(?:window\s*\.\s*location(?:\s*\.\s*href)?|location\s*\.(?:href|assign|replace)|window\s*\.\s*open)\s*(?:=|\()',
       caseSensitive: false,
     ).hasMatch(inlineCode);
-    final longEncodedToken = RegExp(r'[A-Za-z0-9+/=_-]{240,}')
-        .hasMatch(inlineCode);
+    final longEncodedToken = RegExp(
+      r'[A-Za-z0-9+/=_-]{240,}',
+    ).hasMatch(inlineCode);
     final obfuscated =
         (hasEval || hasFunctionCtor) && (hasDecoder || longEncodedToken);
     if (obfuscated) {
@@ -642,7 +653,8 @@ class PageBehaviorInspector {
           code: 'obfuscated_inline_javascript',
           severity: Severity.warn,
           title: 'JavaScript مموّه أو مفكوك وقت التشغيل',
-          detail: 'السكربت يجمع بين تنفيذ ديناميكي أو منشئ Function وبين فك ترميز/سلاسل طويلة. لم يتم تنفيذ الكود؛ هذه إشارة تستحق تحليلًا يدويًا.',
+          detail:
+              'السكربت يجمع بين تنفيذ ديناميكي أو منشئ Function وبين فك ترميز/سلاسل طويلة. لم يتم تنفيذ الكود؛ هذه إشارة تستحق تحليلًا يدويًا.',
           points: 18,
         ),
       );
@@ -653,7 +665,8 @@ class PageBehaviorInspector {
           code: 'runtime_html_injection_pattern',
           severity: Severity.warn,
           title: 'نمط إنشاء HTML وقت التشغيل',
-          detail: 'تم العثور على document.write مع فك ترميز نصوص داخل JavaScript. قد يُستخدم لتوليد محتوى ديناميكي أو لإخفاء صفحة تصيّد.',
+          detail:
+              'تم العثور على document.write مع فك ترميز نصوص داخل JavaScript. قد يُستخدم لتوليد محتوى ديناميكي أو لإخفاء صفحة تصيّد.',
           points: 10,
         ),
       );
@@ -664,7 +677,8 @@ class PageBehaviorInspector {
           code: 'javascript_dynamic_navigation',
           severity: Severity.info,
           title: 'تنقّل ديناميكي عبر JavaScript',
-          detail: 'الصفحة تحتوي أوامر تغير موقع المتصفح أو تفتح نافذة برمجيًا. هذا شائع في التطبيقات الشرعية أيضًا؛ نربطه بمسار التحويلات قبل الحكم.',
+          detail:
+              'الصفحة تحتوي أوامر تغير موقع المتصفح أو تفتح نافذة برمجيًا. هذا شائع في التطبيقات الشرعية أيضًا؛ نربطه بمسار التحويلات قبل الحكم.',
           points: 2,
           family: kFamilyWeak,
         ),
@@ -690,7 +704,8 @@ class PageBehaviorInspector {
           code: 'credential_collection_behavior_combo',
           severity: Severity.danger,
           title: 'تجميع بيانات اعتماد مع سلوك إخفاء/تحويل',
-          detail: 'اجتمع نموذج كلمة مرور يرسل لمضيف خارجي مع JavaScript مموّه أو إطار مخفي أو تحويل خارجي. هذا التجمع أقوى من أي إشارة منفردة.',
+          detail:
+              'اجتمع نموذج كلمة مرور يرسل لمضيف خارجي مع JavaScript مموّه أو إطار مخفي أو تحويل خارجي. هذا التجمع أقوى من أي إشارة منفردة.',
           points: 24,
         ),
       );
@@ -731,7 +746,8 @@ class PageBehaviorInspector {
           code: 'script_heavy_page',
           severity: Severity.info,
           title: 'صفحة كثيفة السكربتات (${scripts.length})',
-          detail: 'كثرة السكربتات وحدها لا تعني الخطر، لكن تم تضمينها في التقرير لتسهيل مراجعة السلوك.',
+          detail:
+              'كثرة السكربتات وحدها لا تعني الخطر، لكن تم تضمينها في التقرير لتسهيل مراجعة السلوك.',
         ),
       );
     }

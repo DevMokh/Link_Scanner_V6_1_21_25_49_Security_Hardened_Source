@@ -82,16 +82,21 @@ void main() {
     },
   );
 
-  test('Tesseract فاضي لكن ML Kit لقى نص لاتيني: نستخدمه ومنقولش إن العربي ما اتقراش', () async {
-    mockChannel((call) async => <String, Object?>{'text': '', 'confidence': 0});
-    OcrService.latinFallbackOverride = (_) async =>
-        'Visit http://a.example.com now';
-    final o = await OcrService.extract('/tmp/latin.png');
-    expect(o.engine, OcrEngine.mlkitLatin);
-    expect(o.fallbackReason, 'tesseract_empty');
-    expect(o.text, 'Visit http://a.example.com now');
-    expect(o.readsArabic, isTrue);
-  });
+  test(
+    'Tesseract فاضي لكن ML Kit لقى نص لاتيني: نستخدمه ومنقولش إن العربي ما اتقراش',
+    () async {
+      mockChannel(
+        (call) async => <String, Object?>{'text': '', 'confidence': 0},
+      );
+      OcrService.latinFallbackOverride = (_) async =>
+          'Visit http://a.example.com now';
+      final o = await OcrService.extract('/tmp/latin.png');
+      expect(o.engine, OcrEngine.mlkitLatin);
+      expect(o.fallbackReason, 'tesseract_empty');
+      expect(o.text, 'Visit http://a.example.com now');
+      expect(o.readsArabic, isTrue);
+    },
+  );
 
   test(
     'Tesseract فاضي وML Kit بيفشل: بنرجّع النتيجة الفاضية (مش استثناء)',
@@ -117,17 +122,21 @@ void main() {
     },
   );
 
-  test('فشل Tesseract (PlatformException): رجوع لـ ML Kit واللغة العربية غير مدعومة', () async {
-    mockChannel(
-      (call) async => throw PlatformException(code: 'ocr_failed', message: 'x'),
-    );
-    OcrService.latinFallbackOverride = (path) async => 'hello  \f';
-    final o = await OcrService.extract('/tmp/shot.png');
-    expect(o.engine, OcrEngine.mlkitLatin);
-    expect(o.readsArabic, isFalse);
-    expect(o.fallbackReason, 'ocr_failed');
-    expect(o.text, 'hello');
-  });
+  test(
+    'فشل Tesseract (PlatformException): رجوع لـ ML Kit واللغة العربية غير مدعومة',
+    () async {
+      mockChannel(
+        (call) async =>
+            throw PlatformException(code: 'ocr_failed', message: 'x'),
+      );
+      OcrService.latinFallbackOverride = (path) async => 'hello  \f';
+      final o = await OcrService.extract('/tmp/shot.png');
+      expect(o.engine, OcrEngine.mlkitLatin);
+      expect(o.readsArabic, isFalse);
+      expect(o.fallbackReason, 'ocr_failed');
+      expect(o.text, 'hello');
+    },
+  );
 
   test('القناة غير موجودة (MissingPluginException): سبب unavailable', () async {
     mockChannel(null);
