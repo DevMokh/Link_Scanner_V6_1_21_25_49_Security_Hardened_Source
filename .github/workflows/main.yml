@@ -37,6 +37,45 @@ jobs:
   # ------------------------------------------------------------------
   # 1) البوابة: أي فشل هنا = لا يوجد APK.
   # ------------------------------------------------------------------
+  # تنسيق ملفات Dart يتم في job مستقل بصلاحية كتابة محدودة قبل بوابة الاختبارات.
+  # لا نشغّل اختبارات المشروع في هذا job؛ وظيفته الوحيدة تطبيق dart format وتحديث فرع PR نفسه.
+  format:
+    name: Apply Dart formatting
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+          channel: stable
+
+      - name: Format and commit Dart files when needed
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          dart format lib test tool
+          if git diff --quiet -- lib test tool; then
+            echo "Dart files already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- lib test tool
+          git commit -m "Apply Dart formatting to redesigned screens"
+          git push origin "HEAD:refs/heads/$PR_BRANCH"
+
   verify:
     name: Format, analyze, test
     runs-on: ubuntu-24.04
@@ -242,11 +281,12 @@ jobs:
       KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
       BUILD_TYPE: ${{ github.event.inputs.build_type || 'debug' }}
     steps:
-      # البناء يستخدم نفس commit الذي اجتاز بوابة الجودة.
+      # في PR نستخدم أحدث فرع الرأس بعد job التنسيق، وعلى push نستخدم commit الحدث.
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.ref || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           persist-credentials: false
 
       # استخدم نفس pubspec.lock الذي اجتاز التحليل والاختبارات في job التحقق.
