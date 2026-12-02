@@ -4,6 +4,13 @@ import '../core/theme.dart';
 import '../services/settings_store.dart';
 import 'common.dart';
 
+// Public builds keep Chromium administration hidden. Enable only in an
+// internal developer build with --dart-define=ENABLE_CHROMIUM_ADMIN_SETTINGS=true.
+const bool _showChromiumAdminSettings = bool.fromEnvironment(
+  'ENABLE_CHROMIUM_ADMIN_SETTINGS',
+  defaultValue: false,
+);
+
 /// إعدادات الفحص المتقدم ومفاتيح الخدمات الخارجية الاختيارية.
 class IntelSettingsPanel extends StatefulWidget {
   const IntelSettingsPanel({super.key});
@@ -118,65 +125,65 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                   style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
                 ),
               ),
-              const Divider(color: C.line, height: 28),
-              const SectionTitle('محرك Chromium المعزول'),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: SettingsStore.instance.dynamicSandboxEnabled,
-                onChanged: _toggleSandbox,
-                title: const Text('تشغيل التحليل الديناميكي', style: TextStyle(color: C.text, fontSize: 14, fontWeight: FontWeight.w700)),
-                subtitle: const Text(
-                  'يشغّل JavaScript داخل Chromium على خادمك المعزول، وليس على الهاتف. لا يستورد Cookies أو جلسات، ولا يرسل نماذج؛ طلبات POST وما شابهها محظورة.',
-                  style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
+              if (_showChromiumAdminSettings) ...[
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: SettingsStore.instance.dynamicSandboxEnabled,
+                  onChanged: _toggleSandbox,
+                  title: const Text('تشغيل التحليل الديناميكي', style: TextStyle(color: C.text, fontSize: 14, fontWeight: FontWeight.w700)),
+                  subtitle: const Text(
+                    'يشغّل JavaScript داخل Chromium على خادمك المعزول، وليس على الهاتف. لا يستورد Cookies أو جلسات، ولا يرسل نماذج؛ طلبات POST وما شابهها محظورة.',
+                    style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _sandboxEndpoint,
-                autocorrect: false,
-                enableSuggestions: false,
-                keyboardType: TextInputType.url,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.left,
-                style: const TextStyle(fontFamily: 'monospace', color: C.text, fontSize: 12),
-                decoration: fieldDecoration(hint: 'https://scanner.example.com/v1/analyze'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _sandboxToken,
-                obscureText: _hideSandboxToken,
-                autocorrect: false,
-                enableSuggestions: false,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.left,
-                style: const TextStyle(fontFamily: 'monospace', color: C.text, fontSize: 12),
-                decoration: fieldDecoration(hint: 'Chromium Sandbox API token'),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _hideSandboxToken = !_hideSandboxToken),
-                  icon: Icon(_hideSandboxToken ? Icons.visibility_rounded : Icons.visibility_off_rounded, size: 18),
-                  label: Text(_hideSandboxToken ? 'إظهار مفتاح Chromium' : 'إخفاء مفتاح Chromium'),
-                  style: TextButton.styleFrom(foregroundColor: C.muted),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _sandboxEndpoint,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  keyboardType: TextInputType.url,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(fontFamily: 'monospace', color: C.text, fontSize: 12),
+                  decoration: fieldDecoration(hint: 'https://scanner.example.com/v1/analyze'),
                 ),
-              ),
-              FilledButton.icon(
-                onPressed: _saveSandbox,
-                style: filledButtonStyle(),
-                icon: const Icon(Icons.save_rounded),
-                label: const Text('حفظ إعدادات Chromium'),
-              ),
-              if (!SettingsStore.instance.dynamicSandboxSecure)
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text('تحذير: التخزين الآمن غير متاح؛ عنوان الخدمة والمفتاح لن يبقيا بعد إغلاق التطبيق.', style: TextStyle(color: C.amber, fontSize: 11.5)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _sandboxToken,
+                  obscureText: _hideSandboxToken,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(fontFamily: 'monospace', color: C.text, fontSize: 12),
+                  decoration: fieldDecoration(hint: 'Chromium Sandbox API token'),
                 ),
-              const SizedBox(height: 8),
-              const Text(
-                'لا تفعّل هذا الخيار قبل نشر sandbox_service على خادم مخصص، تفعيل HTTPS، وتطبيق قواعد منع الوصول للشبكات الخاصة. سيتم إرسال الرابط الكامل إلى خادمك عند الفحص.',
-                style: TextStyle(color: C.amber, fontSize: 11.5, height: 1.45),
-              ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => setState(() => _hideSandboxToken = !_hideSandboxToken),
+                    icon: Icon(_hideSandboxToken ? Icons.visibility_rounded : Icons.visibility_off_rounded, size: 18),
+                    label: Text(_hideSandboxToken ? 'إظهار مفتاح Chromium' : 'إخفاء مفتاح Chromium'),
+                    style: TextButton.styleFrom(foregroundColor: C.muted),
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: _saveSandbox,
+                  style: filledButtonStyle(),
+                  icon: const Icon(Icons.save_rounded),
+                  label: const Text('حفظ إعدادات Chromium'),
+                ),
+                if (!SettingsStore.instance.dynamicSandboxSecure)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text('تحذير: التخزين الآمن غير متاح؛ عنوان الخدمة والمفتاح لن يبقيا بعد إغلاق التطبيق.', style: TextStyle(color: C.amber, fontSize: 11.5)),
+                  ),
+                const SizedBox(height: 8),
+                const Text(
+                  'لا تفعّل هذا الخيار قبل نشر sandbox_service على خادم مخصص، تفعيل HTTPS، وتطبيق قواعد منع الوصول للشبكات الخاصة. سيتم إرسال الرابط الكامل إلى خادمك عند الفحص.',
+                  style: TextStyle(color: C.amber, fontSize: 11.5, height: 1.45),
+                ),
+              ],
               const Divider(color: C.line, height: 28),
               const SectionTitle('وضع المصادر المجانية'),
               const Text(
