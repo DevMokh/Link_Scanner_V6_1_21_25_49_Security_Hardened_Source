@@ -459,6 +459,8 @@ def assess_snapshot(snapshot: Any, requested_url: str) -> tuple[list[dict[str, A
         if not isinstance(form, dict):
             malformed = True
             continue
+        if not {"action", "method", "password_fields"}.issubset(form):
+            malformed = True
 
         raw_count = form.get("password_fields", 0)
         if isinstance(raw_count, int) and not isinstance(raw_count, bool):
@@ -519,6 +521,8 @@ def assess_snapshot(snapshot: Any, requested_url: str) -> tuple[list[dict[str, A
         if not isinstance(frame, dict):
             malformed = True
             continue
+        if not {"hidden", "external"}.issubset(frame):
+            malformed = True
         hidden = frame.get("hidden", False)
         external = frame.get("external", False)
         if not isinstance(hidden, bool) or not isinstance(external, bool):
