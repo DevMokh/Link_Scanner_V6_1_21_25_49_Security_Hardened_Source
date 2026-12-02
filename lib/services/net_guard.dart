@@ -42,10 +42,12 @@ class NetGuard {
   ];
 
   // شكل "رقمي" (أجزاء أرقام أو 0x...): دومين حقيقي مفيهوش TLD رقمي.
-  static final RegExp _numericHost =
-      RegExp(r'^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$');
-  static final RegExp _strictQuad =
-      RegExp(r'^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$');
+  static final RegExp _numericHost = RegExp(
+    r'^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$',
+  );
+  static final RegExp _strictQuad = RegExp(
+    r'^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$',
+  );
   static final RegExp _badHostChars = RegExp(r'[\s\x00-\x1f\\%@/?#\[\]]');
 
   /// سبب الرفض (بالعربي) لو الرابط مش آمن نتصل بيه، وإلا null.
@@ -78,7 +80,8 @@ class NetGuard {
       host = host.substring(0, host.length - 1);
     }
     if (host.isEmpty) return 'الرابط بدون اسم موقع.';
-    if (_badHostChars.hasMatch(host)) return 'اسم الموقع يحتوي رموزًا غير مقبولة.';
+    if (_badHostChars.hasMatch(host))
+      return 'اسم الموقع يحتوي رموزًا غير مقبولة.';
 
     // IPv6 حرفي (Uri.host بيشيل الأقواس)
     if (host.contains(':')) {
@@ -121,11 +124,13 @@ class NetGuard {
     if (b0 == 10) return true; // 10/8
     if (b0 == 100 && (b1 & 0xC0) == 64) return true; // 100.64/10 (CGNAT)
     if (b0 == 127) return true; // loopback
-    if (b0 == 169 && b1 == 254) return true; // link-local + metadata 169.254.169.254
+    if (b0 == 169 && b1 == 254)
+      return true; // link-local + metadata 169.254.169.254
     if (b0 == 172 && (b1 & 0xF0) == 16) return true; // 172.16/12
     if (b0 == 192 && b1 == 0 && b2 == 0) return true; // 192.0.0.0/24
     if (b0 == 192 && b1 == 0 && b2 == 2) return true; // TEST-NET-1
-    if (b0 == 192 && b1 == 88 && b2 == 99) return true; // 6to4 relay (deprecated)
+    if (b0 == 192 && b1 == 88 && b2 == 99)
+      return true; // 6to4 relay (deprecated)
     if (b0 == 192 && b1 == 168) return true; // 192.168/16
     if (b0 == 198 && (b1 & 0xFE) == 18) return true; // 198.18/15
     if (b0 == 198 && b1 == 51 && b2 == 100) return true; // TEST-NET-2
@@ -157,15 +162,19 @@ class NetGuard {
       if (zeros(4, 12)) return _blockedV4(b[12], b[13], b[14], b[15]);
       return true;
     }
-    if (b[0] == 0xfe && (b[1] & 0xC0) == 0x80) return true; // fe80::/10 link-local
-    if (b[0] == 0xfe && (b[1] & 0xC0) == 0xC0) return true; // fec0::/10 site-local
+    if (b[0] == 0xfe && (b[1] & 0xC0) == 0x80)
+      return true; // fe80::/10 link-local
+    if (b[0] == 0xfe && (b[1] & 0xC0) == 0xC0)
+      return true; // fec0::/10 site-local
     if ((b[0] & 0xFE) == 0xFC) return true; // fc00::/7 ULA
     if (b[0] == 0xff) return true; // multicast
-    if (b[0] == 0x20 && b[1] == 0x01 && b[2] <= 0x01) return true; // 2001::/23 special-purpose
+    if (b[0] == 0x20 && b[1] == 0x01 && b[2] <= 0x01)
+      return true; // 2001::/23 special-purpose
     if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8) {
       return true; // 2001:db8::/32 documentation
     }
-    if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xF0) == 0x00) return true; // 3fff::/20 documentation
+    if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xF0) == 0x00)
+      return true; // 3fff::/20 documentation
     if (b[0] == 0x20 && b[1] == 0x02) {
       // 6to4: IPv4 مُضمَّن في البايتات 2..5؛ لا نسمح بتمرير عنوان داخلي عبر النفق.
       return _blockedV4(b[2], b[3], b[4], b[5]);
@@ -226,33 +235,35 @@ class NetGuard {
     if (userAgent != null) client.userAgent = userAgent;
     client.connectionFactory =
         (Uri target, String? proxyHost, int? proxyPort) async {
-      if (proxyHost != null) {
-        const msg = 'الاتصال عبر بروكسي غير مسموح في الفحص.';
-        onBlocked?.call(msg);
-        throw const BlockedTargetException(msg);
-      }
-      final List<InternetAddress> addrs;
-      try {
-        final lookup = resolver != null
-            ? resolver(target.host)
-            : InternetAddress.lookup(target.host);
-        addrs = await lookup.timeout(lookupTimeout?.call() ?? connectTimeout);
-      } on SocketException {
-        onDnsFailure?.call();
-        rethrow;
-      }
-      final InternetAddress ip;
-      try {
-        ip = pickSafeAddress(addrs);
-      } on BlockedTargetException catch (e) {
-        onBlocked?.call(e.reason);
-        rethrow;
-      }
-      if (target.isScheme('https')) {
-        return SecureSocket.startConnect(ip, target.port, context: context);
-      }
-      return Socket.startConnect(ip, target.port);
-    };
+          if (proxyHost != null) {
+            const msg = 'الاتصال عبر بروكسي غير مسموح في الفحص.';
+            onBlocked?.call(msg);
+            throw const BlockedTargetException(msg);
+          }
+          final List<InternetAddress> addrs;
+          try {
+            final lookup = resolver != null
+                ? resolver(target.host)
+                : InternetAddress.lookup(target.host);
+            addrs = await lookup.timeout(
+              lookupTimeout?.call() ?? connectTimeout,
+            );
+          } on SocketException {
+            onDnsFailure?.call();
+            rethrow;
+          }
+          final InternetAddress ip;
+          try {
+            ip = pickSafeAddress(addrs);
+          } on BlockedTargetException catch (e) {
+            onBlocked?.call(e.reason);
+            rethrow;
+          }
+          if (target.isScheme('https')) {
+            return SecureSocket.startConnect(ip, target.port, context: context);
+          }
+          return Socket.startConnect(ip, target.port);
+        };
     return client;
   }
 }

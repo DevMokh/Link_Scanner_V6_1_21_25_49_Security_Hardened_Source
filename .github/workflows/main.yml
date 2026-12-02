@@ -45,6 +45,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           persist-credentials: false
 
       - name: Setup Flutter
@@ -84,8 +85,11 @@ jobs:
       # Fails the quality gate if known Python dependency advisories are present.
       - name: Audit Python dependencies for known vulnerabilities
         run: |
-          python -m pip install --disable-pip-version-check --no-cache-dir "pip-audit==2.10.1"
+          python -m pip install --disable-pip-version-check --no-cache-dir "pip-audit==2.10.1" "firebase-admin>=6.5,<8"
+          # Audit the pinned sandbox requirements and the installed feed-ingestion
+          # environment (Firebase Admin SDK plus its transitive dependencies).
           pip-audit --strict -r sandbox_service/requirements-dev.txt
+          pip-audit --strict
 
       # بيانات UTS #39 مجانية ومضمّنة داخل APK؛ نحاول تحديثها من Unicode الرسمي.
       # إذا تعذر الإنترنت أو تغير المصدر، نحتفظ بالجدول المحلي ولا نوقف التطبيق أو CI.
@@ -117,9 +121,30 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # توحيد تنسيق Dart داخل بيئة التحقق فقط؛ لا يتم دفع أي تغييرات تلقائيًا.
-      - name: Format code
-        run: dart format lib test tool
+      # التحقق من تنسيق الملفات المحفوظة دون تعديلها داخل runner.
+      - name: Verify Dart formatting
+        id: dart_format
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      # عند فشل التنسيق نُخرج patch تشخيصيًا كـ artifact؛ لا نعدّل ملفات المستودع
+      # ولا نتجاوز بوابة التنسيق. هذا يسهل مراجعة الإصلاحات من الهاتف.
+      - name: Capture Dart formatting patch
+        if: failure() && steps.dart_format.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          dart format lib test tool
+          git diff --binary -- lib test tool > build/dart-format.patch
+          test -s build/dart-format.patch
+
+      - name: Upload Dart formatting patch
+        if: failure() && steps.dart_format.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dart-format-patch
+          path: build/dart-format.patch
+          if-no-files-found: error
+          retention-days: 3
 
       # إلزامي: أخطاء وتحذيرات بتوقف البناء. (--no-fatal-infos بس: الملاحظات الأسلوبية بتظهر في اللوج
       # ومبتوقفش، لكن مفيش أي إخفاء للتحذيرات.)

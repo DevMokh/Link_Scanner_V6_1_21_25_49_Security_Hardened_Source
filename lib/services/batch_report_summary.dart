@@ -145,18 +145,18 @@ class BatchReportSummary {
 
   /// أسطر ملخص التقرير المنسوخ (نص عادي). [maxLinks] = حد الدفعة.
   List<String> reportLines({required int maxLinks}) => <String>[
-        'الحد الأقصى لهذه الدفعة: $maxLinks رابط',
-        'إجمالي المدخلات المحسوبة: $totalAccounted = روابط دخلت الفحص $recognized'
-            ' + نصوص لم يُتعرّف عليها كرابط $unrecognized'
-            ' + روابط زائدة عن الحد $overflow + مكررة $duplicates',
-        'تم التعرف على: $recognized | اكتمل تحليلها: $completed'
-            ' | تحليل جزئي: $partial | لم تُفحص: $unscanned',
-        'مدخلات غير صالحة: $invalidInput | فشل التحليل: $analysisFailed',
-        'توزيع الدرجات: خطير $highRisk | مشبوه $mediumRisk'
-            ' | مؤشرات محدودة $lowSignals | بلا نقاط خطورة $zeroScore',
-        'نصوص لم يتم التعرف عليها كرابط: $unrecognized',
-        'روابط زائدة عن الحد ولم تُفحص: $overflow',
-      ];
+    'الحد الأقصى لهذه الدفعة: $maxLinks رابط',
+    'إجمالي المدخلات المحسوبة: $totalAccounted = روابط دخلت الفحص $recognized'
+        ' + نصوص لم يُتعرّف عليها كرابط $unrecognized'
+        ' + روابط زائدة عن الحد $overflow + مكررة $duplicates',
+    'تم التعرف على: $recognized | اكتمل تحليلها: $completed'
+        ' | تحليل جزئي: $partial | لم تُفحص: $unscanned',
+    'مدخلات غير صالحة: $invalidInput | فشل التحليل: $analysisFailed',
+    'توزيع الدرجات: خطير $highRisk | مشبوه $mediumRisk'
+        ' | مؤشرات محدودة $lowSignals | بلا نقاط خطورة $zeroScore',
+    'نصوص لم يتم التعرف عليها كرابط: $unrecognized',
+    'روابط زائدة عن الحد ولم تُفحص: $overflow',
+  ];
 }
 
 /// عنوان واضح للدرجة المنخفضة في التقرير المجمّع:
@@ -209,9 +209,11 @@ String buildBatchReport({
   final b = StringBuffer()
     ..writeln('تقرير فحص مجمّع - كاشف الروابط')
     ..writeln(
-        'نوع الفحص: تحليل محلي دون إنترنت. لا يتتبع تحويلات HTTP ولا يفتح المواقع.')
+      'نوع الفحص: تحليل محلي دون إنترنت. لا يتتبع تحويلات HTTP ولا يفتح المواقع.',
+    )
     ..writeln(
-        'درجة 0 تعني عدم وجود نقاط خطورة محتسبة، وليست ضمانًا بأن الرابط آمن؛ وقد تظهر ملاحظات معلوماتية بلا نقاط.');
+      'درجة 0 تعني عدم وجود نقاط خطورة محتسبة، وليست ضمانًا بأن الرابط آمن؛ وقد تظهر ملاحظات معلوماتية بلا نقاط.',
+    );
   for (final line in stats.reportLines(maxLinks: maxLinks)) {
     b.writeln(line);
   }
@@ -225,8 +227,9 @@ String buildBatchReport({
         '${r.result.effectiveScore}/100 - ${BatchReportLabels.headline(r.result)} - $visibleInput',
       );
     } else {
-      final code =
-          r.result.issueCode.isEmpty ? r.result.state.name : r.result.issueCode;
+      final code = r.result.issueCode.isEmpty
+          ? r.result.state.name
+          : r.result.issueCode;
       b.writeln('غير مفحوص ($code: ${r.result.headline}) - $visibleInput');
     }
 

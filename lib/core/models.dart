@@ -249,44 +249,42 @@ class ScanResult {
     required String issueCode,
     required String detail,
     String title = '',
-  }) =>
-      ScanResult(
-        kind: kind,
-        score: 0,
-        findings: <Finding>[
-          Finding(
-            code: 'invalid_input_$issueCode',
-            severity: Severity.warn,
-            title: 'إدخال غير صالح',
-            detail: detail,
-          ),
-        ],
-        title: title,
-        state: ScanState.invalidInput,
-        issueCode: issueCode,
-      );
+  }) => ScanResult(
+    kind: kind,
+    score: 0,
+    findings: <Finding>[
+      Finding(
+        code: 'invalid_input_$issueCode',
+        severity: Severity.warn,
+        title: 'إدخال غير صالح',
+        detail: detail,
+      ),
+    ],
+    title: title,
+    state: ScanState.invalidInput,
+    issueCode: issueCode,
+  );
 
   /// نتيجة "فشل التحليل": خطأ داخلي، مفيش حكم.
   factory ScanResult.failed({
     required ScanKind kind,
     required String detail,
     String title = '',
-  }) =>
-      ScanResult(
-        kind: kind,
-        score: 0,
-        findings: <Finding>[
-          Finding(
-            code: 'analysis_failed',
-            severity: Severity.warn,
-            title: 'تعذّر التحليل',
-            detail: detail,
-          ),
-        ],
-        title: title,
-        state: ScanState.failed,
-        partial: true,
-      );
+  }) => ScanResult(
+    kind: kind,
+    score: 0,
+    findings: <Finding>[
+      Finding(
+        code: 'analysis_failed',
+        severity: Severity.warn,
+        title: 'تعذّر التحليل',
+        detail: detail,
+      ),
+    ],
+    title: title,
+    state: ScanState.failed,
+    partial: true,
+  );
 
   final ScanKind kind;
   final int score;
@@ -444,10 +442,17 @@ class ScanResult {
       b.writeln('');
       b.writeln('الروابط داخل الرسالة:');
       for (final l in links) {
+        // Share-safe reports must not expose embedded URL paths or query
+        // parameters, which may contain reset tokens or session identifiers.
+        final hostLabel = l.parts?.host.isNotEmpty == true
+            ? l.parts!.host
+            : 'رابط بدون مضيف معروف';
         if (l.hasScore) {
-          b.writeln('* ${l.title} -> ${l.score}/100 (${l.level.label})');
+          b.writeln(
+            '* $hostLabel -> ${l.effectiveScore}/100 (${l.displayLevel.label})',
+          );
         } else {
-          b.writeln('* ${l.title} -> ${l.headline}');
+          b.writeln('* $hostLabel -> ${l.headline}');
         }
       }
     }
@@ -464,6 +469,7 @@ class HistoryItem {
     required this.title,
     required this.score,
     required this.time,
+    this.scanVerdict,
   });
 
   final int id;
@@ -472,21 +478,53 @@ class HistoryItem {
   final int score;
   final DateTime time;
 
+  /// The scan outcome is persisted separately from the numeric risk score.
+  /// A partial or insufficient scan can have a score of zero without being
+  /// equivalent to a completed scan with no detected indicators.
+  final Verdict? scanVerdict;
+
   RiskLevel get level => levelForScore(score);
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'k': kind == ScanKind.message ? 1 : 0,
-        't': title,
-        's': score,
-        'ms': time.millisecondsSinceEpoch,
-      };
+  Verdict get verdict =>
+      scanVerdict ??
+      (score >= kBandMedium ? Verdict.suspicious : Verdict.partialScan);
 
-  factory HistoryItem.fromJson(Map<String, dynamic> j) => HistoryItem(
-        id: j['id'] as int,
-        kind: (j['k'] as int) == 1 ? ScanKind.message : ScanKind.url,
-        title: j['t'] as String,
-        score: j['s'] as int,
-        time: DateTime.fromMillisecondsSinceEpoch(j['ms'] as int),
-      );
+  bool get hasFinalScore =>
+      verdict == Verdict.noIndicators ||
+      verdict == Verdict.suspicious ||
+      verdict == Verdict.confirmedThreat;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'k': kind == ScanKind.message ? 1 : 0,
+    't': title,
+    's': score,
+    'v': scanVerdict?.name,
+    'ms': time.millisecondsSinceEpoch,
+  };
+
+  static Verdict? _parseVerdict(Object? raw) {
+    if (raw is! String) return null;
+    for (final value in Verdict.values) {
+      if (value.name == raw) return value;
+    }
+    return null;
+  }
+
+  factory HistoryItem.fromJson(Map<String, dynamic> j) {
+    final score = j['s'] as int;
+    // Old records did not save the verdict. Be conservative: never silently
+    // reinterpret an old zero/low score as a completed clean scan.
+    final verdict =
+        _parseVerdict(j['v']) ??
+        (score >= kBandMedium ? Verdict.suspicious : Verdict.partialScan);
+    return HistoryItem(
+      id: j['id'] as int,
+      kind: (j['k'] as int) == 1 ? ScanKind.message : ScanKind.url,
+      title: j['t'] as String,
+      score: score,
+      time: DateTime.fromMillisecondsSinceEpoch(j['ms'] as int),
+      scanVerdict: verdict,
+    );
+  }
 }

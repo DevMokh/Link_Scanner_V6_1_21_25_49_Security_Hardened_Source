@@ -11,7 +11,9 @@ class RedirectChainAnalyzer {
     final uris = <Uri>[];
     for (final raw in chain) {
       final uri = Uri.tryParse(raw);
-      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty) {
+      if (uri != null &&
+          (uri.scheme == 'http' || uri.scheme == 'https') &&
+          uri.host.isNotEmpty) {
         uris.add(uri);
       }
     }
@@ -29,7 +31,8 @@ class RedirectChainAnalyzer {
       if (i == 0) continue;
       final previous = uris[i - 1];
       if (previous.host.toLowerCase() != uri.host.toLowerCase() ||
-          previous.port != uri.port || previous.scheme != uri.scheme) {
+          previous.port != uri.port ||
+          previous.scheme != uri.scheme) {
         originChanges++;
       }
       if (previous.scheme == 'https' && uri.scheme == 'http') {
@@ -39,34 +42,43 @@ class RedirectChainAnalyzer {
 
     final findings = <Finding>[];
     if (httpsDowngrades > 0) {
-      findings.add(Finding(
-        code: 'redirect_https_downgrade',
-        severity: Severity.warn,
-        title: 'التحويلات خفّضت الاتصال من HTTPS إلى HTTP',
-        detail: 'حدث خفض للتشفير في $httpsDowngrades مرحلة من سلسلة التحويل. قد تكشف المرحلة غير المشفرة بيانات المسار أو تتيح التلاعب بالاستجابة؛ لا تدخل بيانات حساسة بعد هذا التحويل.',
-        points: 10,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        Finding(
+          code: 'redirect_https_downgrade',
+          severity: Severity.warn,
+          title: 'التحويلات خفّضت الاتصال من HTTPS إلى HTTP',
+          detail:
+              'حدث خفض للتشفير في $httpsDowngrades مرحلة من سلسلة التحويل. قد تكشف المرحلة غير المشفرة بيانات المسار أو تتيح التلاعب بالاستجابة؛ لا تدخل بيانات حساسة بعد هذا التحويل.',
+          points: 10,
+          family: kFamilyWeak,
+        ),
+      );
     }
     if (domains.length >= 3 && originChanges >= 2) {
-      findings.add(Finding(
-        code: 'multi_domain_redirect_chain',
-        severity: Severity.warn,
-        title: 'سلسلة التحويل تمر عبر عدة نطاقات مسجلة',
-        detail: 'السلسلة عبرت ${domains.length} نطاقات مسجلة وغيّرت المضيف/الأصل $originChanges مرة. قد تكون بنية تتبع شرعية أو سلسلة إخفاء؛ افحص كل محطة والوجهة النهائية.',
-        points: 7,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        Finding(
+          code: 'multi_domain_redirect_chain',
+          severity: Severity.warn,
+          title: 'سلسلة التحويل تمر عبر عدة نطاقات مسجلة',
+          detail:
+              'السلسلة عبرت ${domains.length} نطاقات مسجلة وغيّرت المضيف/الأصل $originChanges مرة. قد تكون بنية تتبع شرعية أو سلسلة إخفاء؛ افحص كل محطة والوجهة النهائية.',
+          points: 7,
+          family: kFamilyWeak,
+        ),
+      );
     }
     if (hosts.length >= 5) {
-      findings.add(Finding(
-        code: 'many_redirect_hosts',
-        severity: Severity.info,
-        title: 'عدد كبير من المضيفين في مسار التحويل',
-        detail: 'تم رصد ${hosts.length} مضيفين مختلفين في السلسلة. هذا يزيد صعوبة التحقق من الناقلات والوجهة النهائية، لكنه لا يثبت الضرر وحده.',
-        points: 4,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        Finding(
+          code: 'many_redirect_hosts',
+          severity: Severity.info,
+          title: 'عدد كبير من المضيفين في مسار التحويل',
+          detail:
+              'تم رصد ${hosts.length} مضيفين مختلفين في السلسلة. هذا يزيد صعوبة التحقق من الناقلات والوجهة النهائية، لكنه لا يثبت الضرر وحده.',
+          points: 4,
+          family: kFamilyWeak,
+        ),
+      );
     }
     return List<Finding>.unmodifiable(findings);
   }

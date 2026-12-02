@@ -91,15 +91,18 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
     setState(() => _result = r);
     if (!r.hasScore) return; // مفيش درجة (إدخال غير صالح/فشل): مش بيتسجّل
     final n = r.links.length;
-    HistoryStore.instance.add(HistoryItem(
-      id: DateTime.now().microsecondsSinceEpoch,
-      kind: ScanKind.message,
-      title: n > 0
-          ? 'رسالة (${text.length} حرف) - $n رابط'
-          : 'رسالة (${text.length} حرف)',
-      score: r.effectiveScore,
-      time: DateTime.now(),
-    ));
+    HistoryStore.instance.add(
+      HistoryItem(
+        id: DateTime.now().microsecondsSinceEpoch,
+        kind: ScanKind.message,
+        title: n > 0
+            ? 'رسالة (${text.length} حرف) - $n رابط'
+            : 'رسالة (${text.length} حرف)',
+        score: r.effectiveScore,
+        time: DateTime.now(),
+        scanVerdict: r.verdict,
+      ),
+    );
   }
 
   Widget _inputPanel() {
@@ -169,7 +172,9 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
           OutlinedButton.icon(
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ImageScanScreen()),
+                MaterialPageRoute<void>(
+                  builder: (_) => const ImageScanScreen(),
+                ),
               );
             },
             style: outlineButtonStyle(),
@@ -220,7 +225,11 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
           ),
           subtitle: Text(
             l.hasScore ? '${l.score}/100 - ${l.level.label}' : l.headline,
-            style: TextStyle(color: c, fontWeight: FontWeight.w700, fontSize: 12.5),
+            style: TextStyle(
+              color: c,
+              fontWeight: FontWeight.w700,
+              fontSize: 12.5,
+            ),
           ),
           children: l.findings.map((f) => FindingTile(finding: f)).toList(),
         ),
@@ -258,7 +267,11 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
                       'لا تفتح هذه الروابط من الرسالة. لو كنت تتوقع الرسالة، ادخل الموقع أو التطبيق الرسمي بنفسك.',
-                      style: TextStyle(color: C.muted, fontSize: 12.5, height: 1.5),
+                      style: TextStyle(
+                        color: C.muted,
+                        fontSize: 12.5,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                 ],

@@ -1,13 +1,21 @@
 # كاشف الروابط | Link Scanner
 
-> تحديث CI: تم إصلاح خطوة نقل `pubspec.lock` لتفشل برسالة واضحة إذا لم ينتجها `flutter pub get`. هذا تعديل في مسار البناء فقط، ولا يعني أن APK اجتاز CI بعد. راجع `CI_WORKFLOW_FIX_AR.md`.
+## Latest CI-verified source candidate — 1.21.25+49
 
-## Latest source candidate — 1.21.25+49 (not CI-verified)
+- **التحقق النهائي:** GitHub Actions run [46564412054](https://github.com/DevMokh/Link_Scanner_V6_1_21_25_49_Security_Hardened_Source/actions/runs/46564412054) على commit `4ac1da095352c93d749b4a6de3ce6e8aebfd859a` — كل الوظائف انتهت بنجاح.
+- **الاختبارات:** 898 اختبار Flutter ناجح، و72 اختبار Python ناجح. `flutter analyze` و`dart format` نجحا؛ تم فحص 123 ملف Dart ولم يحتج أي ملف لتعديل تنسيق.
+- **الاعتماديات:** `pip-audit` نجح. OSV Scanner فحص 104 حزمة Flutter و9 حزم تشغيل Python و12 حزمة تطوير Python، وكانت النتيجة **No issues found**.
+- **الأداء:** اختبار اصطناعي offline لمحلل الروابط: متوسط 150.61µs وP95 يساوي 355µs؛ القياس ليس وعدًا بزمن كل جهاز.
+- **APK:** تم بناء APK Debug والتحقق من ZIP وManifest وDEX والصلاحيات والتوقيع. الحزمة `com.company.linkscannerv8`، الإصدار `1.21.25+49`، SHA-256: `201957b46c7138ca5bb919d4595423842170c2f64897899e54ca32bdd73b18f7`.
+- [تنزيل APK Debug من GitHub Actions](https://github.com/DevMokh/Link_Scanner_V6_1_21_25_49_Security_Hardened_Source/actions/runs/46564412054/artifacts/15446624385) — صلاحية الملف حتى 8 ديسمبر 2026. هذا **Debug موقّع بمفتاح debug** وليس Release نهائيًا؛ توقيع Release تخطّى لعدم توافر أسرار keystore.
+- **ملاحظات غير حاجبة:** 72 اختبار Python نجحوا مع تحذير deprecation واحد من Starlette/httpx. تحديث جدول Unicode من المصدر الرسمي لم يتاح في هذا التشغيل، فاستُخدم الجدول الاحتياطي المضمّن.
+- **قبل النشر:** ما زالت مطلوبة تجربة Docker/Chromium وجدار IPv4/IPv6 على VM مخصصة فعلية، واختبار APK على أجهزة Android حقيقية. قواعد Firestore في المستودع تحتاج نشرًا/تحققًا منفصلًا. ملف `pubspec.lock` ما زال يُمرّر بين وظائف CI كـ artifact ولم يُثبت بعد داخل المستودع؛ لذلك يلزم تثبيته لتجنب اختلاف حل الاعتماديات بين التشغيلات. نجاح CI لا يثبت خلو التطبيق من كل الثغرات.
 
 - Tightens the remote Chromium privacy boundary: every network request must stay on the exact original origin (scheme, host, and port). Cross-origin scripts, frames, API calls, and redirects are blocked before DNS; the dynamic result is marked partial when this affects rendering.
-- Adds throttling for invalid Bearer tokens, keeps valid-key access independent from the failed-auth bucket, hardens reverse-proxy response headers, and scans Python/Dart dependency manifests in CI with pinned pip-audit and OSV-Scanner workflows.
-- Preserves the existing app identity and features; see `SECURITY_HARDENING_REPORT_1.21.25_AR.md` for scope, test results, and deployment limitations.
-- This is a source candidate only. Flutter/Dart, Docker/Chromium, live firewall tests, and online dependency databases were not available in the editing environment; GitHub Actions and a disposable Linux VM must pass before release.
+- Hardens HTTP redirects: custom headers are stripped when origin changes, and cross-origin redirects that preserve request bodies are refused.
+- Bounds network response size and total read time; cancels streams on timeout or overflow.
+- Keeps message text and OCR contents local, redacts URL paths and query values from shared reports, and preserves verdict-aware scan history.
+- Preserves the existing app identity and features; see `SECURITY_HARDENING_REPORT_1.21.25_AR.md` for scope and deployment limitations.
 
 ## Previous source candidate — 1.21.20+44
 - يزيل `.com` و`.app` من قائمة الامتدادات التنفيذية، ويكشف الملفات التنفيذية في معاملات تنزيل صريحة فقط مثل `download.php?file=update.apk`.
@@ -168,7 +176,7 @@ The free-only advanced reputation path now uses RDAP and the PhishTank URL looku
 بعدها يبني APK ويشغّل `tool/verify_apk.sh` للتحقق من الملف والإصدار والأذونات والتوقيع.
 **لا يتم بناء APK أو رفعه عند فشل التحليل أو الاختبارات، ولا يتم رفعه إذا فشل التحقق النهائي.**
 
-إصدارات Actions مضبوطة على Node.js 24، وإصدار Flutter الافتراضي `3.50.0` (يمكن تغييره من `workflow_dispatch`).
+إصدارات Actions مضبوطة على Node.js 24، وإصدار Flutter الافتراضي `3.50.1` (يمكن تغييره من `workflow_dispatch`).
 لو بتستخدم أداة ترفع كل ملف في commit منفصل، الـ concurrency بيلغي الـ runs القديمة ويكمّل آخر واحد بس.
 عند التشغيل اليدوي اختر `build_type`:
 - `debug` (الافتراضي): APK للتجربة، من غير أي مفاتيح توقيع.
@@ -199,7 +207,7 @@ Tesseract و tessdata_fast و Tesseract4Android كلها بترخيص Apache-2.0
 ## حدود معروفة
 - دقة OCR العربي على أجهزة أندرويد حقيقية **لسه ما اتجرّبتش** (راجع `REVIEW_REPORT_1.11.0.md`).
 - فحص DNS يراجع كل العناوين قبل الطلب، لكنه لا يثبّت اتصال Chromium على IP الذي تم التحقق منه؛ لذلك تظل فلترة الخروج على مستوى المضيف إلزامية لمنع DNS Rebinding. لم يُختبر جدار الحماية فعليًا على خادم نشر بعد.
-- السجل بيحفظ الدرجة فقط، فالنتائج الجزئية بتظهر فيه كدرجة 0.
+- السجل المحلي يحتفظ بملخص لا يحتوي نص الرسائل أو مسارات الروابط، ويحفظ الحكم النهائي بجانب الدرجة؛ الفحص الجزئي والمعلومات غير الكافية لا يظهران كفحص مكتمل بلا مؤشرات. السجلات القديمة التي لا تحتوي الحكم تُعامل بتحفظ كفحوص غير مكتملة عند انخفاض الدرجة.
 - تفاصيل أكتر: `CHANGELOG.md` و`REPAIR_REPORT.md` و`REVIEW_REPORT_1.11.0.md` و`PRIVACY.md`.
 
 ## تحديث الواجهة — 14 نوفمبر 2026

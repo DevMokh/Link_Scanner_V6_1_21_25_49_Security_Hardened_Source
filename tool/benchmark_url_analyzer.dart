@@ -61,16 +61,19 @@ Future<void> main(List<String> args) async {
     return;
   }
   final decoded = jsonDecode(await corpusFile.readAsString()) as List<dynamic>;
-  final fixtures = decoded.map((row) {
-    final item = row as Map<String, dynamic>;
-    return _Fixture(
-      id: item['id'] as String,
-      url: item['url'] as String,
-      expectedThreat: item['expected_threat'] as bool,
-      category: item['category'] as String,
-    );
-  }).toList(growable: false);
-  if (fixtures.isEmpty || fixtures.map((f) => f.id).toSet().length != fixtures.length) {
+  final fixtures = decoded
+      .map((row) {
+        final item = row as Map<String, dynamic>;
+        return _Fixture(
+          id: item['id'] as String,
+          url: item['url'] as String,
+          expectedThreat: item['expected_threat'] as bool,
+          category: item['category'] as String,
+        );
+      })
+      .toList(growable: false);
+  if (fixtures.isEmpty ||
+      fixtures.map((f) => f.id).toSet().length != fixtures.length) {
     stderr.writeln('Benchmark corpus must be non-empty and use unique IDs.');
     exitCode = 2;
     return;
@@ -82,7 +85,11 @@ Future<void> main(List<String> args) async {
   var fn = 0;
   final categoryCounts = <String, int>{};
   for (final fixture in fixtures) {
-    categoryCounts.update(fixture.category, (value) => value + 1, ifAbsent: () => 1);
+    categoryCounts.update(
+      fixture.category,
+      (value) => value + 1,
+      ifAbsent: () => 1,
+    );
     final result = UrlAnalyzer.analyze(fixture.url);
     final predictedThreat = result.hasScore && result.score >= kBandMedium;
     if (fixture.expectedThreat && predictedThreat) {

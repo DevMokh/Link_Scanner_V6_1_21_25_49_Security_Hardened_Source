@@ -25,7 +25,11 @@ class FirestoreThreatLookup {
 
   static String _safeLabel(Object? value, String fallback) {
     if (value is! String) return fallback;
-    final cleaned = value.replaceAll(String.fromCharCode(10), ' ').replaceAll(String.fromCharCode(13), ' ').replaceAll(String.fromCharCode(9), ' ').trim();
+    final cleaned = value
+        .replaceAll(String.fromCharCode(10), ' ')
+        .replaceAll(String.fromCharCode(13), ' ')
+        .replaceAll(String.fromCharCode(9), ' ')
+        .trim();
     if (cleaned.isEmpty) return fallback;
     return cleaned.length > 72 ? cleaned.substring(0, 72) : cleaned;
   }
@@ -37,7 +41,8 @@ class FirestoreThreatLookup {
       return const IntelResult(
         source: sourceName,
         status: IntelStatus.notConfigured,
-        message: 'قاعدة التهديدات السحابية غير متاحة على هذا الجهاز أو لم يكتمل إعداد Firebase؛ لم يتم التحقق من الرابط بها.',
+        message:
+            'قاعدة التهديدات السحابية غير متاحة على هذا الجهاز أو لم يكتمل إعداد Firebase؛ لم يتم التحقق من الرابط بها.',
       );
     }
 
@@ -65,7 +70,8 @@ class FirestoreThreatLookup {
         return const IntelResult(
           source: sourceName,
           status: IntelStatus.clean,
-          message: 'لم يظهر تطابق في مؤشرات قاعدة التهديدات الحالية؛ عدم وجود تطابق لا يثبت أن الرابط آمن.',
+          message:
+              'لم يظهر تطابق في مؤشرات قاعدة التهديدات الحالية؛ عدم وجود تطابق لا يثبت أن الرابط آمن.',
         );
       }
 
@@ -74,7 +80,8 @@ class FirestoreThreatLookup {
         return const IntelResult(
           source: sourceName,
           status: IntelStatus.info,
-          message: 'وُجد سجل غير نشط أو غير مكتمل؛ لم يتم اعتباره تهديدًا مؤكدًا.',
+          message:
+              'وُجد سجل غير نشط أو غير مكتمل؛ لم يتم اعتباره تهديدًا مؤكدًا.',
         );
       }
 
@@ -84,7 +91,8 @@ class FirestoreThreatLookup {
         return const IntelResult(
           source: sourceName,
           status: IntelStatus.info,
-          message: 'وُجد سجل لكن بيانات الصلاحية أو الثقة غير مكتملة؛ لم يتم اعتماد النتيجة.',
+          message:
+              'وُجد سجل لكن بيانات الصلاحية أو الثقة غير مكتملة؛ لم يتم اعتماد النتيجة.',
         );
       }
 
@@ -93,7 +101,8 @@ class FirestoreThreatLookup {
         return const IntelResult(
           source: sourceName,
           status: IntelStatus.info,
-          message: 'قيمة الثقة في سجل التهديد غير صالحة؛ لم يتم اعتماد النتيجة.',
+          message:
+              'قيمة الثقة في سجل التهديد غير صالحة؛ لم يتم اعتماد النتيجة.',
         );
       }
 
@@ -109,7 +118,8 @@ class FirestoreThreatLookup {
         return IntelResult(
           source: sourceName,
           status: IntelStatus.info,
-          message: 'وُجد مؤشر بثقة أقل من حد الاعتماد (${(minimumConfidence * 100).round()}%)؛ يحتاج مراجعة ولا يرفع درجة الخطر.',
+          message:
+              'وُجد مؤشر بثقة أقل من حد الاعتماد (${(minimumConfidence * 100).round()}%)؛ يحتاج مراجعة ولا يرفع درجة الخطر.',
         );
       }
 
@@ -120,12 +130,14 @@ class FirestoreThreatLookup {
       return IntelResult(
         source: sourceName,
         status: IntelStatus.hit,
-        message: 'قاعدة التهديدات تطابق الرابط: $threatType (المصدر: $source، الثقة: $percent%).',
+        message:
+            'قاعدة التهديدات تطابق الرابط: $threatType (المصدر: $source، الثقة: $percent%).',
         findings: <Finding>[
           Finding(
             severity: Severity.danger,
             title: 'الرابط موجود في قاعدة التهديدات',
-            detail: 'نوع المؤشر: $threatType. المصدر: $source. مستوى الثقة: $percent%.',
+            detail:
+                'نوع المؤشر: $threatType. المصدر: $source. مستوى الثقة: $percent%.',
             points: 85,
             confirmed: true,
             code: 'firestore_threat_indicator',
@@ -137,7 +149,8 @@ class FirestoreThreatLookup {
       return const IntelResult(
         source: sourceName,
         status: IntelStatus.error,
-        message: 'تعذر الاستعلام من قاعدة التهديدات؛ الفحص السحابي غير مكتمل ولا يعني ذلك أن الرابط آمن.',
+        message:
+            'تعذر الاستعلام من قاعدة التهديدات؛ الفحص السحابي غير مكتمل ولا يعني ذلك أن الرابط آمن.',
       );
     }
   }

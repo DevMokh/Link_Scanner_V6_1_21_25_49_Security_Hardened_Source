@@ -11,16 +11,26 @@ void main() {
     await HistoryStore.instance.clear();
   });
 
-  test('correlates an exact host previously scored as high risk locally', () async {
-    await HistoryStore.instance.add(HistoryItem(
-      id: 1,
-      kind: ScanKind.url,
-      title: 'https://login.example.com/account',
-      score: 72,
-      time: DateTime.now(),
-    ));
-    final current = UrlAnalyzer.analyze('https://login.example.com/verify').parts!;
-    final findings = CampaignCorrelator.analyze(current);
-    expect(findings.any((f) => f.code == 'local_history_known_high_risk'), isTrue);
-  });
+  test(
+    'correlates an exact host previously scored as high risk locally',
+    () async {
+      await HistoryStore.instance.add(
+        HistoryItem(
+          id: 1,
+          kind: ScanKind.url,
+          title: 'https://login.example.com/account',
+          score: 72,
+          time: DateTime.now(),
+        ),
+      );
+      final current = UrlAnalyzer.analyze(
+        'https://login.example.com/verify',
+      ).parts!;
+      final findings = CampaignCorrelator.analyze(current);
+      expect(
+        findings.any((f) => f.code == 'local_history_known_high_risk'),
+        isTrue,
+      );
+    },
+  );
 }

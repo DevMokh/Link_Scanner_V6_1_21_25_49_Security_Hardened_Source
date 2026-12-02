@@ -63,8 +63,11 @@ void main() {
         final info = UrlNormalizer.parseIpv6(text);
         expect(info, isNotNull, reason: text);
         expect(info!.kind, isNot(publicKind), reason: text);
-        expect(NetGuard.isBlockedAddress(InternetAddress(text)), isTrue,
-            reason: text);
+        expect(
+          NetGuard.isBlockedAddress(InternetAddress(text)),
+          isTrue,
+          reason: text,
+        );
       });
     }
 
@@ -73,8 +76,11 @@ void main() {
         final info = UrlNormalizer.parseIpv6(text);
         expect(info, isNotNull, reason: text);
         expect(info!.kind, publicKind, reason: text);
-        expect(NetGuard.isBlockedAddress(InternetAddress(text)), isFalse,
-            reason: text);
+        expect(
+          NetGuard.isBlockedAddress(InternetAddress(text)),
+          isFalse,
+          reason: text,
+        );
       });
     }
 
@@ -89,7 +95,12 @@ void main() {
     });
 
     test('التخطي الوقائي بيشمل العناوين الجديدة قبل أي اتصال', () {
-      for (final host in <String>['3fff::1', '4000::1', '::808:808', '2001:20::1']) {
+      for (final host in <String>[
+        '3fff::1',
+        '4000::1',
+        '::808:808',
+        '2001:20::1',
+      ]) {
         expect(
           AdvancedScanner.protectiveSkipReason('http://[$host]/login', host),
           isNotNull,
@@ -98,7 +109,9 @@ void main() {
       }
       expect(
         AdvancedScanner.protectiveSkipReason(
-            'http://[2606:4700:4700::1111]/', '2606:4700:4700::1111'),
+          'http://[2606:4700:4700::1111]/',
+          '2606:4700:4700::1111',
+        ),
         isNull,
       );
     });
@@ -145,8 +158,11 @@ void main() {
         final info = UrlNormalizer.parseIpv4(text);
         expect(info, isNotNull, reason: text);
         expect(info!.kind, isNot(publicKind), reason: text);
-        expect(NetGuard.isBlockedAddress(InternetAddress(text)), isTrue,
-            reason: text);
+        expect(
+          NetGuard.isBlockedAddress(InternetAddress(text)),
+          isTrue,
+          reason: text,
+        );
       });
     }
 
@@ -155,8 +171,11 @@ void main() {
         final info = UrlNormalizer.parseIpv4(text);
         expect(info, isNotNull, reason: text);
         expect(info!.kind, publicKind, reason: text);
-        expect(NetGuard.isBlockedAddress(InternetAddress(text)), isFalse,
-            reason: text);
+        expect(
+          NetGuard.isBlockedAddress(InternetAddress(text)),
+          isFalse,
+          reason: text,
+        );
       });
     }
   });

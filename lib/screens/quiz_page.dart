@@ -151,8 +151,9 @@ class _QuizPageState extends State<QuizPage> {
               ),
               const Divider(color: C.line, height: 24),
               Directionality(
-                textDirection:
-                    (isLink || !rtl) ? TextDirection.ltr : TextDirection.rtl,
+                textDirection: (isLink || !rtl)
+                    ? TextDirection.ltr
+                    : TextDirection.rtl,
                 child: SelectableText(
                   sc.text,
                   style: TextStyle(
@@ -262,7 +263,11 @@ class _QuizPageState extends State<QuizPage> {
               const SizedBox(height: 6),
               Text(
                 sc.explanation,
-                style: const TextStyle(color: C.text, height: 1.6, fontSize: 14),
+                style: const TextStyle(
+                  color: C.text,
+                  height: 1.6,
+                  fontSize: 14,
+                ),
               ),
               if (sc.clues.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -273,7 +278,9 @@ class _QuizPageState extends State<QuizPage> {
                     for (final clue in sc.clues)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: C.surface2,
                           borderRadius: BorderRadius.circular(8),
@@ -340,8 +347,8 @@ class _QuizPageState extends State<QuizPage> {
         Text(
           passed
               ? (_correct == total
-                  ? 'ممتاز! إجابات كاملة.'
-                  : 'عمل جيد! اجتزت المرحلة.')
+                    ? 'ممتاز! إجابات كاملة.'
+                    : 'عمل جيد! اجتزت المرحلة.')
               : 'محتاج $kPassMark إجابات صحيحة على الأقل لفتح المرحلة التالية. جرّب تاني.',
           textAlign: TextAlign.center,
           style: const TextStyle(color: C.muted, height: 1.5),

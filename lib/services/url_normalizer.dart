@@ -193,7 +193,8 @@ class NormalizedUrl {
   bool get hasIp => ip != null;
 
   /// قابل للتحليل كرابط ويب (فيه مضيف ومفيش أخطاء بنيوية).
-  bool get valid => errors.isEmpty && host.isNotEmpty && dangerousScheme.isEmpty;
+  bool get valid =>
+      errors.isEmpty && host.isNotEmpty && dangerousScheme.isEmpty;
 }
 
 class _Decoded {
@@ -246,19 +247,34 @@ class UrlNormalizer {
   static const int maxDecodeRounds = 6;
 
   static const Set<String> _webSchemes = <String>{
-    'http', 'https', 'ftp', 'ftps', 'ws', 'wss',
+    'http',
+    'https',
+    'ftp',
+    'ftps',
+    'ws',
+    'wss',
   };
 
   static final RegExp _dangerRe = RegExp(
-      r'^(javascript|data|vbscript|file|intent|blob|about):',
-      caseSensitive: false);
-  static final RegExp _schemeRe = RegExp(r'^([a-zA-Z][a-zA-Z0-9+.\-]*):([/\\]*)');
-  static final RegExp _noColonRe =
-      RegExp(r'^(https?|ftps?)([/\\]{2,})', caseSensitive: false);
+    r'^(javascript|data|vbscript|file|intent|blob|about):',
+    caseSensitive: false,
+  );
+  static final RegExp _schemeRe = RegExp(
+    r'^([a-zA-Z][a-zA-Z0-9+.\-]*):([/\\]*)',
+  );
+  static final RegExp _noColonRe = RegExp(
+    r'^(https?|ftps?)([/\\]{2,})',
+    caseSensitive: false,
+  );
   static final RegExp _protoRelRe = RegExp(r'^[/\\]{2,}');
-  static final RegExp _hxxpRe = RegExp(r'^hxxp(s?)(?=[:\[/\\])', caseSensitive: false);
-  static final RegExp _defangDot =
-      RegExp(r'\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)', caseSensitive: false);
+  static final RegExp _hxxpRe = RegExp(
+    r'^hxxp(s?)(?=[:\[/\\])',
+    caseSensitive: false,
+  );
+  static final RegExp _defangDot = RegExp(
+    r'\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)',
+    caseSensitive: false,
+  );
   static final RegExp _defangColon = RegExp(r'\[:\]|\[://\]');
   static final RegExp _defangAt = RegExp(r'\[@\]|\[at\]', caseSensitive: false);
 
@@ -303,11 +319,16 @@ class UrlNormalizer {
       r == 0x3000;
 
   /// علامات الاتجاه الطبيعية: LRM / RLM / ALM.
-  static bool isDirectionMark(int r) => r == 0x200E || r == 0x200F || r == 0x61C;
+  static bool isDirectionMark(int r) =>
+      r == 0x200E || r == 0x200F || r == 0x61C;
 
   /// يشيل الحروف الخفية من [s] ويسجّلها في [acc]. علامات الاتجاه الطبيعية بتتشال
   /// بدون ما تتحسب تمويهًا إلا لو [strictMarks] = true (جوه المضيف وبيانات الدخول).
-  static String _stripInvisible(String s, _HiddenAcc acc, {required bool strictMarks}) {
+  static String _stripInvisible(
+    String s,
+    _HiddenAcc acc, {
+    required bool strictMarks,
+  }) {
     var any = false;
     final sb = StringBuffer();
     for (final r in s.runes) {
@@ -422,7 +443,9 @@ class UrlNormalizer {
         final bytes = <int>[];
         var j = i;
         while (j < s.length && _isPct(s, j)) {
-          bytes.add(_hexVal(s.codeUnitAt(j + 1)) * 16 + _hexVal(s.codeUnitAt(j + 2)));
+          bytes.add(
+            _hexVal(s.codeUnitAt(j + 1)) * 16 + _hexVal(s.codeUnitAt(j + 2)),
+          );
           j += 3;
         }
         _appendBytes(out, bytes);
@@ -438,7 +461,11 @@ class UrlNormalizer {
 
   /// فك ترميز متكرر (%252F -> %2F -> /) لحد ما النص يثبت أو نوصل للحد الأقصى.
   /// بيشيل الحروف الخفية اللي بتظهر بعد كل جولة (%0A و %E2%80%8B).
-  static _Decoded _decodeAll(String s, _HiddenAcc acc, {required bool strictMarks}) {
+  static _Decoded _decodeAll(
+    String s,
+    _HiddenAcc acc, {
+    required bool strictMarks,
+  }) {
     var cur = s;
     var rounds = 0;
     while (rounds < maxDecodeRounds) {
@@ -466,7 +493,8 @@ class UrlNormalizer {
         continue;
       }
       final c = f.codeUnitAt(0);
-      final alnum = (c >= 0x30 && c <= 0x39) ||
+      final alnum =
+          (c >= 0x30 && c <= 0x39) ||
           (c >= 0x41 && c <= 0x5A) ||
           (c >= 0x61 && c <= 0x7A);
       if (alnum) compat = true;
@@ -504,7 +532,7 @@ class UrlNormalizer {
     while (idx < input.length) {
       final oldi = i;
       var w = 1;
-      for (var k = base;; k += base) {
+      for (var k = base; ; k += base) {
         if (idx >= input.length) return null;
         final cp = input.codeUnitAt(idx++);
         int digit;
@@ -568,7 +596,7 @@ class UrlNormalizer {
         }
         if (c == n) {
           var q = delta;
-          for (var k = base;; k += base) {
+          for (var k = base; ; k += base) {
             final t = k <= bias ? tMin : (k >= bias + tMax ? tMax : k - bias);
             if (q < t) break;
             out.writeCharCode(_punyDigit(t + (q - t) % (base - t)));
@@ -823,8 +851,7 @@ class UrlNormalizer {
     if (words.take(7).every((word) => word == 0) && words[7] <= 1) {
       // :: و ::1 بأي كتابة (0:0:0:0:0:0:0:1 و 0::1 ...)، مش بس النص الحرفي.
       kind = words[7] == 0 ? 'unspecified' : 'loopback';
-    } else if (words.take(5).every((word) => word == 0) &&
-        words[5] == 0xffff) {
+    } else if (words.take(5).every((word) => word == 0) && words[5] == 0xffff) {
       // ::ffff:0:0/96 — IPv4-mapped, including hexadecimal IPv4 notation.
       kind = embeddedV4Kind(words[6], words[7]);
     } else if (words.take(6).every((word) => word == 0)) {
@@ -1040,10 +1067,7 @@ class UrlNormalizer {
       return _normalize(input);
     } catch (_) {
       // شبكة أمان أخيرة: أي خطأ غير متوقع = رابط غير قابل للتحليل (مش "آمن").
-      return NormalizedUrl(
-        original: input,
-        errors: const <String>['bad_host'],
-      );
+      return NormalizedUrl(original: input, errors: const <String>['bad_host']);
     }
   }
 
@@ -1080,7 +1104,8 @@ class UrlNormalizer {
 
     // نوع خطير (javascript: ...) حتى لو كان مموّهًا بالترميز.
     final dangerAcc = _HiddenAcc();
-    final dm = _dangerRe.firstMatch(s) ??
+    final dm =
+        _dangerRe.firstMatch(s) ??
         _dangerRe.firstMatch(_decodeAll(s, dangerAcc, strictMarks: false).text);
     if (dm != null) {
       final dec = _decodeAll(s, hidden, strictMarks: false);
@@ -1137,7 +1162,12 @@ class UrlNormalizer {
       var bad = false;
       final srcRunes = hostText.runes.toSet();
       for (final c in h.runes) {
-        if (c == 0x2F || c == 0x5C || c == 0x3F || c == 0x23 || c == 0x40 || c == 0x3A) {
+        if (c == 0x2F ||
+            c == 0x5C ||
+            c == 0x3F ||
+            c == 0x23 ||
+            c == 0x40 ||
+            c == 0x3A) {
           if (!srcRunes.contains(c)) {
             sepLook = true; // الفاصل ظهر بعد طي حرف مزخرف/عريض (مثل ／)
           } else if (hostEncoded) {
@@ -1178,8 +1208,9 @@ class UrlNormalizer {
           final labels = ul[0] as List<String>;
           badPuny = ul[1] as bool;
           unicodeHost = labels.join('.');
-          skeletonHost =
-              labels.map((l) => Confusables.scanLabel(l).skeleton).join('.');
+          skeletonHost = labels
+              .map((l) => Confusables.scanLabel(l).skeleton)
+              .join('.');
         }
       }
     }

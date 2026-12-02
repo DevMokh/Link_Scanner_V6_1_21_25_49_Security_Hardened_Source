@@ -95,7 +95,11 @@ void main() {
         await tester.tap(find.text(e.key));
         await tester.pumpAndSettle();
         expect(calls.log, <String>[e.value], reason: e.key);
-        expect(find.text(kAppNameAr), findsNothing, reason: 'القائمة لازم تتقفل');
+        expect(
+          find.text(kAppNameAr),
+          findsNothing,
+          reason: 'القائمة لازم تتقفل',
+        );
       }
     });
 
@@ -110,7 +114,11 @@ void main() {
   group('AppHeader', () {
     testWidgets('بدون Drawer: مفيش زر قائمة', (tester) async {
       await tester.pumpWidget(
-        _app(const Scaffold(body: AppHeader(title: 'عنوان', subtitle: 'فرعي'))),
+        _app(
+          const Scaffold(
+            body: AppHeader(title: 'عنوان', subtitle: 'فرعي'),
+          ),
+        ),
       );
       expect(find.text('عنوان'), findsOneWidget);
       expect(find.text('فرعي'), findsOneWidget);
@@ -140,7 +148,11 @@ void main() {
       await tester.pumpWidget(
         _app(
           const Scaffold(
-            body: AppHeader(title: 'أداة', subtitle: 'وصف', icon: Icons.qr_code_2_rounded),
+            body: AppHeader(
+              title: 'أداة',
+              subtitle: 'وصف',
+              icon: Icons.qr_code_2_rounded,
+            ),
           ),
         ),
       );
@@ -196,22 +208,25 @@ void main() {
   });
 
   group('الثيم', () {
-    test('الألوان: Cyber-Glass داكن، وIndigo هو اللون الأساسي مع ألوان حالة مستقلة', () {
-      expect(C.bg.computeLuminance(), lessThan(0.01));
-      expect(C.accent, const Color(0xFF6366F1));
-      expect(C.accent.b, greaterThan(C.accent.g));
-      expect(C.surface2, const Color(0xFF0F172A));
-      expect(C.statusCyan, const Color(0xFF06B6D4));
-      expect(C.green.g, greaterThan(C.green.r));
-      expect(C.green.g, greaterThan(C.green.b));
-      expect(C.red.r, greaterThan(C.red.g));
-      expect(levelColor(RiskLevel.low), C.green);
-      expect(levelColor(RiskLevel.critical), C.red);
-      final t = buildTheme();
-      expect(t.scaffoldBackgroundColor, C.bg);
-      expect(t.colorScheme.primary, C.accent);
-      expect(C.text, const Color(0xFFF8FAFC));
-      expect(C.muted, const Color(0xFF94A3B8));
-    });
+    test(
+      'الألوان: Cyber-Glass داكن، وIndigo هو اللون الأساسي مع ألوان حالة مستقلة',
+      () {
+        expect(C.bg.computeLuminance(), lessThan(0.01));
+        expect(C.accent, const Color(0xFF6366F1));
+        expect(C.accent.b, greaterThan(C.accent.g));
+        expect(C.surface2, const Color(0xFF0F172A));
+        expect(C.statusCyan, const Color(0xFF06B6D4));
+        expect(C.green.g, greaterThan(C.green.r));
+        expect(C.green.g, greaterThan(C.green.b));
+        expect(C.red.r, greaterThan(C.red.g));
+        expect(levelColor(RiskLevel.low), C.green);
+        expect(levelColor(RiskLevel.critical), C.red);
+        final t = buildTheme();
+        expect(t.scaffoldBackgroundColor, C.bg);
+        expect(t.colorScheme.primary, C.accent);
+        expect(C.text, const Color(0xFFF8FAFC));
+        expect(C.muted, const Color(0xFF94A3B8));
+      },
+    );
   });
 }

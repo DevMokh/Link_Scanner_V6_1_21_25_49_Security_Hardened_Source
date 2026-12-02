@@ -46,7 +46,9 @@ class SettingsStore extends ChangeNotifier {
   String get dynamicSandboxEndpoint => _dynamicSandboxEndpoint;
   String get dynamicSandboxToken => _dynamicSandboxToken;
   bool get dynamicSandboxConfigured =>
-      _dynamicSandboxEnabled && _dynamicSandboxEndpoint.isNotEmpty && _dynamicSandboxToken.length >= 32;
+      _dynamicSandboxEnabled &&
+      _dynamicSandboxEndpoint.isNotEmpty &&
+      _dynamicSandboxToken.length >= 32;
 
   /// false = التخزين الآمن مش شغال على الجهاز ده: المفاتيح بتتحفظ للجلسة الحالية
   /// بس (في الذاكرة)، ومبنكتبهاش أبدًا كنص عادي على الجهاز.
@@ -109,7 +111,11 @@ class SettingsStore extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<String> _resolve(SharedPreferences? p, String key, String legacy) async {
+  Future<String> _resolve(
+    SharedPreferences? p,
+    String key,
+    String legacy,
+  ) async {
     final secure = await _secrets.read(key) ?? '';
     if (secure.isNotEmpty) {
       // الآمن هو المرجع. لو لسه فيه نسخة قديمة نظيفها.

@@ -43,13 +43,14 @@ class AdvancedReport {
   /// مصادر فشلت (مش اللي اتخطت لعدم وجود مفتاح): يعني الفحص ناقص.
   /// التحويلة غير المكتملة تُحسب فشلًا؛ التخطي الوقائي للوجهة الأولى لا يُعد فشلًا.
   List<String> get failedSources => <String>[
-        if (expand.error != null && networkSkipReason == null) 'تتبع التحويلات',
-        if (pageBehavior != null && !pageBehavior!.complete) 'تحليل سلوك الصفحة',
-        if (network != null && !network!.dnsComplete) 'تحليل DNS والشبكة',
-        if (dynamicSandbox != null && !dynamicSandbox!.complete) 'تحليل Chromium المعزول',
-        for (final r in intel)
-          if (r.status == IntelStatus.error) r.source,
-      ];
+    if (expand.error != null && networkSkipReason == null) 'تتبع التحويلات',
+    if (pageBehavior != null && !pageBehavior!.complete) 'تحليل سلوك الصفحة',
+    if (network != null && !network!.dnsComplete) 'تحليل DNS والشبكة',
+    if (dynamicSandbox != null && !dynamicSandbox!.complete)
+      'تحليل Chromium المعزول',
+    for (final r in intel)
+      if (r.status == IntelStatus.error) r.source,
+  ];
 
   /// الفحص المتقدم ما اكتملش: النتيجة مبنية على اللي اشتغل بس.
   bool get partial => failedSources.isNotEmpty;
@@ -85,7 +86,8 @@ class AdvancedReport {
           code: 'redirect_to_internal',
           severity: Severity.danger,
           title: 'الرابط بيحوّل لوجهة داخلية أو غير آمنة',
-          detail: '${expand.error ?? ''}\nرابط خارجي بيوجّه لعنوان محلي/داخلي أسلوب هجوم معروف.',
+          detail:
+              '${expand.error ?? ''}\nرابط خارجي بيوجّه لعنوان محلي/داخلي أسلوب هجوم معروف.',
           points: AdvancedScanner.blockedRedirectPoints,
         ),
       ]);
@@ -134,7 +136,9 @@ class AdvancedReport {
           code: 'dynamic_sandbox_incomplete',
           severity: Severity.info,
           title: 'التحليل الديناميكي غير مكتمل',
-          detail: dynamicSandbox!.error ?? 'لم تكتمل جلسة Chromium المعزولة. غياب التحليل الديناميكي لا يعني أن الرابط آمن.',
+          detail:
+              dynamicSandbox!.error ??
+              'لم تكتمل جلسة Chromium المعزولة. غياب التحليل الديناميكي لا يعني أن الرابط آمن.',
         ),
       ]);
     }
@@ -212,13 +216,17 @@ class AdvancedScanner {
   /// معتاد، user@، طول الرابط، بروتوكول) ما بتبرّر تخطي مصادر السمعة: المضيف ممكن يكون
   /// موقع تصيّد حقيقي، فبنكمّل ويظهر المنع في تتبع التحويلات كفحص ناقص (partial) بدل ما
   /// يتقدّم كـ"اكتمل التحليل المحلي".
-  static String? protectiveSkipReason(String normalizedUrl, String fallbackHost) {
+  static String? protectiveSkipReason(
+    String normalizedUrl,
+    String fallbackHost,
+  ) {
     final uri = Uri.tryParse(normalizedUrl);
     // Uri.host بيشيل أقواس IPv6، وهو الشكل اللي NetGuard.hostBlockReason متوقعه.
     final host = (uri != null && uri.host.isNotEmpty)
         ? uri.host.toLowerCase()
         : fallbackHost.toLowerCase();
-    final reservedTestHost = host == 'invalid' ||
+    final reservedTestHost =
+        host == 'invalid' ||
         host.endsWith('.invalid') ||
         host == 'example' ||
         host.endsWith('.example') ||
@@ -243,7 +251,9 @@ class AdvancedScanner {
 
     final skipReason = protectiveSkipReason(parts.normalizedUrl, parts.host);
     if (skipReason != null) {
-      onStep?.call('اكتمل التحليل المحلي؛ تم تخطي الاتصال الشبكي لحماية الجهاز...');
+      onStep?.call(
+        'اكتمل التحليل المحلي؛ تم تخطي الاتصال الشبكي لحماية الجهاز...',
+      );
       final expand = ExpandResult(
         chain: <String>[parts.normalizedUrl],
         error: skipReason,
@@ -287,9 +297,12 @@ class AdvancedScanner {
 
     onStep?.call('الاستعلام من مصادر السمعة المتاحة...');
     final s = SettingsStore.instance;
-    Future<DynamicSandboxReport?> dynamicFuture = Future<DynamicSandboxReport?>.value(null);
+    Future<DynamicSandboxReport?> dynamicFuture =
+        Future<DynamicSandboxReport?>.value(null);
     if (s.dynamicSandboxConfigured && s.dynamicSandboxConsent) {
-      onStep?.call('تشغيل الصفحة داخل Chromium معزول (بدون جلسات أو إرسال نماذج)...');
+      onStep?.call(
+        'تشغيل الصفحة داخل Chromium معزول (بدون جلسات أو إرسال نماذج)...',
+      );
       dynamicFuture = DynamicSandboxClient.inspect(
         targetUrl: targetUrl,
         endpoint: s.dynamicSandboxEndpoint,

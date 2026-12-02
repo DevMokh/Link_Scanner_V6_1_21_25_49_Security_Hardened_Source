@@ -62,43 +62,53 @@ void main() {
       await req.response.close();
     }
 
-    test('تحويلة عادية ثم 200: الاتصال بيشتغل وبينتهي للوجهة النهائية', () async {
-      handler = (req) async {
-        if (req.uri.path == '/start') return redirect(req, '/final');
-        req.response.statusCode = 200;
-        await req.response.close();
-      };
-      final r = await LinkExpander.expand('http://127.0.0.1:$port/start');
-      expect(r.error, isNull);
-      expect(r.blocked, isFalse);
-      expect(r.redirected, isTrue);
-      expect(r.finalUrl, 'http://127.0.0.1:$port/final');
-      expect(r.statusCode, 200);
-    });
-
-    test('تحويلة لعنوان metadata: الحارس يوقفها (blockedOnRedirect) من غير اتصال', () async {
-      handler = (req) => redirect(req, 'http://169.254.169.254/latest/meta-data/');
-      final r = await LinkExpander.expand('http://127.0.0.1:$port/start');
-      expect(r.blocked, isTrue);
-      expect(r.blockedHop, 1);
-      expect(r.blockedOnRedirect, isTrue);
-      expect(r.chain.last, contains('169.254.169.254'));
-      expect(r.error, contains('تحويلة'));
-      expect(hits, <String>['HEAD /start']);
-    });
-
-    test('تحويلة لشبكة داخلية 192.168 / 10 أو user@ أو بروتوكول غريب كلها بتتوقف', () async {
-      for (final target in <String>[
-        'http://192.168.1.1/admin',
-        'http://10.0.0.5:8080/',
-        'http://user:pw@example.com/',
-        'ftp://example.com/file',
-      ]) {
-        handler = (req) => redirect(req, target);
+    test(
+      'تحويلة عادية ثم 200: الاتصال بيشتغل وبينتهي للوجهة النهائية',
+      () async {
+        handler = (req) async {
+          if (req.uri.path == '/start') return redirect(req, '/final');
+          req.response.statusCode = 200;
+          await req.response.close();
+        };
         final r = await LinkExpander.expand('http://127.0.0.1:$port/start');
-        expect(r.blockedOnRedirect, isTrue, reason: target);
-      }
-    });
+        expect(r.error, isNull);
+        expect(r.blocked, isFalse);
+        expect(r.redirected, isTrue);
+        expect(r.finalUrl, 'http://127.0.0.1:$port/final');
+        expect(r.statusCode, 200);
+      },
+    );
+
+    test(
+      'تحويلة لعنوان metadata: الحارس يوقفها (blockedOnRedirect) من غير اتصال',
+      () async {
+        handler = (req) =>
+            redirect(req, 'http://169.254.169.254/latest/meta-data/');
+        final r = await LinkExpander.expand('http://127.0.0.1:$port/start');
+        expect(r.blocked, isTrue);
+        expect(r.blockedHop, 1);
+        expect(r.blockedOnRedirect, isTrue);
+        expect(r.chain.last, contains('169.254.169.254'));
+        expect(r.error, contains('تحويلة'));
+        expect(hits, <String>['HEAD /start']);
+      },
+    );
+
+    test(
+      'تحويلة لشبكة داخلية 192.168 / 10 أو user@ أو بروتوكول غريب كلها بتتوقف',
+      () async {
+        for (final target in <String>[
+          'http://192.168.1.1/admin',
+          'http://10.0.0.5:8080/',
+          'http://user:pw@example.com/',
+          'ftp://example.com/file',
+        ]) {
+          handler = (req) => redirect(req, target);
+          final r = await LinkExpander.expand('http://127.0.0.1:$port/start');
+          expect(r.blockedOnRedirect, isTrue, reason: target);
+        }
+      },
+    );
 
     test('حلقة تحويلات مفرغة', () async {
       handler = (req) => redirect(req, req.uri.path == '/a' ? '/b' : '/a');
@@ -107,13 +117,18 @@ void main() {
       expect(r.blocked, isFalse);
     });
 
-    test('تغيير fragment فقط لا ينشئ hop جديدًا (fragment لا يُرسل عبر HTTP)', () async {
-      handler = (req) => redirect(req, '/same#different-fragment');
-      final r = await LinkExpander.expand('http://127.0.0.1:$port/same#initial-fragment');
-      expect(r.failure, ExpandFailure.loop);
-      expect(r.error, contains('حلقة'));
-      expect(hits, <String>['HEAD /same']);
-    });
+    test(
+      'تغيير fragment فقط لا ينشئ hop جديدًا (fragment لا يُرسل عبر HTTP)',
+      () async {
+        handler = (req) => redirect(req, '/same#different-fragment');
+        final r = await LinkExpander.expand(
+          'http://127.0.0.1:$port/same#initial-fragment',
+        );
+        expect(r.failure, ExpandFailure.loop);
+        expect(r.error, contains('حلقة'));
+        expect(hits, <String>['HEAD /same']);
+      },
+    );
 
     test('تحويلات كتير جدًا', () async {
       var n = 0;
@@ -135,7 +150,9 @@ void main() {
         req.response.statusCode = 301;
         await req.response.close();
       };
-      final r = await LinkExpander.expand('http://127.0.0.1:$port/missing-location');
+      final r = await LinkExpander.expand(
+        'http://127.0.0.1:$port/missing-location',
+      );
       expect(r.failure, ExpandFailure.badRedirect);
       expect(r.redirected, isFalse);
       expect(r.statusCode, 301);
@@ -153,7 +170,9 @@ void main() {
           await req.response.close();
         };
 
-        final result = await LinkExpander.expand('http://127.0.0.1:$port/short');
+        final result = await LinkExpander.expand(
+          'http://127.0.0.1:$port/short',
+        );
         expect(result.error, isNull, reason: 'HTTP $code');
         expect(result.finalUrl, endsWith('/final-$code?campaign=test'));
         expect(result.statusCode, 200);
@@ -161,7 +180,9 @@ void main() {
       }
 
       handler = (req) => redirect(req, '/must-not-follow', code: 304);
-      final notModified = await LinkExpander.expand('http://127.0.0.1:$port/not-modified');
+      final notModified = await LinkExpander.expand(
+        'http://127.0.0.1:$port/not-modified',
+      );
       expect(notModified.finalUrl, endsWith('/not-modified'));
       expect(notModified.statusCode, 304);
       expect(notModified.chain.length, 1);

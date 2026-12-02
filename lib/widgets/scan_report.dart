@@ -167,7 +167,11 @@ class FindingTile extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(severityIcon(finding.severity), color: c, size: 22),
+                        Icon(
+                          severityIcon(finding.severity),
+                          color: c,
+                          size: 22,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -197,7 +201,9 @@ class FindingTile extends StatelessWidget {
                           Container(
                             margin: const EdgeInsets.only(right: 8),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: alpha(c, 0.15),
                               borderRadius: BorderRadius.circular(10),
@@ -257,7 +263,10 @@ class UrlBreakdown extends StatelessWidget {
         children: [
           SizedBox(
             width: 112,
-            child: Text(k, style: const TextStyle(color: C.muted, fontSize: 12.5)),
+            child: Text(
+              k,
+              style: const TextStyle(color: C.muted, fontSize: 12.5),
+            ),
           ),
           Expanded(
             child: Directionality(
@@ -310,11 +319,14 @@ class UrlBreakdown extends StatelessWidget {
   }
 }
 
-
 /// تقرير استخبارات موسّع مبني حصرياً على مخرجات AdvancedScanner.
 /// لا ينشئ نتائج افتراضية؛ غياب البيانات يظهر كحالة غير متاحة/غير مكتملة.
 class AdvancedReportDossier extends StatelessWidget {
-  const AdvancedReportDossier({super.key, required this.report, required this.localResult});
+  const AdvancedReportDossier({
+    super.key,
+    required this.report,
+    required this.localResult,
+  });
 
   final AdvancedReport report;
   final ScanResult localResult;
@@ -325,61 +337,110 @@ class AdvancedReportDossier extends StatelessWidget {
     final network = report.network;
     final chain = report.expand.chain;
     final allFindings = report.toResult(localResult).findings;
-    final pageFindings = <Finding>[
-      ...?page?.findings,
-    ];
+    final pageFindings = <Finding>[...?page?.findings];
     final networkFindings = <Finding>[...?network?.findings];
     final redirectFindings = <Finding>[
       ...report.redirectFindings,
       if (report.expand.blockedOnRedirect)
-        const Finding(severity: Severity.danger, title: 'تحويل إلى وجهة محظورة', detail: 'أوقف NetGuard الاتصال قبل الوصول إلى الوجهة الداخلية أو غير العامة.'),
+        const Finding(
+          severity: Severity.danger,
+          title: 'تحويل إلى وجهة محظورة',
+          detail:
+              'أوقف NetGuard الاتصال قبل الوصول إلى الوجهة الداخلية أو غير العامة.',
+        ),
     ];
     final campaign = report.campaignFindings;
     final sections = <_ReportSection>[
       _ReportSection(
-          'مسار التحويلات',
-          Icons.alt_route_rounded,
-          chain.isEmpty ? redirectFindings.length : chain.length,
-          chain.isEmpty
-              ? (redirectFindings.isEmpty
+        'مسار التحويلات',
+        Icons.alt_route_rounded,
+        chain.isEmpty ? redirectFindings.length : chain.length,
+        chain.isEmpty
+            ? (redirectFindings.isEmpty
                   ? 'لم تتوفر بيانات مسار التحويل.'
                   : '${redirectFindings.length} مؤشرات مرتبطة بالتحويل')
-              : '${chain.length - 1} تحويلة مرصودة • ${redirectFindings.length} مؤشر',
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _redirectTimeline(chain, report.expand.statusCode),
-              if (redirectFindings.isNotEmpty)
-                _findingDetails(redirectFindings),
-            ],
-          ),
-          C.statusCyan),
-      _ReportSection('سلوك الصفحة وJavaScript', Icons.code_rounded, pageFindings.length,
-          page == null
-              ? (report.networkSkipReason != null ? 'تم التخطي لحماية الجهاز' : 'لم يتم تشغيل فحص الصفحة')
-              : page.complete ? 'اكتمل التحليل الساكن' : 'تحليل جزئي',
-          _pageDetails(page, pageFindings), C.accent),
-      _ReportSection('Chromium المعزول — تحليل ديناميكي', Icons.web_asset_rounded, report.dynamicSandbox?.findings.length ?? 0,
-          report.dynamicSandbox == null
-              ? (report.networkSkipReason != null ? 'تم التخطي لحماية الجهاز' : 'غير مضبوط في الإعدادات')
-              : report.dynamicSandbox!.complete ? 'جلسة متصفح مؤقتة مكتملة' : 'التحليل غير مكتمل',
-          _dynamicDetails(report.dynamicSandbox), C.statusCyan),
-      _ReportSection('DNS وTLS وASN', Icons.lan_rounded, networkFindings.length,
-          network == null
-              ? (report.networkSkipReason != null ? 'تم التخطي عمدًا' : 'غير متاح')
-              : network.dnsComplete ? 'بيانات الشبكة جُمعت' : 'بيانات غير مكتملة',
-          _networkDetails(network), C.statusCyan),
-      _ReportSection('ارتباطات الحملة المحلية', Icons.hub_rounded, campaign.length,
-          campaign.isEmpty ? 'لا توجد مطابقة في سجل الجهاز' : 'مطابقات محلية من سجل الفحص',
-          _findingDetails(campaign), C.statusWarning),
-      _ReportSection('مصادر السمعة', Icons.travel_explore_rounded, report.intel.length,
-          report.networkSkipReason != null
-              ? 'تم التخطي دون إرسال الرابط إلى خدمات السمعة'
-              : '${report.intel.where((e) => e.status == IntelStatus.hit).length} تطابقات تهديد • ${report.intel.where((e) => e.status == IntelStatus.error || e.status == IntelStatus.notConfigured || e.status == IntelStatus.skipped).length} غير متاح/متخطى',
-          Column(children: report.intel.map((r) => IntelTile(result: r)).toList()), C.statusSafe),
-      _ReportSection('المؤشرات المجمّعة', Icons.manage_search_rounded, allFindings.length,
-          '${allFindings.where((f) => f.severity == Severity.danger).length} حرجة/خطيرة • ${allFindings.where((f) => f.severity == Severity.warn).length} تحذيرات',
-          _findingDetails(allFindings), C.statusWarning),
+            : '${chain.length - 1} تحويلة مرصودة • ${redirectFindings.length} مؤشر',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _redirectTimeline(chain, report.expand.statusCode),
+            if (redirectFindings.isNotEmpty) _findingDetails(redirectFindings),
+          ],
+        ),
+        C.statusCyan,
+      ),
+      _ReportSection(
+        'سلوك الصفحة وJavaScript',
+        Icons.code_rounded,
+        pageFindings.length,
+        page == null
+            ? (report.networkSkipReason != null
+                  ? 'تم التخطي لحماية الجهاز'
+                  : 'لم يتم تشغيل فحص الصفحة')
+            : page.complete
+            ? 'اكتمل التحليل الساكن'
+            : 'تحليل جزئي',
+        _pageDetails(page, pageFindings),
+        C.accent,
+      ),
+      _ReportSection(
+        'Chromium المعزول — تحليل ديناميكي',
+        Icons.web_asset_rounded,
+        report.dynamicSandbox?.findings.length ?? 0,
+        report.dynamicSandbox == null
+            ? (report.networkSkipReason != null
+                  ? 'تم التخطي لحماية الجهاز'
+                  : 'غير مضبوط في الإعدادات')
+            : report.dynamicSandbox!.complete
+            ? 'جلسة متصفح مؤقتة مكتملة'
+            : 'التحليل غير مكتمل',
+        _dynamicDetails(report.dynamicSandbox),
+        C.statusCyan,
+      ),
+      _ReportSection(
+        'DNS وTLS وASN',
+        Icons.lan_rounded,
+        networkFindings.length,
+        network == null
+            ? (report.networkSkipReason != null
+                  ? 'تم التخطي عمدًا'
+                  : 'غير متاح')
+            : network.dnsComplete
+            ? 'بيانات الشبكة جُمعت'
+            : 'بيانات غير مكتملة',
+        _networkDetails(network),
+        C.statusCyan,
+      ),
+      _ReportSection(
+        'ارتباطات الحملة المحلية',
+        Icons.hub_rounded,
+        campaign.length,
+        campaign.isEmpty
+            ? 'لا توجد مطابقة في سجل الجهاز'
+            : 'مطابقات محلية من سجل الفحص',
+        _findingDetails(campaign),
+        C.statusWarning,
+      ),
+      _ReportSection(
+        'مصادر السمعة',
+        Icons.travel_explore_rounded,
+        report.intel.length,
+        report.networkSkipReason != null
+            ? 'تم التخطي دون إرسال الرابط إلى خدمات السمعة'
+            : '${report.intel.where((e) => e.status == IntelStatus.hit).length} تطابقات تهديد • ${report.intel.where((e) => e.status == IntelStatus.error || e.status == IntelStatus.notConfigured || e.status == IntelStatus.skipped).length} غير متاح/متخطى',
+        Column(
+          children: report.intel.map((r) => IntelTile(result: r)).toList(),
+        ),
+        C.statusSafe,
+      ),
+      _ReportSection(
+        'المؤشرات المجمّعة',
+        Icons.manage_search_rounded,
+        allFindings.length,
+        '${allFindings.where((f) => f.severity == Severity.danger).length} حرجة/خطيرة • ${allFindings.where((f) => f.severity == Severity.warn).length} تحذيرات',
+        _findingDetails(allFindings),
+        C.statusWarning,
+      ),
     ];
 
     return Column(
@@ -389,81 +450,152 @@ class AdvancedReportDossier extends StatelessWidget {
           borderColor: alpha(
             report.networkSkipReason != null
                 ? C.accent
-                : report.partial ? C.amber : C.green,
+                : report.partial
+                ? C.amber
+                : C.green,
             .45,
           ),
-          child: Row(children: [
-            Icon(
-              report.networkSkipReason != null
-                  ? Icons.info_outline_rounded
-                  : report.partial
-                      ? Icons.pending_actions_rounded
-                      : Icons.verified_user_rounded,
-              color: report.networkSkipReason != null
-                  ? C.accent
-                  : report.partial ? C.amber : C.green,
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
+          child: Row(
+            children: [
+              Icon(
                 report.networkSkipReason != null
-                    ? 'اكتمل التحليل المحلي دون اتصال'
-                    : report.partial ? 'التقرير غير مكتمل' : 'اكتمل الفحص المتقدم',
-                style: const TextStyle(color: C.text, fontWeight: FontWeight.w800),
-              ),
-              Text(
-                report.networkSkipReason != null
-                    ? 'تم تخطي DNS والتحويلات وخدمات السمعة عمدًا لأن الوجهة محلية أو محجوزة. لم يُرسل الرابط لأي خدمة خارجية.'
+                    ? Icons.info_outline_rounded
                     : report.partial
-                        ? 'تعذر استكمال: ${report.failedSources.join('، ')}. لا تعتبر الأجزاء غير المفحوصة آمنة.'
-                        : 'كل المصادر التي بدأ تشغيلها أعادت نتيجة. هذا لا يثبت خلو الرابط من كل تهديد.',
-                style: const TextStyle(color: C.muted, fontSize: 12, height: 1.4),
+                    ? Icons.pending_actions_rounded
+                    : Icons.verified_user_rounded,
+                color: report.networkSkipReason != null
+                    ? C.accent
+                    : report.partial
+                    ? C.amber
+                    : C.green,
               ),
-            ])),
-          ]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      report.networkSkipReason != null
+                          ? 'اكتمل التحليل المحلي دون اتصال'
+                          : report.partial
+                          ? 'التقرير غير مكتمل'
+                          : 'اكتمل الفحص المتقدم',
+                      style: const TextStyle(
+                        color: C.text,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      report.networkSkipReason != null
+                          ? 'تم تخطي DNS والتحويلات وخدمات السمعة عمدًا لأن الوجهة محلية أو محجوزة. لم يُرسل الرابط لأي خدمة خارجية.'
+                          : report.partial
+                          ? 'تعذر استكمال: ${report.failedSources.join('، ')}. لا تعتبر الأجزاء غير المفحوصة آمنة.'
+                          : 'كل المصادر التي بدأ تشغيلها أعادت نتيجة. هذا لا يثبت خلو الرابط من كل تهديد.',
+                      style: const TextStyle(
+                        color: C.muted,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 10),
-        for (final section in sections) _ExpandableReportSection(section: section),
+        for (final section in sections)
+          _ExpandableReportSection(section: section),
       ],
     );
   }
 
   static Widget _redirectTimeline(List<String> chain, int? status) {
     if (chain.isEmpty) return _empty('لا توجد بيانات تحويلات.');
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (var i = 0; i < chain.length; i++) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 25, child: Column(children: [
-          Icon(i == chain.length - 1 ? Icons.flag_rounded : Icons.circle,
-              size: i == chain.length - 1 ? 18 : 10,
-              color: i == chain.length - 1 ? C.green : C.statusCyan),
-          if (i != chain.length - 1) Container(width: 2, height: 30, color: alpha(C.statusCyan, .5)),
-        ])),
-        const SizedBox(width: 8),
-        Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 10), child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: SelectableText(RedirectUrlDisplay.redact(chain[i]), style: const TextStyle(color: C.text, fontFamily: 'monospace', fontSize: 11.5)),
-        ))),
-        if (i == chain.length - 1 && status != null)
-          Text('HTTP $status', style: const TextStyle(color: C.muted, fontSize: 10)),
-      ]),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < chain.length; i++)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 25,
+                child: Column(
+                  children: [
+                    Icon(
+                      i == chain.length - 1 ? Icons.flag_rounded : Icons.circle,
+                      size: i == chain.length - 1 ? 18 : 10,
+                      color: i == chain.length - 1 ? C.green : C.statusCyan,
+                    ),
+                    if (i != chain.length - 1)
+                      Container(
+                        width: 2,
+                        height: 30,
+                        color: alpha(C.statusCyan, .5),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: SelectableText(
+                      RedirectUrlDisplay.redact(chain[i]),
+                      style: const TextStyle(
+                        color: C.text,
+                        fontFamily: 'monospace',
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (i == chain.length - 1 && status != null)
+                Text(
+                  'HTTP $status',
+                  style: const TextStyle(color: C.muted, fontSize: 10),
+                ),
+            ],
+          ),
+      ],
+    );
   }
 
   static Widget _pageDetails(PageBehaviorReport? page, List<Finding> findings) {
     if (page == null) return _empty('لم يتم تشغيل تحليل HTML/JavaScript.');
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _kv('الوجهة', RedirectUrlDisplay.redact(page.url), mono: true),
-      _kv('HTTP متصفح الهاتف', '${page.browserStatus ?? 'غير متاح'}'),
-      _kv('HTTP أداة الفحص', '${page.automationStatus ?? 'غير متاح'}'),
-      _kv('نوع المحتوى', page.contentType.isEmpty ? 'غير معروف' : page.contentType),
-      _kv('حجم البيانات المقروءة', '${page.bytesRead} بايت${page.truncated ? ' (مقتطع)' : ''}'),
-      _kv('اختلاف الاستجابة', page.behaviorDiffers ? 'مرصود — ليس دليلاً منفرداً على التمويه' : 'لم يُرصد'),
-      if (page.error != null) _kv('حدود الفحص', page.error!),
-      const SizedBox(height: 8),
-      _findingDetails(findings),
-      const Text('تم تحليل المحتوى كنص ثابت؛ لم يتم تنفيذ JavaScript أو إرسال نماذج.',
-          style: TextStyle(color: C.muted, fontSize: 11, height: 1.4)),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _kv('الوجهة', RedirectUrlDisplay.redact(page.url), mono: true),
+        _kv('HTTP متصفح الهاتف', '${page.browserStatus ?? 'غير متاح'}'),
+        _kv('HTTP أداة الفحص', '${page.automationStatus ?? 'غير متاح'}'),
+        _kv(
+          'نوع المحتوى',
+          page.contentType.isEmpty ? 'غير معروف' : page.contentType,
+        ),
+        _kv(
+          'حجم البيانات المقروءة',
+          '${page.bytesRead} بايت${page.truncated ? ' (مقتطع)' : ''}',
+        ),
+        _kv(
+          'اختلاف الاستجابة',
+          page.behaviorDiffers
+              ? 'مرصود — ليس دليلاً منفرداً على التمويه'
+              : 'لم يُرصد',
+        ),
+        if (page.error != null) _kv('حدود الفحص', page.error!),
+        const SizedBox(height: 8),
+        _findingDetails(findings),
+        const Text(
+          'تم تحليل المحتوى كنص ثابت؛ لم يتم تنفيذ JavaScript أو إرسال نماذج.',
+          style: TextStyle(color: C.muted, fontSize: 11, height: 1.4),
+        ),
+      ],
+    );
   }
 
   Widget _dynamicDetails(DynamicSandboxReport? report) {
@@ -474,72 +606,157 @@ class AdvancedReportDossier extends StatelessWidget {
             : 'لم يتم تشغيل تحليل Chromium في هذه الجلسة. اضبط خادم HTTPS ومفتاحه ووافق على إرسال الرابط من إعدادات الفحص المتقدم.',
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _kv('حالة الجلسة', report.complete ? 'اكتمل التحليل الديناميكي' : 'غير مكتمل'),
-      _kv('عنوان الصفحة النهائي', report.finalUrl.isEmpty ? 'غير متاح' : RedirectUrlDisplay.redact(report.finalUrl), mono: true),
-      _kv('عنوان الصفحة', report.pageTitle.isEmpty ? 'غير متاح' : report.pageTitle),
-      _kv('HTTP', '${report.httpStatus ?? 'غير متاح'}', mono: true),
-      _kv('زمن التحليل', '${report.durationMs} ms', mono: true),
-      _kv('الطلبات المرصودة', '${report.requestCount}', mono: true),
-      _kv('الطلبات المحظورة', '${report.blockedRequestCount}', mono: true),
-      _kv('حقول كلمة المرور', '${report.passwordFieldCount}', mono: true),
-      _kv('إطارات خارجية مخفية', '${report.hiddenIframeCount}', mono: true),
-      _kv('تحدي مكافحة الأتمتة', report.challengeDetected ? 'تم رصده — ليس دليلاً منفرداً على الضرر' : 'لم يتم رصده'),
-      if (report.navigationChain.isNotEmpty) ...[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _kv(
+          'حالة الجلسة',
+          report.complete ? 'اكتمل التحليل الديناميكي' : 'غير مكتمل',
+        ),
+        _kv(
+          'عنوان الصفحة النهائي',
+          report.finalUrl.isEmpty
+              ? 'غير متاح'
+              : RedirectUrlDisplay.redact(report.finalUrl),
+          mono: true,
+        ),
+        _kv(
+          'عنوان الصفحة',
+          report.pageTitle.isEmpty ? 'غير متاح' : report.pageTitle,
+        ),
+        _kv('HTTP', '${report.httpStatus ?? 'غير متاح'}', mono: true),
+        _kv('زمن التحليل', '${report.durationMs} ms', mono: true),
+        _kv('الطلبات المرصودة', '${report.requestCount}', mono: true),
+        _kv('الطلبات المحظورة', '${report.blockedRequestCount}', mono: true),
+        _kv('حقول كلمة المرور', '${report.passwordFieldCount}', mono: true),
+        _kv('إطارات خارجية مخفية', '${report.hiddenIframeCount}', mono: true),
+        _kv(
+          'تحدي مكافحة الأتمتة',
+          report.challengeDetected
+              ? 'تم رصده — ليس دليلاً منفرداً على الضرر'
+              : 'لم يتم رصده',
+        ),
+        if (report.navigationChain.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'تنقلات Chromium',
+            style: TextStyle(
+              color: C.text,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 5),
+          for (final url in report.navigationChain)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: SelectableText(
+                  RedirectUrlDisplay.redact(url),
+                  style: const TextStyle(
+                    color: C.statusCyan,
+                    fontFamily: 'monospace',
+                    fontSize: 10.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
+        if (report.error != null) _kv('سبب عدم الاكتمال', report.error!),
         const SizedBox(height: 8),
-        const Text('تنقلات Chromium', style: TextStyle(color: C.text, fontWeight: FontWeight.w700, fontSize: 12)),
-        const SizedBox(height: 5),
-        for (final url in report.navigationChain)
-          Padding(padding: const EdgeInsets.only(bottom: 5), child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: SelectableText(RedirectUrlDisplay.redact(url), style: const TextStyle(color: C.statusCyan, fontFamily: 'monospace', fontSize: 10.5)),
-          )),
+        _findingDetails(report.findings),
+        const Text(
+          'JavaScript نُفّذ داخل حاوية Chromium مؤقتة على الخادم. لم تُستورد جلسات أو Cookies، ولم تُرسل النماذج؛ طُبقت سياسة GET/HEAD فقط ومنع الوصول إلى العناوين الخاصة.',
+          style: TextStyle(color: C.muted, fontSize: 10.8, height: 1.45),
+        ),
       ],
-      if (report.error != null) _kv('سبب عدم الاكتمال', report.error!),
-      const SizedBox(height: 8),
-      _findingDetails(report.findings),
-      const Text('JavaScript نُفّذ داخل حاوية Chromium مؤقتة على الخادم. لم تُستورد جلسات أو Cookies، ولم تُرسل النماذج؛ طُبقت سياسة GET/HEAD فقط ومنع الوصول إلى العناوين الخاصة.',
-          style: TextStyle(color: C.muted, fontSize: 10.8, height: 1.45)),
-    ]);
+    );
   }
 
   static Widget _networkDetails(NetworkIntelligenceReport? n) {
     if (n == null) return _empty('لم تتوفر بيانات DNS/TLS/ASN.');
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _kv('Hostname', n.host, mono: true),
-      _kv('DNS', n.addresses.isEmpty ? 'غير متاح' : n.addresses.join('\n'), mono: true),
-      _kv('ASN', n.asn ?? 'غير متاح', mono: true),
-      _kv('Prefix', n.prefix ?? 'غير متاح', mono: true),
-      _kv('Network holder', n.networkHolder ?? 'غير متاح'),
-      _kv('الدولة', n.country ?? 'غير متاحة'),
-      _kv('TLS Subject', n.certificateSubject ?? 'غير متاح', mono: true),
-      _kv('TLS Issuer', n.certificateIssuer ?? 'غير متاح', mono: true),
-      _kv('بداية الشهادة', n.certificateStart?.toIso8601String() ?? 'غير متاحة', mono: true),
-      _kv('انتهاء الشهادة', n.certificateEnd?.toIso8601String() ?? 'غير متاحة', mono: true),
-      if (n.error != null) _kv('ملاحظة', n.error!),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _kv('Hostname', n.host, mono: true),
+        _kv(
+          'DNS',
+          n.addresses.isEmpty ? 'غير متاح' : n.addresses.join('\n'),
+          mono: true,
+        ),
+        _kv('ASN', n.asn ?? 'غير متاح', mono: true),
+        _kv('Prefix', n.prefix ?? 'غير متاح', mono: true),
+        _kv('Network holder', n.networkHolder ?? 'غير متاح'),
+        _kv('الدولة', n.country ?? 'غير متاحة'),
+        _kv('TLS Subject', n.certificateSubject ?? 'غير متاح', mono: true),
+        _kv('TLS Issuer', n.certificateIssuer ?? 'غير متاح', mono: true),
+        _kv(
+          'بداية الشهادة',
+          n.certificateStart?.toIso8601String() ?? 'غير متاحة',
+          mono: true,
+        ),
+        _kv(
+          'انتهاء الشهادة',
+          n.certificateEnd?.toIso8601String() ?? 'غير متاحة',
+          mono: true,
+        ),
+        if (n.error != null) _kv('ملاحظة', n.error!),
+      ],
+    );
   }
 
   static Widget _findingDetails(List<Finding> findings) {
     if (findings.isEmpty) return _empty('لا توجد مؤشرات مسجلة في هذا القسم.');
-    return Column(children: findings.map((f) => FindingTile(finding: f)).toList());
+    return Column(
+      children: findings.map((f) => FindingTile(finding: f)).toList(),
+    );
   }
 
   static Widget _kv(String label, String value, {bool mono = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SizedBox(width: 112, child: Text(label, style: const TextStyle(color: C.muted, fontSize: 11))),
-      Expanded(child: Directionality(textDirection: mono ? TextDirection.ltr : TextDirection.rtl, child: SelectableText(value,
-        textAlign: mono ? TextAlign.left : TextAlign.start,
-        style: TextStyle(color: C.text, fontSize: 11.5, height: 1.35, fontFamily: mono ? 'monospace' : null)))),
-    ]),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 112,
+          child: Text(
+            label,
+            style: const TextStyle(color: C.muted, fontSize: 11),
+          ),
+        ),
+        Expanded(
+          child: Directionality(
+            textDirection: mono ? TextDirection.ltr : TextDirection.rtl,
+            child: SelectableText(
+              value,
+              textAlign: mono ? TextAlign.left : TextAlign.start,
+              style: TextStyle(
+                color: C.text,
+                fontSize: 11.5,
+                height: 1.35,
+                fontFamily: mono ? 'monospace' : null,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
-  static Widget _empty(String text) => Text(text, style: const TextStyle(color: C.muted, fontSize: 12));
+  static Widget _empty(String text) =>
+      Text(text, style: const TextStyle(color: C.muted, fontSize: 12));
 }
 
 class _ReportSection {
-  const _ReportSection(this.title, this.icon, this.count, this.subtitle, this.child, this.color);
+  const _ReportSection(
+    this.title,
+    this.icon,
+    this.count,
+    this.subtitle,
+    this.child,
+    this.color,
+  );
   final String title;
   final IconData icon;
   final int count;
@@ -555,18 +772,42 @@ class _ExpandableReportSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 9),
-    decoration: BoxDecoration(color: alpha(C.surface2, .72), borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: alpha(section.color, .3))),
-    child: Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(
-      tilePadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
-      childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-      leading: Icon(section.icon, color: section.color),
-      title: Text(section.title, style: const TextStyle(color: C.text, fontWeight: FontWeight.w700, fontSize: 13)),
-      subtitle: Text(section.subtitle, style: const TextStyle(color: C.muted, fontSize: 10.5)),
-      trailing: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: alpha(section.color, .13), borderRadius: BorderRadius.circular(20)),
-        child: Text('${section.count}', style: TextStyle(color: section.color, fontWeight: FontWeight.w800))),
-      children: [section.child],
-    )),
+    decoration: BoxDecoration(
+      color: alpha(C.surface2, .72),
+      borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: alpha(section.color, .3)),
+    ),
+    child: Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        leading: Icon(section.icon, color: section.color),
+        title: Text(
+          section.title,
+          style: const TextStyle(
+            color: C.text,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+        subtitle: Text(
+          section.subtitle,
+          style: const TextStyle(color: C.muted, fontSize: 10.5),
+        ),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: alpha(section.color, .13),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            '${section.count}',
+            style: TextStyle(color: section.color, fontWeight: FontWeight.w800),
+          ),
+        ),
+        children: [section.child],
+      ),
+    ),
   );
 }

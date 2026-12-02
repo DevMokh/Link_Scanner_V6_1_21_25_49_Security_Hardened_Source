@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('LinkScannerLogo', () {
-    testWidgets('بيترسم بالحجم المطلوب والارتفاع = العرض × aspect', (tester) async {
+    testWidgets('بيترسم بالحجم المطلوب والارتفاع = العرض × aspect', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const Directionality(
           textDirection: TextDirection.rtl,
@@ -25,7 +27,11 @@ void main() {
         const Directionality(
           textDirection: TextDirection.ltr,
           child: Center(
-            child: LinkScannerLogo(size: 48, color: Colors.amber, glowing: false),
+            child: LinkScannerLogo(
+              size: 48,
+              color: Colors.amber,
+              glowing: false,
+            ),
           ),
         ),
       );
@@ -74,8 +80,10 @@ void main() {
       for (final glowing in <bool>[true, false]) {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder);
-        LogoPainter(color: Colors.green, glowing: glowing)
-            .paint(canvas, const Size(w, h));
+        LogoPainter(
+          color: Colors.green,
+          glowing: glowing,
+        ).paint(canvas, const Size(w, h));
         final picture = recorder.endRecording();
         expect(picture, isNotNull);
         picture.dispose();

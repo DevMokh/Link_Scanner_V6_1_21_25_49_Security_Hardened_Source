@@ -51,6 +51,18 @@ class _PageResponse {
   final bool truncated;
 }
 
+class _ExternalScriptResult {
+  const _ExternalScriptResult({
+    required this.code,
+    required this.truncated,
+    required this.incomplete,
+  });
+
+  final String code;
+  final bool truncated;
+  final bool incomplete;
+}
+
 class PageBehaviorInspector {
   PageBehaviorInspector._();
 
@@ -62,7 +74,8 @@ class PageBehaviorInspector {
   static const String _browserAgent =
       'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
-  static const String _automationAgent = 'LinkScanner/6.0 (+static-security-inspection)';
+  static const String _automationAgent =
+      'LinkScanner/6.0 (+static-security-inspection)';
 
   static final RegExp _scriptTag = RegExp(
     r'<script\b([^>]*)>([\s\S]*?)</script\s*>',
@@ -72,9 +85,17 @@ class PageBehaviorInspector {
     r'<form\b([^>]*)>([\s\S]*?)</form\s*>',
     caseSensitive: false,
   );
-  static final RegExp _iframeTag = RegExp(r'<iframe\b([^>]*)>', caseSensitive: false);
-  static final RegExp _metaTag = RegExp(r'<meta\b([^>]*)>', caseSensitive: false);
-  static final RegExp _attr = RegExp(r'''([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))''');
+  static final RegExp _iframeTag = RegExp(
+    r'<iframe\b([^>]*)>',
+    caseSensitive: false,
+  );
+  static final RegExp _metaTag = RegExp(
+    r'<meta\b([^>]*)>',
+    caseSensitive: false,
+  );
+  static final RegExp _attr = RegExp(
+    r'''([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))''',
+  );
   static final RegExp _credentialField = RegExp(
     r"""<input\b[^>]*\btype\s*=\s*["']?password""",
     caseSensitive: false,
@@ -126,7 +147,8 @@ class PageBehaviorInspector {
               code: 'page_not_html',
               severity: Severity.info,
               title: 'الوجهة ليست صفحة HTML قابلة للتحليل',
-              detail: 'تم فحص استجابة HTTP، لكن نوع المحتوى لا يسمح بتحليل سلوك صفحة ويب. لم يتم تنفيذ أي محتوى.',
+              detail:
+                  'تم فحص استجابة HTTP، لكن نوع المحتوى لا يسمح بتحليل سلوك صفحة ويب. لم يتم تنفيذ أي محتوى.',
             ),
           ],
           browserStatus: browser.status,
@@ -134,11 +156,14 @@ class PageBehaviorInspector {
           bytesRead: utf8.encode(browser.body).length,
           truncated: browser.truncated,
           supported: false,
-          complete: true,
+          complete: !browser.truncated,
+          error: browser.truncated
+              ? 'تم فحص جزء محدود فقط من الاستجابة؛ لم يكتمل فحص المحتوى.'
+              : null,
         );
       }
 
-      final externalScriptCode = await _fetchExternalScripts(
+      final externalScripts = await _fetchExternalScripts(
         client,
         uri,
         browser.body,
@@ -147,8 +172,19 @@ class PageBehaviorInspector {
       final findings = _analyzeHtml(
         browser.body,
         uri,
-        additionalJavaScript: externalScriptCode,
+        additionalJavaScript: externalScripts.code,
       );
+      if (externalScripts.incomplete || externalScripts.truncated) {
+        findings.add(
+          const Finding(
+            code: 'external_script_inspection_incomplete',
+            severity: Severity.info,
+            title: 'تحليل بعض ملفات JavaScript الخارجية غير مكتمل',
+            detail:
+                'تعذر جلب كل ملفات JavaScript الخارجية أو تم قطع ملف بسبب حد الحجم/الوقت. قد تكون بعض المؤشرات غير ظاهرة.',
+          ),
+        );
+      }
       var automationStatus = browser.status;
       var differs = false;
       var challengeMismatch = false;
@@ -169,88 +205,128 @@ class PageBehaviorInspector {
           secondType = automated.contentType;
           final browserChallenge = _challenge.hasMatch(browser.body);
           final automationChallenge = _challenge.hasMatch(automated.body);
-          challengeMismatch = browserChallenge != automationChallenge ||
-              (browser.status >= 200 && browser.status < 300 &&
+          challengeMismatch =
+              browserChallenge != automationChallenge ||
+              (browser.status >= 200 &&
+                  browser.status < 300 &&
                   (automated.status == 403 || automated.status == 429));
           final anyChallenge = browserChallenge || automationChallenge;
-          final larger = mathRatio(browser.body.length, automated.body.length) >= 3.0 &&
+          final larger =
+              mathRatio(browser.body.length, automated.body.length) >= 3.0 &&
               (browser.body.length - automated.body.length).abs() >= 1800;
-          differs = browser.status != automated.status || larger ||
-              browser.contentType != automated.contentType || challengeMismatch;
+          differs =
+              browser.status != automated.status ||
+              larger ||
+              browser.contentType != automated.contentType ||
+              challengeMismatch;
           if (challengeMismatch || anyChallenge) {
-            findings.add(const Finding(
-              code: 'anti_automation_challenge',
-              severity: Severity.info,
-              title: 'تم رصد تحدي أو آلية مكافحة فحص آلي',
-              detail: 'ظهرت علامات تحدي أو منع وصول في إحدى الاستجابتين أو كلتيهما. قد تكون حماية CDN/WAF طبيعية أو إخفاءً للمحتوى؛ لا يمكن اعتبارها تصيّدًا بمفردها.',
-              points: 4,
-              family: kFamilyWeak,
-            ));
+            findings.add(
+              const Finding(
+                code: 'anti_automation_challenge',
+                severity: Severity.info,
+                title: 'تم رصد تحدي أو آلية مكافحة فحص آلي',
+                detail:
+                    'ظهرت علامات تحدي أو منع وصول في إحدى الاستجابتين أو كلتيهما. قد تكون حماية CDN/WAF طبيعية أو إخفاءً للمحتوى؛ لا يمكن اعتبارها تصيّدًا بمفردها.',
+                points: 4,
+                family: kFamilyWeak,
+              ),
+            );
           } else if (differs) {
-            findings.add(const Finding(
-              code: 'browser_behavior_variance',
-              severity: Severity.info,
-              title: 'استجابة الصفحة تختلف حسب بيئة الطلب',
-              detail: 'اختلفت حالة HTTP أو نوع المحتوى أو حجم الاستجابة بين متصفح هاتف وعميل الفحص. هذا يستحق مراجعة، لكنه لا يثبت وجود Cloaking لأن التصميم المتجاوب وأنظمة الحماية قد تسبب اختلافًا طبيعيًا.',
-              points: 2,
-              family: kFamilyWeak,
-            ));
+            findings.add(
+              const Finding(
+                code: 'browser_behavior_variance',
+                severity: Severity.info,
+                title: 'استجابة الصفحة تختلف حسب بيئة الطلب',
+                detail:
+                    'اختلفت حالة HTTP أو نوع المحتوى أو حجم الاستجابة بين متصفح هاتف وعميل الفحص. هذا يستحق مراجعة، لكنه لا يثبت وجود Cloaking لأن التصميم المتجاوب وأنظمة الحماية قد تسبب اختلافًا طبيعيًا.',
+                points: 2,
+                family: kFamilyWeak,
+              ),
+            );
           }
         } catch (_) {
-          differentialError = 'تم تحليل محتوى الصفحة، لكن تعذرت مقارنة استجابة المتصفح بطلب أداة الفحص.';
+          differentialError =
+              'تم تحليل محتوى الصفحة، لكن تعذرت مقارنة استجابة المتصفح بطلب أداة الفحص.';
         }
       } else {
-        differentialError = 'تم تحليل محتوى الصفحة، لكن لم يتبق وقت كافٍ لاختبار اختلاف الاستجابة حسب User-Agent.';
+        differentialError =
+            'تم تحليل محتوى الصفحة، لكن لم يتبق وقت كافٍ لاختبار اختلاف الاستجابة حسب User-Agent.';
       }
       if (differentialError != null) {
-        findings.add(const Finding(
-          code: 'user_agent_comparison_incomplete',
-          severity: Severity.info,
-          title: 'مقارنة سلوك User-Agent غير مكتملة',
-          detail: 'تعذر استكمال اختبار اختلاف استجابة الخادم بين متصفح الهاتف وأداة الفحص. لم يتم اعتبار ذلك علامة خطر.',
-        ));
+        findings.add(
+          const Finding(
+            code: 'user_agent_comparison_incomplete',
+            severity: Severity.info,
+            title: 'مقارنة سلوك User-Agent غير مكتملة',
+            detail:
+                'تعذر استكمال اختبار اختلاف استجابة الخادم بين متصفح الهاتف وأداة الفحص. لم يتم اعتبار ذلك علامة خطر.',
+          ),
+        );
       }
 
-      if (browser.truncated || secondTruncated) {
-        findings.add(const Finding(
-          code: 'page_content_truncated',
-          severity: Severity.info,
-          title: 'تحليل محتوى الصفحة محدود بالحجم',
-          detail: 'تجاوزت الاستجابة حد القراءة الآمن. تم تحليل الجزء الأول فقط، لذلك قد تكون بعض السكربتات أو النماذج غير مرئية.',
-        ));
+      final contentTruncated =
+          browser.truncated || secondTruncated || externalScripts.truncated;
+      if (browser.truncated || secondTruncated || externalScripts.truncated) {
+        findings.add(
+          const Finding(
+            code: 'page_content_truncated',
+            severity: Severity.info,
+            title: 'تحليل محتوى الصفحة محدود بالحجم',
+            detail:
+                'تجاوزت الصفحة أو أحد ملفات JavaScript حد القراءة الآمن. تم تحليل الجزء المتاح فقط، لذلك قد تكون بعض المؤشرات غير مرئية.',
+          ),
+        );
       }
 
+      final inspectionIncomplete =
+          differentialError != null ||
+          externalScripts.incomplete ||
+          contentTruncated;
       return PageBehaviorReport(
         url: uri.toString(),
         findings: List<Finding>.unmodifiable(findings),
         browserStatus: browser.status,
         automationStatus: automationStatus,
-        contentType: browser.contentType.isNotEmpty ? browser.contentType : secondType,
+        contentType: browser.contentType.isNotEmpty
+            ? browser.contentType
+            : secondType,
         bytesRead: utf8.encode(browser.body).length + secondBytes,
-        truncated: browser.truncated || secondTruncated,
+        truncated: contentTruncated,
         supported: true,
-        complete: differentialError == null,
-        error: differentialError,
+        complete: !inspectionIncomplete,
+        error:
+            differentialError ??
+            (inspectionIncomplete
+                ? 'بعض موارد الصفحة لم تُفحص بالكامل ضمن حدود الأمان والوقت.'
+                : null),
         behaviorDiffers: differs,
       );
     } on BlockedTargetException catch (e) {
       return PageBehaviorReport(
-        url: uri.toString(), findings: const <Finding>[], complete: false,
+        url: uri.toString(),
+        findings: const <Finding>[],
+        complete: false,
         error: 'منع NetGuard تحميل الصفحة: ${e.reason}',
       );
     } on TimeoutException {
       return PageBehaviorReport(
-        url: uri.toString(), findings: const <Finding>[], complete: false,
+        url: uri.toString(),
+        findings: const <Finding>[],
+        complete: false,
         error: 'انتهت مهلة تحليل الصفحة. لا يعني ذلك أنها آمنة أو ضارة.',
       );
     } on SocketException catch (e) {
       return PageBehaviorReport(
-        url: uri.toString(), findings: const <Finding>[], complete: false,
+        url: uri.toString(),
+        findings: const <Finding>[],
+        complete: false,
         error: 'تعذر تحميل الصفحة بسبب DNS أو الاتصال: ${e.message}',
       );
     } catch (_) {
       return PageBehaviorReport(
-        url: uri.toString(), findings: const <Finding>[], complete: false,
+        url: uri.toString(),
+        findings: const <Finding>[],
+        complete: false,
         error: 'تعذر تحليل استجابة الصفحة بشكل آمن.',
       );
     } finally {
@@ -258,63 +334,107 @@ class PageBehaviorInspector {
     }
   }
 
-  static Future<String> _fetchExternalScripts(
+  static Future<_ExternalScriptResult> _fetchExternalScripts(
     HttpClient client,
     Uri pageUri,
     String html,
     Duration Function() timeout,
   ) async {
     final sources = <Uri>{};
+    var incomplete = false;
+    var truncated = false;
     for (final match in _scriptTag.allMatches(html)) {
       final attrs = _attributes(match.group(1) ?? '');
       final src = attrs['src'];
       if (src == null || src.isEmpty) continue;
       final parsed = Uri.tryParse(src);
-      if (parsed == null) continue;
+      if (parsed == null) {
+        incomplete = true;
+        continue;
+      }
       final resolved = pageUri.resolveUri(parsed);
       // Fetch external source text only over TLS, never follow script redirects,
       // and never evaluate the returned content.
-      if (resolved.scheme != 'https' || resolved.host.isEmpty ||
-          resolved.toString().length > NetGuard.maxUrlLength) continue;
-      if (NetGuard.blockReason(resolved) != null) continue;
+      if (resolved.scheme != 'https' ||
+          resolved.host.isEmpty ||
+          resolved.toString().length > NetGuard.maxUrlLength ||
+          NetGuard.blockReason(resolved) != null) {
+        incomplete = true;
+        continue;
+      }
+      if (sources.contains(resolved)) continue;
+      if (sources.length >= _maxExternalScripts) {
+        incomplete = true;
+        break;
+      }
       sources.add(resolved);
-      if (sources.length >= _maxExternalScripts) break;
     }
 
     final collected = <String>[];
     for (final source in sources) {
-      if (timeout() <= const Duration(milliseconds: 100)) break;
+      if (timeout() <= const Duration(milliseconds: 100)) {
+        incomplete = true;
+        break;
+      }
       try {
         final request = await client.getUrl(source).timeout(timeout());
         request.followRedirects = false;
         request.headers.set(HttpHeaders.userAgentHeader, _automationAgent);
-        request.headers.set(HttpHeaders.acceptHeader, 'application/javascript,text/javascript,*/*;q=0.2');
+        request.headers.set(
+          HttpHeaders.acceptHeader,
+          'application/javascript,text/javascript,*/*;q=0.2',
+        );
         final response = await request.close().timeout(timeout());
         if (response.statusCode != 200) {
-          await response.drain<void>();
+          await response.listen((_) {}).cancel();
+          incomplete = true;
           continue;
         }
         final mime = response.headers.contentType?.mimeType.toLowerCase() ?? '';
         if (mime.contains('text/html') || mime.contains('application/xhtml')) {
-          await response.drain<void>();
+          await response.listen((_) {}).cancel();
+          incomplete = true;
           continue;
         }
         final bytes = <int>[];
-        await for (final chunk in response.timeout(timeout())) {
-          final remaining = _maxExternalScriptBytes - bytes.length;
-          if (chunk.length > remaining) {
-            if (remaining > 0) bytes.addAll(chunk.take(remaining));
-            break;
+        var scriptTruncated = false;
+        final iterator = StreamIterator<List<int>>(response);
+        try {
+          while (await iterator.moveNext().timeout(timeout())) {
+            final chunk = iterator.current;
+            final remaining = _maxExternalScriptBytes - bytes.length;
+            if (chunk.length > remaining) {
+              if (remaining > 0) bytes.addAll(chunk.take(remaining));
+              scriptTruncated = true;
+              break;
+            }
+            bytes.addAll(chunk);
+            if (bytes.length >= _maxExternalScriptBytes) {
+              scriptTruncated = true;
+              break;
+            }
           }
-          bytes.addAll(chunk);
-          if (bytes.length >= _maxExternalScriptBytes) break;
+        } finally {
+          // Cancel the stream on size limit, timeout, or error; never leave an
+          // untrusted script response draining in the background.
+          await iterator.cancel();
+        }
+        if (scriptTruncated) {
+          truncated = true;
+          incomplete = true;
         }
         collected.add(utf8.decode(bytes, allowMalformed: true));
       } catch (_) {
-        // One failed third-party script must not stop inspection of the page.
+        // One failed third-party script must not stop inspection of the page,
+        // but the overall result must not claim that all page content was checked.
+        incomplete = true;
       }
     }
-    return collected.join('\n');
+    return _ExternalScriptResult(
+      code: collected.join('\n'),
+      truncated: truncated,
+      incomplete: incomplete,
+    );
   }
 
   static Future<_PageResponse> _fetch(
@@ -326,24 +446,33 @@ class PageBehaviorInspector {
     final req = await client.getUrl(uri).timeout(timeout());
     req.followRedirects = false;
     req.headers.set(HttpHeaders.userAgentHeader, userAgent);
-    req.headers.set(HttpHeaders.acceptHeader, 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5');
+    req.headers.set(
+      HttpHeaders.acceptHeader,
+      'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5',
+    );
     req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
     // No cookies, credentials, referer, body, or JavaScript execution.
     final res = await req.close().timeout(timeout());
     final chunks = <int>[];
     var truncated = false;
-    await for (final chunk in res.timeout(timeout())) {
-      final remaining = _maxBytes - chunks.length;
-      if (chunk.length > remaining) {
-        if (remaining > 0) chunks.addAll(chunk.take(remaining));
-        truncated = true;
-        break;
+    final iterator = StreamIterator<List<int>>(res);
+    try {
+      while (await iterator.moveNext().timeout(timeout())) {
+        final chunk = iterator.current;
+        final remaining = _maxBytes - chunks.length;
+        if (chunk.length > remaining) {
+          if (remaining > 0) chunks.addAll(chunk.take(remaining));
+          truncated = true;
+          break;
+        }
+        chunks.addAll(chunk);
+        if (chunks.length >= _maxBytes) {
+          truncated = true;
+          break;
+        }
       }
-      chunks.addAll(chunk);
-      if (chunks.length >= _maxBytes) {
-        truncated = true;
-        break;
-      }
+    } finally {
+      await iterator.cancel();
     }
     return _PageResponse(
       status: res.statusCode,
@@ -355,7 +484,8 @@ class PageBehaviorInspector {
 
   static bool _isHtml(_PageResponse response) {
     final type = response.contentType.toLowerCase();
-    if (type.contains('text/html') || type.contains('application/xhtml')) return true;
+    if (type.contains('text/html') || type.contains('application/xhtml'))
+      return true;
     final body = response.body.toLowerCase();
     return body.contains('<html') || body.contains('<!doctype html');
   }
@@ -386,24 +516,31 @@ class PageBehaviorInspector {
       final action = Uri.tryParse(actionText);
       if (action == null) continue;
       final resolved = pageUri.resolveUri(action);
-      if (resolved.host.isNotEmpty && resolved.host.toLowerCase() != pageUri.host.toLowerCase()) {
+      if (resolved.host.isNotEmpty &&
+          resolved.host.toLowerCase() != pageUri.host.toLowerCase()) {
         suspiciousCredentialForms++;
         externalActions.add(resolved.host);
-        findings.add(Finding(
-          code: 'credential_form_external',
-          severity: Severity.danger,
-          title: 'نموذج كلمة مرور يرسل البيانات لمضيف آخر',
-          detail: 'الصفحة تحتوي حقل كلمة مرور، لكن وجهة إرسال النموذج هي ${resolved.host} وليس ${pageUri.host}. افحص العلاقة بين الموقعين قبل إدخال أي بيانات.',
-          points: 32,
-        ));
+        findings.add(
+          Finding(
+            code: 'credential_form_external',
+            severity: Severity.danger,
+            title: 'نموذج كلمة مرور يرسل البيانات لمضيف آخر',
+            detail:
+                'الصفحة تحتوي حقل كلمة مرور، لكن وجهة إرسال النموذج هي ${resolved.host} وليس ${pageUri.host}. افحص العلاقة بين الموقعين قبل إدخال أي بيانات.',
+            points: 32,
+          ),
+        );
       } else if (pageUri.scheme == 'https' && resolved.scheme == 'http') {
-        findings.add(const Finding(
-          code: 'credential_form_downgrade',
-          severity: Severity.danger,
-          title: 'نموذج بيانات اعتماد يرسل عبر HTTP',
-          detail: 'الصفحة مشفرة لكن نموذج كلمة المرور يرسل البيانات إلى اتصال غير مشفر.',
-          points: 30,
-        ));
+        findings.add(
+          const Finding(
+            code: 'credential_form_downgrade',
+            severity: Severity.danger,
+            title: 'نموذج بيانات اعتماد يرسل عبر HTTP',
+            detail:
+                'الصفحة مشفرة لكن نموذج كلمة المرور يرسل البيانات إلى اتصال غير مشفر.',
+            points: 30,
+          ),
+        );
       }
     }
 
@@ -429,131 +566,190 @@ class PageBehaviorInspector {
       if (parsed == null) continue;
       final resolved = pageUri.resolveUri(parsed);
       final style = (attrs['style'] ?? '').toLowerCase().replaceAll(' ', '');
-      final isHidden = attrs['hidden'] != null ||
+      final isHidden =
+          attrs['hidden'] != null ||
           attrs['aria-hidden'] == 'true' ||
           style.contains('display:none') ||
           style.contains('visibility:hidden') ||
-          attrs['width'] == '0' || attrs['height'] == '0';
-      if (isHidden && resolved.host.isNotEmpty && resolved.host != pageUri.host) {
+          attrs['width'] == '0' ||
+          attrs['height'] == '0';
+      if (isHidden &&
+          resolved.host.isNotEmpty &&
+          resolved.host != pageUri.host) {
         hiddenExternalFrames++;
       }
     }
     if (hiddenExternalFrames > 0) {
-      findings.add(Finding(
-        code: 'hidden_external_iframe',
-        severity: Severity.warn,
-        title: 'إطار خارجي مخفي داخل الصفحة',
-        detail: 'تم العثور على $hiddenExternalFrames إطار مخفي يشير إلى مضيف خارجي. قد يكون تتبعًا شرعيًا أو محتوى مضمنًا، لكنه يحتاج مراجعة مع بقية المؤشرات.',
-        points: 10,
-      ));
+      findings.add(
+        Finding(
+          code: 'hidden_external_iframe',
+          severity: Severity.warn,
+          title: 'إطار خارجي مخفي داخل الصفحة',
+          detail:
+              'تم العثور على $hiddenExternalFrames إطار مخفي يشير إلى مضيف خارجي. قد يكون تتبعًا شرعيًا أو محتوى مضمنًا، لكنه يحتاج مراجعة مع بقية المؤشرات.',
+          points: 10,
+        ),
+      );
     }
 
     for (final meta in _metaTag.allMatches(html)) {
       final attrs = _attributes(meta.group(1) ?? '');
       if ((attrs['http-equiv'] ?? '').toLowerCase() != 'refresh') continue;
       final content = attrs['content'] ?? '';
-      final match = RegExp(r"""url\s*=\s*["']?([^"']+)""", caseSensitive: false).firstMatch(content);
+      final match = RegExp(
+        r"""url\s*=\s*["']?([^"']+)""",
+        caseSensitive: false,
+      ).firstMatch(content);
       if (match == null) continue;
       final target = Uri.tryParse(match.group(1)!.trim());
       if (target == null) continue;
       final resolved = pageUri.resolveUri(target);
-      if (resolved.host.isNotEmpty && resolved.host != pageUri.host) externalMetaRedirects++;
+      if (resolved.host.isNotEmpty && resolved.host != pageUri.host)
+        externalMetaRedirects++;
     }
     if (externalMetaRedirects > 0) {
-      findings.add(const Finding(
-        code: 'external_meta_redirect',
-        severity: Severity.warn,
-        title: 'تحويل تلقائي إلى مضيف آخر داخل HTML',
-        detail: 'تحتوي الصفحة على meta refresh ينقل المتصفح إلى مضيف مختلف. تمت ملاحظة التحويل دون تنفيذه.',
-        points: 12,
-      ));
+      findings.add(
+        const Finding(
+          code: 'external_meta_redirect',
+          severity: Severity.warn,
+          title: 'تحويل تلقائي إلى مضيف آخر داخل HTML',
+          detail:
+              'تحتوي الصفحة على meta refresh ينقل المتصفح إلى مضيف مختلف. تمت ملاحظة التحويل دون تنفيذه.',
+          points: 12,
+        ),
+      );
     }
 
-    final hasEval = RegExp(r'\beval\s*\(', caseSensitive: false).hasMatch(inlineCode);
-    final hasFunctionCtor = RegExp(r'new\s+Function\s*\(', caseSensitive: false).hasMatch(inlineCode);
-    final hasDecoder = RegExp(r'\b(atob|unescape|decodeURIComponent)\s*\(', caseSensitive: false).hasMatch(inlineCode) ||
+    final hasEval = RegExp(
+      r'\beval\s*\(',
+      caseSensitive: false,
+    ).hasMatch(inlineCode);
+    final hasFunctionCtor = RegExp(
+      r'new\s+Function\s*\(',
+      caseSensitive: false,
+    ).hasMatch(inlineCode);
+    final hasDecoder =
+        RegExp(
+          r'\b(atob|unescape|decodeURIComponent)\s*\(',
+          caseSensitive: false,
+        ).hasMatch(inlineCode) ||
         RegExp(r'fromCharCode\s*\(', caseSensitive: false).hasMatch(inlineCode);
-    final hasDocumentWrite = RegExp(r'\bdocument\s*\.\s*write\s*\(', caseSensitive: false).hasMatch(inlineCode);
+    final hasDocumentWrite = RegExp(
+      r'\bdocument\s*\.\s*write\s*\(',
+      caseSensitive: false,
+    ).hasMatch(inlineCode);
     final hasDynamicNavigation = RegExp(
       r'(?:window\s*\.\s*location(?:\s*\.\s*href)?|location\s*\.(?:href|assign|replace)|window\s*\.\s*open)\s*(?:=|\()',
       caseSensitive: false,
     ).hasMatch(inlineCode);
-    final longEncodedToken = RegExp(r'[A-Za-z0-9+/=_-]{240,}').hasMatch(inlineCode);
-    final obfuscated = (hasEval || hasFunctionCtor) && (hasDecoder || longEncodedToken);
+    final longEncodedToken = RegExp(
+      r'[A-Za-z0-9+/=_-]{240,}',
+    ).hasMatch(inlineCode);
+    final obfuscated =
+        (hasEval || hasFunctionCtor) && (hasDecoder || longEncodedToken);
     if (obfuscated) {
-      findings.add(const Finding(
-        code: 'obfuscated_inline_javascript',
-        severity: Severity.warn,
-        title: 'JavaScript مموّه أو مفكوك وقت التشغيل',
-        detail: 'السكربت يجمع بين تنفيذ ديناميكي أو منشئ Function وبين فك ترميز/سلاسل طويلة. لم يتم تنفيذ الكود؛ هذه إشارة تستحق تحليلًا يدويًا.',
-        points: 18,
-      ));
+      findings.add(
+        const Finding(
+          code: 'obfuscated_inline_javascript',
+          severity: Severity.warn,
+          title: 'JavaScript مموّه أو مفكوك وقت التشغيل',
+          detail:
+              'السكربت يجمع بين تنفيذ ديناميكي أو منشئ Function وبين فك ترميز/سلاسل طويلة. لم يتم تنفيذ الكود؛ هذه إشارة تستحق تحليلًا يدويًا.',
+          points: 18,
+        ),
+      );
     }
     if (hasDocumentWrite && hasDecoder && scripts.isNotEmpty) {
-      findings.add(const Finding(
-        code: 'runtime_html_injection_pattern',
-        severity: Severity.warn,
-        title: 'نمط إنشاء HTML وقت التشغيل',
-        detail: 'تم العثور على document.write مع فك ترميز نصوص داخل JavaScript. قد يُستخدم لتوليد محتوى ديناميكي أو لإخفاء صفحة تصيّد.',
-        points: 10,
-      ));
+      findings.add(
+        const Finding(
+          code: 'runtime_html_injection_pattern',
+          severity: Severity.warn,
+          title: 'نمط إنشاء HTML وقت التشغيل',
+          detail:
+              'تم العثور على document.write مع فك ترميز نصوص داخل JavaScript. قد يُستخدم لتوليد محتوى ديناميكي أو لإخفاء صفحة تصيّد.',
+          points: 10,
+        ),
+      );
     }
     if (hasDynamicNavigation) {
-      findings.add(const Finding(
-        code: 'javascript_dynamic_navigation',
-        severity: Severity.info,
-        title: 'تنقّل ديناميكي عبر JavaScript',
-        detail: 'الصفحة تحتوي أوامر تغير موقع المتصفح أو تفتح نافذة برمجيًا. هذا شائع في التطبيقات الشرعية أيضًا؛ نربطه بمسار التحويلات قبل الحكم.',
-        points: 2,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        const Finding(
+          code: 'javascript_dynamic_navigation',
+          severity: Severity.info,
+          title: 'تنقّل ديناميكي عبر JavaScript',
+          detail:
+              'الصفحة تحتوي أوامر تغير موقع المتصفح أو تفتح نافذة برمجيًا. هذا شائع في التطبيقات الشرعية أيضًا؛ نربطه بمسار التحويلات قبل الحكم.',
+          points: 2,
+          family: kFamilyWeak,
+        ),
+      );
     }
     if (scriptSources.length >= 5) {
-      findings.add(Finding(
-        code: 'many_external_script_hosts',
-        severity: Severity.info,
-        title: 'مصادر JavaScript خارجية متعددة (${scriptSources.length})',
-        detail: 'تم تحميل سكربتات من عدة مضيفين خارجيين: ${scriptSources.take(5).join(', ')}. العدد وحده ليس دليلًا على الضرر.',
-        points: 3,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        Finding(
+          code: 'many_external_script_hosts',
+          severity: Severity.info,
+          title: 'مصادر JavaScript خارجية متعددة (${scriptSources.length})',
+          detail:
+              'تم تحميل سكربتات من عدة مضيفين خارجيين: ${scriptSources.take(5).join(', ')}. العدد وحده ليس دليلًا على الضرر.',
+          points: 3,
+          family: kFamilyWeak,
+        ),
+      );
     }
     if (suspiciousCredentialForms > 0 &&
         (obfuscated || hiddenExternalFrames > 0 || externalMetaRedirects > 0)) {
-      findings.add(const Finding(
-        code: 'credential_collection_behavior_combo',
-        severity: Severity.danger,
-        title: 'تجميع بيانات اعتماد مع سلوك إخفاء/تحويل',
-        detail: 'اجتمع نموذج كلمة مرور يرسل لمضيف خارجي مع JavaScript مموّه أو إطار مخفي أو تحويل خارجي. هذا التجمع أقوى من أي إشارة منفردة.',
-        points: 24,
-      ));
+      findings.add(
+        const Finding(
+          code: 'credential_collection_behavior_combo',
+          severity: Severity.danger,
+          title: 'تجميع بيانات اعتماد مع سلوك إخفاء/تحويل',
+          detail:
+              'اجتمع نموذج كلمة مرور يرسل لمضيف خارجي مع JavaScript مموّه أو إطار مخفي أو تحويل خارجي. هذا التجمع أقوى من أي إشارة منفردة.',
+          points: 24,
+        ),
+      );
     }
     final fingerprintPatterns = <RegExp>[
       RegExp(r'navigator\s*\.\s*webdriver', caseSensitive: false),
       RegExp(r'navigator\s*\.\s*plugins', caseSensitive: false),
-      RegExp(r'canvas.{0,80}toDataURL|toDataURL.{0,80}canvas', caseSensitive: false),
+      RegExp(
+        r'canvas.{0,80}toDataURL|toDataURL.{0,80}canvas',
+        caseSensitive: false,
+      ),
       RegExp(r'webgl|getParameter\s*\(', caseSensitive: false),
-      RegExp(r'hardwareConcurrency|deviceMemory|screen\s*\.\s*(width|height)', caseSensitive: false),
+      RegExp(
+        r'hardwareConcurrency|deviceMemory|screen\s*\.\s*(width|height)',
+        caseSensitive: false,
+      ),
       RegExp(r'Intl\s*\.\s*DateTimeFormat', caseSensitive: false),
     ];
-    final fingerprintSignals = fingerprintPatterns.where((p) => p.hasMatch(inlineCode)).length;
+    final fingerprintSignals = fingerprintPatterns
+        .where((p) => p.hasMatch(inlineCode))
+        .length;
     if (fingerprintSignals >= 2) {
-      findings.add(Finding(
-        code: 'browser_fingerprinting',
-        severity: Severity.info,
-        title: 'استخدام عدة خصائص لبصمة المتصفح',
-        detail: 'السكربت يقرأ $fingerprintSignals فئات من خصائص الجهاز/المتصفح. قد تستخدمها أنظمة مكافحة الاحتيال أو التحليلات، لكنها قد تفسر اختلاف المحتوى بين الزوار.',
-        points: 3,
-        family: kFamilyWeak,
-      ));
+      findings.add(
+        Finding(
+          code: 'browser_fingerprinting',
+          severity: Severity.info,
+          title: 'استخدام عدة خصائص لبصمة المتصفح',
+          detail:
+              'السكربت يقرأ $fingerprintSignals فئات من خصائص الجهاز/المتصفح. قد تستخدمها أنظمة مكافحة الاحتيال أو التحليلات، لكنها قد تفسر اختلاف المحتوى بين الزوار.',
+          points: 3,
+          family: kFamilyWeak,
+        ),
+      );
     }
     if (inlineCode.length > 0 && scripts.length >= 12) {
-      findings.add(Finding(
-        code: 'script_heavy_page',
-        severity: Severity.info,
-        title: 'صفحة كثيفة السكربتات (${scripts.length})',
-        detail: 'كثرة السكربتات وحدها لا تعني الخطر، لكن تم تضمينها في التقرير لتسهيل مراجعة السلوك.',
-      ));
+      findings.add(
+        Finding(
+          code: 'script_heavy_page',
+          severity: Severity.info,
+          title: 'صفحة كثيفة السكربتات (${scripts.length})',
+          detail:
+              'كثرة السكربتات وحدها لا تعني الخطر، لكن تم تضمينها في التقرير لتسهيل مراجعة السلوك.',
+        ),
+      );
     }
     return findings;
   }

@@ -50,22 +50,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   List<Widget> _createPages() => <Widget>[
-        HomeDashboard(
-          onTab: _selectTab,
-          onQr: _openQr,
-          onImage: _openImage,
-          onSender: () => openSenderTool(context),
-          onBatch: () => openBatchTool(context),
-          onTrain: () => openTrain(context),
-          onLearn: () => openLearn(context),
-          onSettings: () => openSettings(context),
-          onMenu: () => _scaffoldKey.currentState?.openDrawer(),
-        ),
-        const UrlScanScreen(),
-        const MessageScanScreen(),
-        HistoryScreen(onTab: _selectTab),
-        MoreScreen(onQr: _openQr, onImage: _openImage),
-      ];
+    HomeDashboard(
+      onTab: _selectTab,
+      onQr: _openQr,
+      onImage: _openImage,
+      onSender: () => openSenderTool(context),
+      onBatch: () => openBatchTool(context),
+      onTrain: () => openTrain(context),
+      onLearn: () => openLearn(context),
+      onSettings: () => openSettings(context),
+      onMenu: () => _scaffoldKey.currentState?.openDrawer(),
+    ),
+    const UrlScanScreen(),
+    const MessageScanScreen(),
+    HistoryScreen(onTab: _selectTab),
+    MoreScreen(onQr: _openQr, onImage: _openImage),
+  ];
 
   /// مسح QR من أي مكان: لو فيه رابط يتفحص في تبويب الرابط، وغير كده نعرض المحتوى.
   Future<void> _openQr() async {
@@ -110,9 +110,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   void _openImage() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ImageScanScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ImageScanScreen()));
   }
 
   @override
@@ -145,7 +145,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (inc == null) return;
     final text = inc.text;
     final links = MessageAnalyzer.extractLinks(text);
-    final singleLink = links.length == 1 && (text.length - links.first.length) < 12;
+    final singleLink =
+        links.length == 1 && (text.length - links.first.length) < 12;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (singleLink) {
@@ -172,18 +173,20 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       final first = links.first;
       final messenger = ScaffoldMessenger.of(context);
       messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(SnackBar(
-        content: const Text('في رابط منسوخ. تحب تفحصه؟'),
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(
-          label: 'افحص',
-          textColor: C.accent,
-          onPressed: () {
-            setState(() => _index = 1);
-            Inbox.toUrl.value = Incoming(first);
-          },
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text('في رابط منسوخ. تحب تفحصه؟'),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: 'افحص',
+            textColor: C.accent,
+            onPressed: () {
+              setState(() => _index = 1);
+              Inbox.toUrl.value = Incoming(first);
+            },
+          ),
         ),
-      ));
+      );
     } catch (_) {
       // أندرويد منع قراءة الحافظة الآن: نتجاهل
     }
@@ -205,7 +208,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               decoration: BoxDecoration(
                 color: selected ? alpha(C.accent, 0.13) : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
-                border: selected ? Border.all(color: alpha(C.accent, 0.38)) : null,
+                border: selected
+                    ? Border.all(color: alpha(C.accent, 0.38))
+                    : null,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -267,7 +272,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     children: [
                       _navItem(0, Icons.home_rounded, tr(S.navHome)),
                       _navItem(1, Icons.link_rounded, tr(S.navLink)),
-                      _navItem(2, Icons.mark_email_unread_rounded, tr(S.navMessage)),
+                      _navItem(
+                        2,
+                        Icons.mark_email_unread_rounded,
+                        tr(S.navMessage),
+                      ),
                       _navItem(3, Icons.history_rounded, tr(S.navHistory)),
                       _navItem(4, Icons.grid_view_rounded, tr(S.navMore)),
                     ],

@@ -16,14 +16,14 @@ import 'online_intel.dart';
 /// always triggers a fresh lookup; errors and unconfigured sources are never cached.
 class ThreatIntelRepository {
   ThreatIntelRepository._({DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   /// Shared application instance used by the advanced scanner.
   static final ThreatIntelRepository instance = ThreatIntelRepository._();
 
   /// Isolated instance for unit tests.
   ThreatIntelRepository.forTest({DateTime Function()? clock})
-      : this._(clock: clock);
+    : this._(clock: clock);
 
   static const String _storageKey = 'cobra.threat_intel.cache.v1';
   static const int _maxEntries = 256;
@@ -51,7 +51,8 @@ class ThreatIntelRepository {
 
   final DateTime Function() _clock;
   final Map<String, _CachedIntel> _entries = <String, _CachedIntel>{};
-  final Map<String, Future<IntelResult>> _inFlight = <String, Future<IntelResult>>{};
+  final Map<String, Future<IntelResult>> _inFlight =
+      <String, Future<IntelResult>>{};
   Future<void>? _loadFuture;
   SharedPreferences? _preferences;
 
@@ -129,7 +130,8 @@ class ThreatIntelRepository {
 
   String _cacheKey(String sourceId, String target) {
     final canonicalSource = sourceId.trim().toLowerCase();
-    final input = 'link-scanner-threat-cache-v1\u0000$canonicalSource\u0000$target';
+    final input =
+        'link-scanner-threat-cache-v1\u0000$canonicalSource\u0000$target';
     return crypto.sha256.convert(utf8.encode(input)).toString();
   }
 
@@ -307,32 +309,34 @@ class _CachedIntel {
   final DateTime expiresAt;
 
   IntelResult asCachedResult() => IntelResult(
-        source: result.source,
-        status: result.status,
-        message: result.message,
-        findings: result.findings,
-        fromCache: true,
-        checkedAt: checkedAt,
-      );
+    source: result.source,
+    status: result.status,
+    message: result.message,
+    findings: result.findings,
+    fromCache: true,
+    checkedAt: checkedAt,
+  );
 
   Map<String, Object> toJson() => <String, Object>{
-        'checkedAtMs': checkedAt.millisecondsSinceEpoch,
-        'expiresAtMs': expiresAt.millisecondsSinceEpoch,
-        'source': result.source,
-        'status': result.status.name,
-        'message': result.message,
-        'findings': result.findings
-            .map((f) => <String, Object>{
-                  'severity': f.severity.name,
-                  'title': f.title,
-                  'detail': f.detail,
-                  'points': f.points,
-                  'confirmed': f.confirmed,
-                  'code': f.code,
-                  'family': f.family,
-                })
-            .toList(growable: false),
-      };
+    'checkedAtMs': checkedAt.millisecondsSinceEpoch,
+    'expiresAtMs': expiresAt.millisecondsSinceEpoch,
+    'source': result.source,
+    'status': result.status.name,
+    'message': result.message,
+    'findings': result.findings
+        .map(
+          (f) => <String, Object>{
+            'severity': f.severity.name,
+            'title': f.title,
+            'detail': f.detail,
+            'points': f.points,
+            'confirmed': f.confirmed,
+            'code': f.code,
+            'family': f.family,
+          },
+        )
+        .toList(growable: false),
+  };
 
   static _CachedIntel? fromJson(Map<String, dynamic> json) {
     try {
@@ -342,8 +346,12 @@ class _CachedIntel {
       final statusName = json['status'];
       final message = json['message'];
       final rawFindings = json['findings'];
-      if (checkedAtMs is! int || expiresAtMs is! int || source is! String ||
-          statusName is! String || message is! String || rawFindings is! List) {
+      if (checkedAtMs is! int ||
+          expiresAtMs is! int ||
+          source is! String ||
+          statusName is! String ||
+          message is! String ||
+          rawFindings is! List) {
         return null;
       }
       final status = IntelStatus.values.firstWhere((e) => e.name == statusName);
@@ -357,16 +365,20 @@ class _CachedIntel {
         if (severityName is! String || title is! String || detail is! String) {
           return null;
         }
-        final severity = Severity.values.firstWhere((e) => e.name == severityName);
-        findings.add(Finding(
-          severity: severity,
-          title: title,
-          detail: detail,
-          points: map['points'] is int ? map['points'] as int : 0,
-          confirmed: map['confirmed'] == true,
-          code: map['code'] is String ? map['code'] as String : '',
-          family: map['family'] is String ? map['family'] as String : '',
-        ));
+        final severity = Severity.values.firstWhere(
+          (e) => e.name == severityName,
+        );
+        findings.add(
+          Finding(
+            severity: severity,
+            title: title,
+            detail: detail,
+            points: map['points'] is int ? map['points'] as int : 0,
+            confirmed: map['confirmed'] == true,
+            code: map['code'] is String ? map['code'] as String : '',
+            family: map['family'] is String ? map['family'] as String : '',
+          ),
+        );
       }
       // Fail closed for old/corrupt records that claim a non-cacheable state.
       if (status != IntelStatus.clean && status != IntelStatus.hit) return null;
@@ -377,8 +389,14 @@ class _CachedIntel {
           message: message,
           findings: findings,
         ),
-        checkedAt: DateTime.fromMillisecondsSinceEpoch(checkedAtMs, isUtc: true),
-        expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAtMs, isUtc: true),
+        checkedAt: DateTime.fromMillisecondsSinceEpoch(
+          checkedAtMs,
+          isUtc: true,
+        ),
+        expiresAt: DateTime.fromMillisecondsSinceEpoch(
+          expiresAtMs,
+          isUtc: true,
+        ),
       );
     } catch (_) {
       return null;

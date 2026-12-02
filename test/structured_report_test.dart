@@ -38,5 +38,27 @@ void main() {
       expect(decoded['risk_level'], isNull);
       expect(decoded['issue_code'], isNotNull);
     });
+
+    test(
+      'human-readable message report redacts embedded URL paths and queries',
+      () {
+        const privateToken = 'SESSION_SECRET_456';
+        final link = UrlAnalyzer.analyze(
+          'https://example.com/account/reset?token=$privateToken',
+        );
+        final message = ScanResult(
+          kind: ScanKind.message,
+          score: 0,
+          findings: const <Finding>[],
+          links: <ScanResult>[link],
+        );
+
+        final report = message.toReport();
+        expect(report, contains('example.com'));
+        expect(report, isNot(contains(privateToken)));
+        expect(report, isNot(contains('/account/reset')));
+        expect(report, isNot(contains('token=')));
+      },
+    );
   });
 }

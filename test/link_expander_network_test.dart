@@ -23,45 +23,53 @@ void main() {
   });
 
   group('DNS rebinding: الحارس وقت الاتصال', () {
-    test('دومين شكله عادي لكنه بيحل لعنوان داخلي (10.x): متمنوع وبدون اتصال', () async {
-      var lookups = 0;
-      LinkExpander.resolverForTesting = (host) async {
-        lookups++;
-        return <InternetAddress>[InternetAddress('10.0.0.5')];
-      };
-      final r = await LinkExpander.expand('http://rebind.example.net/');
-      expect(r.blocked, isTrue);
-      expect(r.failure, ExpandFailure.blocked);
-      expect(r.blockedHop, 0);
-      expect(lookups, 1);
-    });
+    test(
+      'دومين شكله عادي لكنه بيحل لعنوان داخلي (10.x): متمنوع وبدون اتصال',
+      () async {
+        var lookups = 0;
+        LinkExpander.resolverForTesting = (host) async {
+          lookups++;
+          return <InternetAddress>[InternetAddress('10.0.0.5')];
+        };
+        final r = await LinkExpander.expand('http://rebind.example.net/');
+        expect(r.blocked, isTrue);
+        expect(r.failure, ExpandFailure.blocked);
+        expect(r.blockedHop, 0);
+        expect(lookups, 1);
+      },
+    );
 
     test('عنوان metadata (169.254.169.254) بعد الـ DNS: متمنوع', () async {
-      LinkExpander.resolverForTesting =
-          (host) async => <InternetAddress>[InternetAddress('169.254.169.254')];
-      final r = await LinkExpander.expand('http://metadata.example.net/latest/');
+      LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
+        InternetAddress('169.254.169.254'),
+      ];
+      final r = await LinkExpander.expand(
+        'http://metadata.example.net/latest/',
+      );
       expect(r.failure, ExpandFailure.blocked);
     });
 
     test('IPv4-mapped داخلي (::ffff:10.0.0.5): متمنوع', () async {
-      LinkExpander.resolverForTesting =
-          (host) async => <InternetAddress>[InternetAddress('::ffff:10.0.0.5')];
+      LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
+        InternetAddress('::ffff:10.0.0.5'),
+      ];
       final r = await LinkExpander.expand('http://mapped.example.net/');
       expect(r.failure, ExpandFailure.blocked);
     });
 
     test('عناوين مختلطة (عام + داخلي): بنرفض الكل', () async {
       LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
-            InternetAddress('93.184.216.34'),
-            InternetAddress('192.168.1.10'),
-          ];
+        InternetAddress('93.184.216.34'),
+        InternetAddress('192.168.1.10'),
+      ];
       final r = await LinkExpander.expand('http://mixed.example.net/');
       expect(r.failure, ExpandFailure.blocked);
     });
 
     test('loopback الحقيقي بدون علم الاختبار: متمنوع', () async {
-      LinkExpander.resolverForTesting =
-          (host) async => <InternetAddress>[InternetAddress.loopbackIPv4];
+      LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
+        InternetAddress.loopbackIPv4,
+      ];
       final r = await LinkExpander.expand('http://loop.example.net/');
       expect(r.failure, ExpandFailure.blocked);
     });
@@ -86,20 +94,25 @@ void main() {
       await server.close(force: true);
     });
 
-    test('الاتصال بيروح للـ IP اللي رجّعه الـ resolver، واسم الموقع بيفضل في Host', () async {
-      var lookups = 0;
-      LinkExpander.resolverForTesting = (host) async {
-        lookups++;
-        return <InternetAddress>[InternetAddress.loopbackIPv4];
-      };
-      final r = await LinkExpander.expand('http://pinned.example.net:${server.port}/x');
-      expect(r.error, isNull);
-      expect(r.statusCode, 200);
-      expect(seenHosts, isNotEmpty);
-      expect(seenHosts.first, startsWith('pinned.example.net'));
-      // lookup واحد للاتصال الواحد (مفيش lookup تاني من HttpClient نفسه).
-      expect(lookups, 1);
-    });
+    test(
+      'الاتصال بيروح للـ IP اللي رجّعه الـ resolver، واسم الموقع بيفضل في Host',
+      () async {
+        var lookups = 0;
+        LinkExpander.resolverForTesting = (host) async {
+          lookups++;
+          return <InternetAddress>[InternetAddress.loopbackIPv4];
+        };
+        final r = await LinkExpander.expand(
+          'http://pinned.example.net:${server.port}/x',
+        );
+        expect(r.error, isNull);
+        expect(r.statusCode, 200);
+        expect(seenHosts, isNotEmpty);
+        expect(seenHosts.first, startsWith('pinned.example.net'));
+        // lookup واحد للاتصال الواحد (مفيش lookup تاني من HttpClient نفسه).
+        expect(lookups, 1);
+      },
+    );
   });
 
   group('فشل الوصول للموقع = حالة مستقلة (مش تصيّد)', () {
@@ -119,9 +132,12 @@ void main() {
       final tmp = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final closedPort = tmp.port;
       await tmp.close();
-      LinkExpander.resolverForTesting =
-          (host) async => <InternetAddress>[InternetAddress.loopbackIPv4];
-      final r = await LinkExpander.expand('http://refused.example.net:$closedPort/');
+      LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
+        InternetAddress.loopbackIPv4,
+      ];
+      final r = await LinkExpander.expand(
+        'http://refused.example.net:$closedPort/',
+      );
       expect(r.failure, ExpandFailure.connection);
       expect(r.hostUnreachable, isTrue);
     });
@@ -131,9 +147,12 @@ void main() {
       final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final sockets = <Socket>[];
       silent.listen(sockets.add);
-      LinkExpander.resolverForTesting =
-          (host) async => <InternetAddress>[InternetAddress.loopbackIPv4];
-      final r = await LinkExpander.expand('http://slow.example.net:${silent.port}/');
+      LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
+        InternetAddress.loopbackIPv4,
+      ];
+      final r = await LinkExpander.expand(
+        'http://slow.example.net:${silent.port}/',
+      );
       expect(r.failure, ExpandFailure.timeout);
       expect(r.hostUnreachable, isTrue);
       for (final s in sockets) {
@@ -154,7 +173,11 @@ void main() {
       final serverCtx = SecurityContext()
         ..useCertificateChain('test/fixtures/test_cert.pem')
         ..usePrivateKey('test/fixtures/test_key.pem');
-      tls = await HttpServer.bindSecure(InternetAddress.loopbackIPv4, 0, serverCtx);
+      tls = await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        serverCtx,
+      );
       tlsStarted = true;
       tls.listen((req) async {
         req.response.statusCode = 200;
@@ -168,22 +191,31 @@ void main() {
       if (tlsStarted) await tls.close(force: true);
     });
 
-    test('شهادة موثوقة لاسم localhost: الاتصال المثبّت على IP ينجح (الاسم هو اللي بيتحقق)', () async {
-      LinkExpander.securityContextForTesting = trustTestCert;
-      final r = await LinkExpander.expand('https://localhost:${tls.port}/');
-      expect(r.error, isNull, reason: r.error);
-      expect(r.statusCode, 200);
-    });
+    test(
+      'شهادة موثوقة لاسم localhost: الاتصال المثبّت على IP ينجح (الاسم هو اللي بيتحقق)',
+      () async {
+        LinkExpander.securityContextForTesting = trustTestCert;
+        final r = await LinkExpander.expand('https://localhost:${tls.port}/');
+        expect(r.error, isNull, reason: r.error);
+        expect(r.statusCode, 200);
+      },
+    );
 
-    test('نفس السيرفر بالـ IP (127.0.0.1): الشهادة لا تطابق الاسم فيفشل', () async {
-      LinkExpander.securityContextForTesting = trustTestCert;
-      final r = await LinkExpander.expand('https://127.0.0.1:${tls.port}/');
-      expect(r.failure, ExpandFailure.tls);
-    });
+    test(
+      'نفس السيرفر بالـ IP (127.0.0.1): الشهادة لا تطابق الاسم فيفشل',
+      () async {
+        LinkExpander.securityContextForTesting = trustTestCert;
+        final r = await LinkExpander.expand('https://127.0.0.1:${tls.port}/');
+        expect(r.failure, ExpandFailure.tls);
+      },
+    );
 
-    test('شهادة غير موثوقة (جذور النظام): الاتصال يفشل، التحقق مش متعطّل', () async {
-      final r = await LinkExpander.expand('https://localhost:${tls.port}/');
-      expect(r.failure, ExpandFailure.tls);
-    });
+    test(
+      'شهادة غير موثوقة (جذور النظام): الاتصال يفشل، التحقق مش متعطّل',
+      () async {
+        final r = await LinkExpander.expand('https://localhost:${tls.port}/');
+        expect(r.failure, ExpandFailure.tls);
+      },
+    );
   });
 }

@@ -35,7 +35,10 @@ void main() {
       final result = SenderAnalyzer.analyze('01012345678', SenderClaim.bank);
       expect(result.type, SenderType.mobile);
       expect(result.result.score, 45);
-      expect(result.result.findings.any((f) => f.severity == Severity.danger), isTrue);
+      expect(
+        result.result.findings.any((f) => f.severity == Severity.danger),
+        isTrue,
+      );
     });
   });
 }

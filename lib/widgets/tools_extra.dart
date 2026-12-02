@@ -33,7 +33,11 @@ Widget _title(IconData icon, String title, String sub) {
               const SizedBox(height: 2),
               Text(
                 sub,
-                style: const TextStyle(color: C.muted, fontSize: 12.5, height: 1.4),
+                style: const TextStyle(
+                  color: C.muted,
+                  fontSize: 12.5,
+                  height: 1.4,
+                ),
               ),
             ],
           ),
@@ -96,8 +100,13 @@ class _SenderToolState extends State<SenderTool> {
                 autocorrect: false,
                 enableSuggestions: false,
                 style: const TextStyle(
-                    fontFamily: 'monospace', color: C.text, fontSize: 14),
-                decoration: fieldDecoration(hint: '01012345678 أو +14155550123 أو اسم'),
+                  fontFamily: 'monospace',
+                  color: C.text,
+                  fontSize: 14,
+                ),
+                decoration: fieldDecoration(
+                  hint: '01012345678 أو +14155550123 أو اسم',
+                ),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -148,7 +157,9 @@ class _SenderToolState extends State<SenderTool> {
                       Text(
                         r.type.label,
                         style: const TextStyle(
-                            color: C.text, fontWeight: FontWeight.w700),
+                          color: C.text,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       if (r.normalized.isNotEmpty)
                         Directionality(
@@ -156,9 +167,10 @@ class _SenderToolState extends State<SenderTool> {
                           child: Text(
                             r.normalized,
                             style: const TextStyle(
-                                color: C.muted,
-                                fontFamily: 'monospace',
-                                fontSize: 12.5),
+                              color: C.muted,
+                              fontFamily: 'monospace',
+                              fontSize: 12.5,
+                            ),
                           ),
                         ),
                     ],
@@ -251,10 +263,9 @@ class _BatchToolState extends State<BatchTool> {
       // ترتيب من الأخطر للأقل، وعند التعادل بنفس ترتيب اللصق (List.sort مش ثابت).
       final order = List<int>.generate(rows.length, (i) => i)
         ..sort((a, b) {
-          final byScore = rows[b]
-              .result
-              .effectiveScore
-              .compareTo(rows[a].result.effectiveScore);
+          final byScore = rows[b].result.effectiveScore.compareTo(
+            rows[a].result.effectiveScore,
+          );
           return byScore != 0 ? byScore : a.compareTo(b);
         });
       final sorted = <_BatchRow>[for (final i in order) rows[i]];
@@ -274,14 +285,14 @@ class _BatchToolState extends State<BatchTool> {
   }
 
   String _report() => buildBatchReport(
-        rows: <BatchReportRow>[
-          for (final row in _rows) BatchReportRow(row.input, row.result),
-        ],
-        unrecognized: _unrecognized,
-        overflow: _skipped,
-        duplicates: _duplicates,
-        maxLinks: _max,
-      );
+    rows: <BatchReportRow>[
+      for (final row in _rows) BatchReportRow(row.input, row.result),
+    ],
+    unrecognized: _unrecognized,
+    overflow: _skipped,
+    duplicates: _duplicates,
+    maxLinks: _max,
+  );
 
   Widget _row(_BatchRow r) {
     final scored = r.result.hasScore;
@@ -377,8 +388,13 @@ class _BatchToolState extends State<BatchTool> {
                 minLines: 4,
                 maxLines: 8,
                 style: const TextStyle(
-                    fontFamily: 'monospace', color: C.text, fontSize: 13),
-                decoration: fieldDecoration(hint: 'https://a.com\nhttps://b.xyz/login'),
+                  fontFamily: 'monospace',
+                  color: C.text,
+                  fontSize: 13,
+                ),
+                decoration: fieldDecoration(
+                  hint: 'https://a.com\nhttps://b.xyz/login',
+                ),
               ),
               const SizedBox(height: 10),
               Row(
@@ -395,7 +411,9 @@ class _BatchToolState extends State<BatchTool> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.radar_rounded),
-                      label: Text(_running ? 'جارٍ فحص الروابط...' : 'افحص الكل'),
+                      label: Text(
+                        _running ? 'جارٍ فحص الروابط...' : 'افحص الكل',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -451,7 +469,10 @@ class _BatchToolState extends State<BatchTool> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          color: C.muted, fontFamily: 'monospace', fontSize: 12),
+                        color: C.muted,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
                     ),
                   ),
               ],

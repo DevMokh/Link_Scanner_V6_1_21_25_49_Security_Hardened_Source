@@ -45,6 +45,12 @@ def valid_url(value: str) -> str | None:
             return None
         if parsed.username is not None or parsed.password is not None:
             return None
+        # Accessing .port validates malformed and out-of-range ports.
+        # Feed ingestion keeps valid non-default ports as threat indicators;
+        # the app's stricter network policy is enforced separately at connect time.
+        port = parsed.port
+        if port is not None and not 1 <= port <= 65535:
+            return None
         if any(ord(ch) < 32 or ch.isspace() for ch in url):
             return None
         return url
@@ -68,7 +74,8 @@ def collect() -> dict[str, dict]:
                 successful_sources.append("OpenPhish Community Feed")
                 break
         except Exception as exc:
-            errors.append(f"OpenPhish endpoint failed ({feed_url}): {exc}")
+            # Avoid dumping remote exception payloads into CI logs.
+            errors.append(f"OpenPhish endpoint failed ({feed_url}): {type(exc).__name__}")
     if openphish_text:
         for line in openphish_text.splitlines():
             url = valid_url(line)
@@ -116,8 +123,11 @@ def collect() -> dict[str, dict]:
                 "(including overlaps may be fewer)."
             )
         except Exception as exc:
-            errors.append(f"URLhaus feed failed: {exc}")
-            print(f"WARNING: URLhaus feed unavailable: {exc}", file=sys.stderr)
+            # The Auth-Key is embedded in the URL path; never print the
+            # exception text because urllib errors may echo the full URL.
+            safe_error = type(exc).__name__
+            errors.append(f"URLhaus feed failed ({safe_error})")
+            print(f"WARNING: URLhaus feed unavailable ({safe_error}).", file=sys.stderr)
 
     if not successful_sources:
         details = "; ".join(errors) if errors else "No feed returned data."
@@ -145,7 +155,8 @@ def main() -> int:
         initialize_app(credentials.Certificate(service_account))
         db = firestore.client()
     except Exception as exc:
-        print(f"ERROR: Firebase initialization failed: {exc}", file=sys.stderr)
+        # SDK exceptions can contain request metadata; keep CI logs secret-safe.
+        print(f"ERROR: Firebase initialization failed ({type(exc).__name__}).", file=sys.stderr)
         return 1
 
     try:

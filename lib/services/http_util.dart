@@ -25,12 +25,13 @@ class HttpResult {
 
 /// بديل للشبكة في الاختبارات فقط: لو اتحدد، [httpRequest] بيستدعيه بدل ما يتصل بالإنترنت.
 /// (بعد التحقق من https عشان الاختبارات تغطي القاعدة دي كمان).
-typedef HttpOverride = Future<HttpResult> Function(
-  String method,
-  Uri uri, {
-  Map<String, String>? headers,
-  String? body,
-});
+typedef HttpOverride =
+    Future<HttpResult> Function(
+      String method,
+      Uri uri, {
+      Map<String, String>? headers,
+      String? body,
+    });
 
 @visibleForTesting
 HttpOverride? httpOverride;
@@ -48,8 +49,8 @@ SecurityContext? httpSecurityContextForTesting;
 ///
 /// التحويلات (3xx) بتتتبع يدويًا (حتى [maxRedirects]) وكل وجهة بتتفحص قبل الاتصال: https فقط،
 /// بدون user@، وبدون عنوان داخلي/محلي ([NetGuard.blockReason])، والاتصال نفسه مثبّت على
-/// العنوان اللي اتحقق منه ([NetGuard.pinnedClient]). لو التحويلة راحت لمضيف تاني بنشيل
-/// الـ headers المخصصة (زي x-apikey) عشان المفتاح ما يتسربش لجهة تانية.
+/// العنوان اللي اتحقق منه ([NetGuard.pinnedClient]). عند تغيير الأصل تُحذف الترويسات المخصصة،
+/// وأي تحويلة تحفظ جسم الطلب أو طريقة غير GET/HEAD تُرفض حتى لا يتسرب محتوى الطلب إلى مضيف آخر.
 /// المهلة [timeout] لكل خطوة، و[totalTimeout] للعملية كلها.
 Future<HttpResult> httpRequest(
   String method,
@@ -87,7 +88,7 @@ Future<HttpResult> httpRequest(
     var verb = method;
     var payload = body;
     var sendHeaders = headers;
-    for (var hop = 0;; hop++) {
+    for (var hop = 0; ; hop++) {
       if (!current.isScheme('https')) {
         throw const HttpException('redirect to a non-https URL was refused');
       }
@@ -110,13 +111,16 @@ Future<HttpResult> httpRequest(
       final res = await req.close().timeout(slice());
       final code = res.statusCode;
       final loc = res.headers.value(HttpHeaders.locationHeader);
-      final isRedirect = code == 301 ||
+      final isRedirect =
+          code == 301 ||
           code == 302 ||
           code == 303 ||
           code == 307 ||
           code == 308;
       if (follow && isRedirect && loc != null && loc.isNotEmpty) {
-        await res.drain<void>().timeout(slice());
+        // Redirect bodies are irrelevant; cancel instead of draining an
+        // attacker-controlled response that could be huge or slow.
+        await res.listen((_) {}).cancel();
         if (hop >= maxRedirects) {
           throw const HttpException('too many redirects');
         }
@@ -124,23 +128,52 @@ Future<HttpResult> httpRequest(
           throw const HttpException('redirect location too long');
         }
         final next = current.resolve(loc);
-        if (next.host != current.host) sendHeaders = null; // مفيش تسريب مفاتيح لمضيف تاني
-        if (code == 301 || code == 302 || code == 303) {
-          if (verb != 'GET' && verb != 'HEAD') verb = 'GET';
-          payload = null;
+        // Treat scheme, host, and port as one security origin. A redirect to
+        // another port on the same hostname is a different service and must
+        // not receive API keys or other caller-supplied headers.
+        final sameOrigin =
+            next.scheme.toLowerCase() == current.scheme.toLowerCase() &&
+            next.host.toLowerCase() == current.host.toLowerCase() &&
+            next.port == current.port;
+        final rewriteToGet =
+            (code == 301 || code == 302 || code == 303) &&
+            verb != 'GET' &&
+            verb != 'HEAD';
+        final nextVerb = rewriteToGet ? 'GET' : verb;
+        final nextPayload = rewriteToGet ? null : payload;
+        if (!sameOrigin) {
+          // Header stripping alone is insufficient: 307/308 preserve the
+          // method and body, which may contain credentials or private data.
+          sendHeaders = null;
+          if ((nextVerb != 'GET' && nextVerb != 'HEAD') ||
+              nextPayload != null) {
+            throw const HttpException(
+              'cross-origin redirect preserving a request body or non-read method was refused',
+            );
+          }
         }
+        verb = nextVerb;
+        payload = nextPayload;
         current = next;
         continue;
       }
       final chunks = <int>[];
       var truncated = false;
-      await for (final c in res.timeout(slice())) {
-        chunks.addAll(c);
-        if (chunks.length > maxBytes) {
-          truncated = true;
-          break;
+      Future<void> readResponseBody() async {
+        await for (final c in res) {
+          final remaining = maxBytes - chunks.length;
+          if (c.length > remaining) {
+            if (remaining > 0) chunks.addAll(c.take(remaining));
+            truncated = true;
+            break;
+          }
+          chunks.addAll(c);
         }
       }
+
+      // A Stream.timeout is an inactivity timeout and resets after each chunk.
+      // Bound the complete body read by the remaining total request deadline.
+      await readResponseBody().timeout(slice());
       final responseHeaders = <String, String>{};
       res.headers.forEach((name, values) {
         if (values.isNotEmpty) {

@@ -38,8 +38,14 @@ void main() {
     });
 
     test('does not echo malformed or non-web input', () {
-      expect(RedirectUrlDisplay.redact('not a url with secret'), '[invalid redirect URL]');
-      expect(RedirectUrlDisplay.redact('file:///tmp/secret.txt'), '[invalid redirect URL]');
+      expect(
+        RedirectUrlDisplay.redact('not a url with secret'),
+        '[invalid redirect URL]',
+      );
+      expect(
+        RedirectUrlDisplay.redact('file:///tmp/secret.txt'),
+        '[invalid redirect URL]',
+      );
     });
   });
 }
