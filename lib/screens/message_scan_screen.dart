@@ -159,9 +159,12 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                   style: TextStyle(color: C.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w800),
                 ),
               ),
-              Text(
-                '${_ctrl.text.length} حرف',
-                style: const TextStyle(color: C.textSecondary, fontSize: 10, fontFamily: 'monospace'),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _ctrl,
+                builder: (context, value, _) => Text(
+                  '${value.text.length} حرف',
+                  style: const TextStyle(color: C.textSecondary, fontSize: 10, fontFamily: 'monospace'),
+                ),
               ),
             ],
           ),
