@@ -348,7 +348,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: <Color>[Color(0xFF1B2B43), Color(0xFF142235), Color(0xFF111B2A)],
+        colors: <Color>[
+          Color(0xFF1B2B43),
+          Color(0xFF142235),
+          Color(0xFF111B2A),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -363,7 +367,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: alpha(C.accentPrimary, 0.34)),
                 ),
-                child: const Icon(Icons.travel_explore_rounded, color: C.accentPrimary, size: 25),
+                child: const Icon(
+                  Icons.travel_explore_rounded,
+                  color: C.accentPrimary,
+                  size: 25,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -372,17 +380,29 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   children: [
                     const Text(
                       'مختبر فحص الروابط',
-                      style: TextStyle(color: C.textPrimary, fontSize: 16, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                        color: C.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     const Text(
                       'حلّل العنوان قبل فتحه أو مشاركة بياناتك',
-                      style: TextStyle(color: C.textSecondary, fontSize: 10.5, height: 1.4),
+                      style: TextStyle(
+                        color: C.textSecondary,
+                        fontSize: 10.5,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const StatusBadge(label: 'LOCAL SCAN', color: C.statusSafe, dot: false),
+              const StatusBadge(
+                label: 'LOCAL SCAN',
+                color: C.statusSafe,
+                dot: false,
+              ),
             ],
           ),
           const SizedBox(height: 19),
@@ -391,12 +411,21 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
               const Expanded(
                 child: Text(
                   'عنوان الموقع',
-                  style: TextStyle(color: C.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    color: C.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               Text(
                 'URL / HOST',
-                style: TextStyle(color: C.statusCyan, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.7),
+                style: TextStyle(
+                  color: C.statusCyan,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.7,
+                ),
               ),
             ],
           ),
@@ -410,7 +439,9 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   color: C.surfaceInset,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: value.text.isNotEmpty ? alpha(C.accentPrimary, 0.72) : alpha(C.borderGlass, 0.95),
+                    color: value.text.isNotEmpty
+                        ? alpha(C.accentPrimary, 0.72)
+                        : alpha(C.borderGlass, 0.95),
                     width: value.text.isNotEmpty ? 1.2 : 0.9,
                   ),
                 ),
@@ -425,17 +456,28 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                   enableSuggestions: false,
                   minLines: 2,
                   maxLines: 3,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: C.textPrimary, height: 1.5),
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 13,
+                    color: C.textPrimary,
+                    height: 1.5,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'https://example.com/login',
-                    hintStyle: const TextStyle(color: C.textSecondary, fontSize: 12),
+                    hintStyle: const TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 12,
+                    ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.fromLTRB(13, 14, 13, 13),
                     suffixIcon: value.text.isEmpty
                         ? null
                         : IconButton(
                             tooltip: 'مسح الرابط',
-                            icon: const Icon(Icons.close_rounded, color: C.textSecondary),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: C.textSecondary,
+                            ),
                             onPressed: _clear,
                           ),
                   ),
@@ -454,9 +496,21 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             const SizedBox(height: 9),
             Row(
               children: [
-                const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: C.statusCyan)),
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: C.statusCyan,
+                  ),
+                ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(_step.isEmpty ? 'جارٍ تجهيز الفحص' : _step, style: const TextStyle(color: C.statusCyan, fontSize: 10.5))),
+                Expanded(
+                  child: Text(
+                    _step.isEmpty ? 'جارٍ تجهيز الفحص' : _step,
+                    style: const TextStyle(color: C.statusCyan, fontSize: 10.5),
+                  ),
+                ),
               ],
             ),
           ],
@@ -498,7 +552,9 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
               foregroundColor: C.statusCyan,
               side: BorderSide(color: alpha(C.statusCyan, 0.42)),
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(13),
+              ),
             ),
             icon: const Icon(Icons.alt_route_rounded, size: 17),
             label: const Text(
@@ -521,7 +577,11 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                 Expanded(
                   child: Text(
                     'الفحص الأساسي محلي. لا يتم فتح الرابط تلقائيًا.',
-                    style: TextStyle(color: C.textSecondary, fontSize: 10.5, height: 1.4),
+                    style: TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 10.5,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ],

@@ -244,37 +244,34 @@ void main() {
     }
   });
 
-  test(
-    'مهلة كلية تمنع الخادم من إبقاء الرد مفتوحًا بإرسال أجزاء متتابعة',
-    () async {
-      handler = (req) async {
-        try {
-          req.response.statusCode = 200;
-          req.response.write('a');
-          await req.response.flush();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-          req.response.write('b');
-          await req.response.flush();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-          req.response.write('c');
-          await req.response.flush();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-          await req.response.close();
-        } on SocketException {
-          // The client intentionally closes the connection at its total deadline.
-        }
-      };
-      await expectLater(
-        httpRequest(
-          'GET',
-          url(),
-          timeout: const Duration(seconds: 2),
-          totalTimeout: const Duration(milliseconds: 250),
-        ),
-        throwsA(isA<TimeoutException>()),
-      );
-    },
-  );
+  test('مهلة كلية تمنع الخادم من إبقاء الرد مفتوحًا بإرسال أجزاء متتابعة', () async {
+    handler = (req) async {
+      try {
+        req.response.statusCode = 200;
+        req.response.write('a');
+        await req.response.flush();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        req.response.write('b');
+        await req.response.flush();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        req.response.write('c');
+        await req.response.flush();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await req.response.close();
+      } on SocketException {
+        // The client intentionally closes the connection at its total deadline.
+      }
+    };
+    await expectLater(
+      httpRequest(
+        'GET',
+        url(),
+        timeout: const Duration(seconds: 2),
+        totalTimeout: const Duration(milliseconds: 250),
+      ),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
 
   test('httpRequest يرفض أي رابط غير https', () {
     expect(

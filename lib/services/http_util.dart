@@ -25,13 +25,12 @@ class HttpResult {
 
 /// بديل للشبكة في الاختبارات فقط: لو اتحدد، [httpRequest] بيستدعيه بدل ما يتصل بالإنترنت.
 /// (بعد التحقق من https عشان الاختبارات تغطي القاعدة دي كمان).
-typedef HttpOverride =
-    Future<HttpResult> Function(
-      String method,
-      Uri uri, {
-      Map<String, String>? headers,
-      String? body,
-    });
+typedef HttpOverride = Future<HttpResult> Function(
+  String method,
+  Uri uri, {
+  Map<String, String>? headers,
+  String? body,
+});
 
 @visibleForTesting
 HttpOverride? httpOverride;

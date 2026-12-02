@@ -99,12 +99,21 @@ class _QrScanScreenState extends State<QrScanScreen>
                       children: [
                         Text(
                           'مستشعر رمز QR',
-                          style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                         SizedBox(height: 3),
                         Text(
                           'ALIGN CODE WITH FRAME',
-                          style: TextStyle(color: C.statusCyan, fontSize: 8.5, fontWeight: FontWeight.w800, letterSpacing: 0.7),
+                          style: TextStyle(
+                            color: C.statusCyan,
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.7,
+                          ),
                         ),
                       ],
                     ),
@@ -141,24 +150,40 @@ class _QrScanScreenState extends State<QrScanScreen>
                   borderRadius: BorderRadius.circular(19),
                   border: Border.all(color: alpha(C.statusCyan, 0.46)),
                   boxShadow: <BoxShadow>[
-                    BoxShadow(color: alpha(Colors.black, 0.30), blurRadius: 20, offset: const Offset(0, 8)),
+                    BoxShadow(
+                      color: alpha(Colors.black, 0.30),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
                   ],
                 ),
                 child: const Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.qr_code_scanner_rounded, color: C.statusCyan, size: 22),
+                    Icon(
+                      Icons.qr_code_scanner_rounded,
+                      color: C.statusCyan,
+                      size: 22,
+                    ),
                     SizedBox(height: 7),
                     Text(
                       'وجّه الكاميرا إلى رمز QR',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(
                       'هنعرض محتواه ونفحص الرابط قبل ما تفتحه.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: C.textSecondary, height: 1.45, fontSize: 10.5),
+                      style: TextStyle(
+                        color: C.textSecondary,
+                        height: 1.45,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),

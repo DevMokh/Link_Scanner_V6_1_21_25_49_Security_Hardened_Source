@@ -349,9 +349,8 @@ void main() {
       expect(UrlNormalizer.parseIpv6('0:0:0:0:0:0:0:1')!.kind, 'loopback');
       expect(UrlNormalizer.parseIpv6('0::1')!.kind, 'loopback');
       expect(
-        UrlNormalizer.parseIpv6(
-          '0000:0000:0000:0000:0000:0000:0000:0001',
-        )!.kind,
+        UrlNormalizer.parseIpv6('0000:0000:0000:0000:0000:0000:0000:0001')!
+            .kind,
         'loopback',
       );
       expect(UrlNormalizer.parseIpv6('0:0:0:0:0:0:0:0')!.kind, 'unspecified');
@@ -436,8 +435,7 @@ void main() {
     );
     test('حروف عريضة ومزخرفة بتتحول زي المتصفح', () {
       const full = 'ｐａｙｐａｌ'; // ｐａｙｐａｌ
-      const bold =
-          '\u{1D429}\u{1D41A}\u{1D432}\u{1D429}\u{1D41A}\u{1D425}'; // 𝐩𝐚𝐲𝐩𝐚𝐥
+      const bold = '\u{1D429}\u{1D41A}\u{1D432}\u{1D429}\u{1D41A}\u{1D425}'; // 𝐩𝐚𝐲𝐩𝐚𝐥
       for (final h in <String>[full, bold]) {
         final r = n('https://$h.com');
         expect(r.host, 'paypal.com');

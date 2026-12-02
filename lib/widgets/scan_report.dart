@@ -48,11 +48,7 @@ class ScanSummaryCard extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: <Color>[
-          alpha(color, 0.10),
-          C.surfaceGlass,
-          C.surfaceGlass,
-        ],
+        colors: <Color>[alpha(color, 0.10), C.surfaceGlass, C.surfaceGlass],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,7 +75,11 @@ class ScanSummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const StatusBadge(label: 'SCAN RESULT', color: C.statusCyan, dot: false),
+              const StatusBadge(
+                label: 'SCAN RESULT',
+                color: C.statusCyan,
+                dot: false,
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -87,7 +87,11 @@ class ScanSummaryCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                RiskGauge(score: result.effectiveScore, color: color, size: 142),
+                RiskGauge(
+                  score: result.effectiveScore,
+                  color: color,
+                  size: 142,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -95,7 +99,10 @@ class ScanSummaryCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: alpha(color, 0.12),
                           borderRadius: BorderRadius.circular(10),
@@ -111,7 +118,11 @@ class ScanSummaryCard extends StatelessWidget {
                                 tr(verdictLabelKey(result)),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11.5),
+                                style: TextStyle(
+                                  color: color,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 11.5,
+                                ),
                               ),
                             ),
                           ],
@@ -120,12 +131,20 @@ class ScanSummaryCard extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         result.displayLevel.label,
-                        style: const TextStyle(color: C.textPrimary, fontSize: 16, fontWeight: FontWeight.w900),
+                        style: const TextStyle(
+                          color: C.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         tr(verdictAdviceKey(result)),
-                        style: const TextStyle(color: C.textSecondary, height: 1.5, fontSize: 10.5),
+                        style: const TextStyle(
+                          color: C.textSecondary,
+                          height: 1.5,
+                          fontSize: 10.5,
+                        ),
                       ),
                     ],
                   ),
@@ -144,7 +163,9 @@ class ScanSummaryCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
-                    verdict == Verdict.invalidInput ? Icons.link_off_rounded : Icons.error_outline_rounded,
+                    verdict == Verdict.invalidInput
+                        ? Icons.link_off_rounded
+                        : Icons.error_outline_rounded,
                     color: color,
                     size: 26,
                   ),
@@ -156,12 +177,20 @@ class ScanSummaryCard extends StatelessWidget {
                     children: [
                       Text(
                         tr(verdictLabelKey(result)),
-                        style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 14),
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         tr(verdictAdviceKey(result)),
-                        style: const TextStyle(color: C.textSecondary, height: 1.5, fontSize: 11.5),
+                        style: const TextStyle(
+                          color: C.textSecondary,
+                          height: 1.5,
+                          fontSize: 11.5,
+                        ),
                       ),
                     ],
                   ),
@@ -416,8 +445,7 @@ class AdvancedReportDossier extends StatelessWidget {
         const Finding(
           severity: Severity.danger,
           title: 'تحويل إلى وجهة محظورة',
-          detail:
-              'أوقف NetGuard الاتصال قبل الوصول إلى الوجهة الداخلية أو غير العامة.',
+          detail: 'أوقف NetGuard الاتصال قبل الوصول إلى الوجهة الداخلية أو غير العامة.',
         ),
     ];
     final campaign = report.campaignFindings;

@@ -354,9 +354,8 @@ void main() {
       ];
       for (final u in all) {
         expect(
-          UrlAnalyzer.analyze(
-            u,
-          ).findings.any((f) => f.code == 'analysis_failed'),
+          UrlAnalyzer.analyze(u).findings
+              .any((f) => f.code == 'analysis_failed'),
           isFalse,
           reason: u,
         );
@@ -433,9 +432,8 @@ void main() {
     });
 
     test('JSON', () {
-      final j = UrlAnalyzer.report(
-        'https://paypal.com%2F@evil.com/login',
-      ).toJson();
+      final j = UrlAnalyzer.report('https://paypal.com%2F@evil.com/login')
+          .toJson();
       expect(j['tier'], 'dangerous');
       expect(j['clean_url'], contains('evil.com'));
       final flags = j['flags'] as List<Object?>;
@@ -733,16 +731,13 @@ void main() {
       expect(has(r, 'nested_url_encoded'), isFalse);
     });
 
-    test(
-      'نفس الموقع (continue لدومين فرعي من نفسه): تنقّل عادي، مفيش nested_url',
-      () {
-        final r = UrlAnalyzer.analyze(
-          'https://accounts.google.com/signin?continue=https://mail.google.com/',
-        );
-        expect(has(r, 'nested_url'), isFalse);
-        expect(r.level, RiskLevel.low);
-      },
-    );
+    test('نفس الموقع (continue لدومين فرعي من نفسه): تنقّل عادي، مفيش nested_url', () {
+      final r = UrlAnalyzer.analyze(
+        'https://accounts.google.com/signin?continue=https://mail.google.com/',
+      );
+      expect(has(r, 'nested_url'), isFalse);
+      expect(r.level, RiskLevel.low);
+    });
 
     test('توكن أو base64 مش رابط: مفيش إنذار كاذب', () {
       const urls = <String>[
@@ -893,16 +888,13 @@ void main() {
       expect(has(r, 'official_domain'), isFalse);
     });
   });
-  test(
-    'IDN label mixing Latin and Arabic scripts is surfaced as contextual evidence',
-    () {
-      final result = UrlAnalyzer.analyze('https://paypaل.com/login');
-      expect(
-        result.findings.any((f) => f.code == 'mixed_unicode_scripts'),
-        isTrue,
-      );
-    },
-  );
+  test('IDN label mixing Latin and Arabic scripts is surfaced as contextual evidence', () {
+    final result = UrlAnalyzer.analyze('https://paypaل.com/login');
+    expect(
+      result.findings.any((f) => f.code == 'mixed_unicode_scripts'),
+      isTrue,
+    );
+  });
 
   group('1.21.18: ملفات قابلة للتنفيذ والخصوصية في الاستعلام', () {
     bool has(ScanResult result, String code) =>

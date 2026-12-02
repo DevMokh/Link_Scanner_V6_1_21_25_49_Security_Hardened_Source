@@ -41,8 +41,7 @@ class FirestoreThreatLookup {
       return const IntelResult(
         source: sourceName,
         status: IntelStatus.notConfigured,
-        message:
-            'قاعدة التهديدات السحابية غير متاحة على هذا الجهاز أو لم يكتمل إعداد Firebase؛ لم يتم التحقق من الرابط بها.',
+        message: 'قاعدة التهديدات السحابية غير متاحة على هذا الجهاز أو لم يكتمل إعداد Firebase؛ لم يتم التحقق من الرابط بها.',
       );
     }
 
@@ -70,8 +69,7 @@ class FirestoreThreatLookup {
         return const IntelResult(
           source: sourceName,
           status: IntelStatus.clean,
-          message:
-              'لم يظهر تطابق في مؤشرات قاعدة التهديدات الحالية؛ عدم وجود تطابق لا يثبت أن الرابط آمن.',
+          message: 'لم يظهر تطابق في مؤشرات قاعدة التهديدات الحالية؛ عدم وجود تطابق لا يثبت أن الرابط آمن.',
         );
       }
 
@@ -91,8 +89,7 @@ class FirestoreThreatLookup {
         return const IntelResult(
           source: sourceName,
           status: IntelStatus.info,
-          message:
-              'وُجد سجل لكن بيانات الصلاحية أو الثقة غير مكتملة؛ لم يتم اعتماد النتيجة.',
+          message: 'وُجد سجل لكن بيانات الصلاحية أو الثقة غير مكتملة؛ لم يتم اعتماد النتيجة.',
         );
       }
 
@@ -149,8 +146,7 @@ class FirestoreThreatLookup {
       return const IntelResult(
         source: sourceName,
         status: IntelStatus.error,
-        message:
-            'تعذر الاستعلام من قاعدة التهديدات؛ الفحص السحابي غير مكتمل ولا يعني ذلك أن الرابط آمن.',
+        message: 'تعذر الاستعلام من قاعدة التهديدات؛ الفحص السحابي غير مكتمل ولا يعني ذلك أن الرابط آمن.',
       );
     }
   }

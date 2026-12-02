@@ -299,11 +299,12 @@ class UrlAnalyzer {
 
   /// Split into complete Unicode letter/number tokens. This supports Arabic brand
   /// aliases while keeping exact token boundaries (e.g. paypal != notpaypalish).
-  static List<String> _brandTokens(String text) => normalizeText(text)
-      .toLowerCase()
-      .split(_brandTokenSeparator)
-      .where((token) => token.isNotEmpty)
-      .toList(growable: false);
+  static List<String> _brandTokens(String text) =>
+      normalizeText(text)
+          .toLowerCase()
+          .split(_brandTokenSeparator)
+          .where((token) => token.isNotEmpty)
+          .toList(growable: false);
 
   // Brand aliases are static app data. Normalize each alias once instead of
   // rebuilding regex/token lists for every URL in a batch scan.
@@ -457,8 +458,7 @@ class UrlAnalyzer {
       return _Run(
         ScanResult.failed(
           kind: ScanKind.url,
-          detail:
-              'حصل خطأ غير متوقع أثناء الفحص، فما نقدرش نحكم عليه. اعتبره غير مفحوص وتعامل بحذر.',
+          detail: 'حصل خطأ غير متوقع أثناء الفحص، فما نقدرش نحكم عليه. اعتبره غير مفحوص وتعامل بحذر.',
           title: raw,
         ),
         null,
@@ -479,8 +479,7 @@ class UrlAnalyzer {
           code: 'danger_scheme',
           severity: Severity.danger,
           title: 'نوع رابط خطير',
-          detail:
-              'هذا ليس عنوان موقع عادي (javascript / data / file ...). قد ينفّذ كودًا أو يفتح ملفًا محليًا.',
+          detail: 'هذا ليس عنوان موقع عادي (javascript / data / file ...). قد ينفّذ كودًا أو يفتح ملفًا محليًا.',
           points: 70,
         ),
       );
@@ -545,8 +544,7 @@ class UrlAnalyzer {
           code: 'local_host',
           severity: Severity.info,
           title: 'عنوان محلي وليس موقعًا عامًا',
-          detail:
-              'اسم المضيف ينتمي إلى نطاق محلي مثل localhost أو .local أو .lan. تم تحليل الرابط محليًا فقط، ولن يتصل التطبيق به أثناء الفحص المتقدم.',
+          detail: 'اسم المضيف ينتمي إلى نطاق محلي مثل localhost أو .local أو .lan. تم تحليل الرابط محليًا فقط، ولن يتصل التطبيق به أثناء الفحص المتقدم.',
         ),
       );
     }
@@ -567,8 +565,7 @@ class UrlAnalyzer {
           code: 'amtso_phishing_test',
           severity: Severity.info,
           title: 'صفحة اختبار تصيّد آمنة من AMTSO',
-          detail:
-              'هذا عنوان اختبار معروف لقياس دعم كشف صفحات التصيّد على Android. هو اختبار توعوي وليس حملة تصيّد حقيقية أو صفحة لجمع بيانات.',
+          detail: 'هذا عنوان اختبار معروف لقياس دعم كشف صفحات التصيّد على Android. هو اختبار توعوي وليس حملة تصيّد حقيقية أو صفحة لجمع بيانات.',
         ),
       );
     } else if (isAmtsoHost && pathKey == '/security-features-check') {
@@ -577,8 +574,7 @@ class UrlAnalyzer {
           code: 'amtso_security_test',
           severity: Severity.info,
           title: 'صفحة اختبار ميزات الأمان من AMTSO',
-          detail:
-              'صفحة مرجعية لاختبار ميزات الحماية. وجودها وحده لا يعني أن الرابط خبيث ولا يثبت أن الحماية تعمل أو لا تعمل.',
+          detail: 'صفحة مرجعية لاختبار ميزات الحماية. وجودها وحده لا يعني أن الرابط خبيث ولا يثبت أن الحماية تعمل أو لا تعمل.',
         ),
       );
     }
@@ -631,8 +627,7 @@ class UrlAnalyzer {
           severity: Severity.info,
           family: kFamilyWeak,
           title: 'اتصال غير مشفّر (HTTP)',
-          detail:
-              'البيانات المرسلة لهذا الموقع تُنقل بدون تشفير. هذا ليس دليل تصيّد بحد ذاته (مواقع قديمة وداخلية كثيرة تستخدمه، ومواقع التصيّد نفسها غالبًا HTTPS)، لكن لا تُدخل بيانات حساسة.',
+          detail: 'البيانات المرسلة لهذا الموقع تُنقل بدون تشفير. هذا ليس دليل تصيّد بحد ذاته (مواقع قديمة وداخلية كثيرة تستخدمه، ومواقع التصيّد نفسها غالبًا HTTPS)، لكن لا تُدخل بيانات حساسة.',
           points: 3,
         ),
       );
@@ -666,8 +661,7 @@ class UrlAnalyzer {
             code: 'shortener',
             severity: Severity.warn,
             title: 'رابط مختصر',
-            detail:
-                'الرابط المختصر يخفي الوجهة الحقيقية. استخدم زر "فحص الوجهة الفعلية" لمعرفة أين يذهب.',
+            detail: 'الرابط المختصر يخفي الوجهة الحقيقية. استخدم زر "فحص الوجهة الفعلية" لمعرفة أين يذهب.',
             points: 20,
           ),
         );
@@ -679,8 +673,7 @@ class UrlAnalyzer {
             code: 'free_host',
             severity: Severity.warn,
             title: 'منصة محتوى مفتوحة للمستخدمين',
-            detail:
-                'المحتالون يرفعون صفحات أو يفتحون حسابات وقنوات مزيفة على منصات مفتوحة (استضافة مجانية، تخزين، تيليجرام...). الدومين نفسه موثوق لكن المحتوى قد لا يكون.',
+            detail: 'المحتالون يرفعون صفحات أو يفتحون حسابات وقنوات مزيفة على منصات مفتوحة (استضافة مجانية، تخزين، تيليجرام...). الدومين نفسه موثوق لكن المحتوى قد لا يكون.',
             points: 15,
           ),
         );
@@ -701,9 +694,9 @@ class UrlAnalyzer {
                 if (n.unicodeHost.isNotEmpty) ..._brandTokens(n.unicodeHost),
               }.where((token) => token.runes.length >= 3).toList();
         final hayHost = '$brandHost ${n.path} ${n.query}'.toLowerCase();
-        final arabicCredentialContext = _arabicHits(
-          '${n.path} ${n.query}',
-        ).cred.isNotEmpty;
+        final arabicCredentialContext = _arabicHits('${n.path} ${n.query}')
+            .cred
+            .isNotEmpty;
         final sensitive =
             kUrlWords.any((w) => hayHost.contains(w)) ||
             arabicCredentialContext ||
@@ -806,8 +799,7 @@ class UrlAnalyzer {
               severity: Severity.info,
               family: kFamilyWeak,
               title: 'امتداد دومين كثير الاستخدام في الاحتيال (.$tld)',
-              detail:
-                  'الامتداد رخيص أو مجاني فيتكرر في الحملات الاحتيالية، لكن مواقع سليمة كثيرة تستخدمه أيضًا. إشارة مساعدة فقط وليست دليلًا وحدها.',
+              detail: 'الامتداد رخيص أو مجاني فيتكرر في الحملات الاحتيالية، لكن مواقع سليمة كثيرة تستخدمه أيضًا. إشارة مساعدة فقط وليست دليلًا وحدها.',
               points: 5,
             ),
           );
@@ -820,8 +812,7 @@ class UrlAnalyzer {
               code: 'many_subdomains',
               severity: Severity.warn,
               title: 'مستويات فرعية كثيرة ($extra)',
-              detail:
-                  'كثرة النقاط في الدومين تُستخدم لدفن الاسم الحقيقي في آخر الرابط.',
+              detail: 'كثرة النقاط في الدومين تُستخدم لدفن الاسم الحقيقي في آخر الرابط.',
               points: UrlWeights.manySubdomains,
             ),
           );
@@ -846,8 +837,7 @@ class UrlAnalyzer {
               severity: Severity.info,
               family: kFamilyWeak,
               title: 'شرطات كثيرة في الدومين',
-              detail:
-                  'الدومينات الاحتيالية غالبًا تحشر كلمات مثل secure-login-update، لكن أسماء سليمة طويلة تحتوي شرطات أيضًا. إشارة مساعدة فقط.',
+              detail: 'الدومينات الاحتيالية غالبًا تحشر كلمات مثل secure-login-update، لكن أسماء سليمة طويلة تحتوي شرطات أيضًا. إشارة مساعدة فقط.',
               points: 3,
             ),
           );
@@ -859,8 +849,7 @@ class UrlAnalyzer {
               severity: Severity.info,
               family: kFamilyWeak,
               title: 'اسم دومين طويل',
-              detail:
-                  'الأسماء الطويلة قد تُستخدم لإخفاء الجزء المهم، لكنها وحدها ليست دليلًا.',
+              detail: 'الأسماء الطويلة قد تُستخدم لإخفاء الجزء المهم، لكنها وحدها ليست دليلًا.',
               points: 2,
             ),
           );
@@ -960,15 +949,14 @@ class UrlAnalyzer {
       // Compare a Unicode confusable skeleton as well as the literal path. This
       // catches a brand written with Cyrillic/Greek lookalikes after a genuine
       // domain, without treating non-Latin text by itself as an attack.
-      final pathSkeleton = Confusables.scanLabel(
-        pathHayRaw,
-      ).skeleton.toLowerCase();
+      final pathSkeleton = Confusables.scanLabel(pathHayRaw).skeleton
+          .toLowerCase();
       final pathHay = '$pathHayRaw $pathSkeleton';
       final allHay = '$host $pathHay';
       // كلمات "تسجيل الدخول/التحقق" فقط (مش pay/account/bank لأنها شائعة في الأخبار)
-      final arabicCredentialContext = _arabicHits(
-        '${n.path} ${n.query}',
-      ).cred.isNotEmpty;
+      final arabicCredentialContext = _arabicHits('${n.path} ${n.query}')
+          .cred
+          .isNotEmpty;
       final sensitiveCtx =
           _credWords.any((w) => allHay.contains(w)) ||
           arabicCredentialContext ||
@@ -1024,8 +1012,7 @@ class UrlAnalyzer {
             code: 'random_domain',
             severity: Severity.warn,
             title: 'اسم دومين يبدو عشوائيًا',
-            detail:
-                'الاسم يشبه نصًا مولَّدًا آليًا لا كلمة مفهومة. الدومينات المؤقتة للحملات الاحتيالية غالبًا بهذا الشكل.',
+            detail: 'الاسم يشبه نصًا مولَّدًا آليًا لا كلمة مفهومة. الدومينات المؤقتة للحملات الاحتيالية غالبًا بهذا الشكل.',
             points: 15,
           ),
         );
@@ -1070,8 +1057,7 @@ class UrlAnalyzer {
               code: 'nested_url_encoded',
               severity: Severity.warn,
               title: 'الوجهة مخبّأة بترميز base64',
-              detail:
-                  'الوجهة الحقيقية مكتوبة بترميز base64 فلا تظهر للعين. فككناها وفحصناها. المواقع العادية نادرًا ما تخبّئ وجهة التحويل بهذا الشكل.',
+              detail: 'الوجهة الحقيقية مكتوبة بترميز base64 فلا تظهر للعين. فككناها وفحصناها. المواقع العادية نادرًا ما تخبّئ وجهة التحويل بهذا الشكل.',
               points: 10,
             ),
           );
@@ -1244,8 +1230,7 @@ class UrlAnalyzer {
           severity: Severity.info,
           family: kFamilyWeak,
           title: 'رابط طويل جدًا',
-          detail:
-              'الطول الزائد قد يُستخدم لإخفاء الجزء المهم، لكنه شائع في روابط التتبع السليمة.',
+          detail: 'الطول الزائد قد يُستخدم لإخفاء الجزء المهم، لكنه شائع في روابط التتبع السليمة.',
           points: 4,
         ),
       );
@@ -1268,8 +1253,7 @@ class UrlAnalyzer {
           severity: Severity.info,
           family: kFamilyWeak,
           title: 'ترميز كثيف (%)',
-          detail:
-              'الترميز الكثيف قد يُستخدم لتمويه محتوى الرابط (وفي روابط عربية سليمة كثيرة أيضًا).',
+          detail: 'الترميز الكثيف قد يُستخدم لتمويه محتوى الرابط (وفي روابط عربية سليمة كثيرة أيضًا).',
           points: 3,
         ),
       );
@@ -1313,8 +1297,7 @@ class UrlAnalyzer {
           code: 'executable_download',
           severity: Severity.danger,
           title: 'تحميل ملف تنفيذي أو حزمة تثبيت ($executableExt)',
-          detail:
-              'هذا النوع قد يكون ملفًا قابلًا للتشغيل أو حزمة تثبيت. لا تفتحه إلا إذا كنت تتوقعه ومن مصدر موثوق.',
+          detail: 'هذا النوع قد يكون ملفًا قابلًا للتشغيل أو حزمة تثبيت. لا تفتحه إلا إذا كنت تتوقعه ومن مصدر موثوق.',
           points: 30,
         ),
       );
@@ -1339,8 +1322,7 @@ class UrlAnalyzer {
           severity: Severity.warn,
           family: kFamilyWeak,
           title: 'ملف شيفرة برمجية ($scriptExt)',
-          detail:
-              'الملف يحتوي على شيفرة قد تُنفّذ عند تشغيلها أو تضمينها في صفحة. امتداد JavaScript وحده لا يثبت أن الملف ضار، ومجرد تنزيله لا يعني تشغيله.',
+          detail: 'الملف يحتوي على شيفرة قد تُنفّذ عند تشغيلها أو تضمينها في صفحة. امتداد JavaScript وحده لا يثبت أن الملف ضار، ومجرد تنزيله لا يعني تشغيله.',
           points: 8,
         ),
       );
@@ -1365,8 +1347,7 @@ class UrlAnalyzer {
           severity: Severity.warn,
           family: kFamilyWeak,
           title: 'صورة قرص أو حاوية تثبيت ($diskImageExt)',
-          detail:
-              'هذا امتداد لحاوية قد تضم ملفات متعددة، وليس ملفًا تنفيذيًا بحد ذاته. نوع الحاوية وحده لا يثبت وجود محتوى ضار.',
+          detail: 'هذا امتداد لحاوية قد تضم ملفات متعددة، وليس ملفًا تنفيذيًا بحد ذاته. نوع الحاوية وحده لا يثبت وجود محتوى ضار.',
           points: 8,
         ),
       );
@@ -1390,8 +1371,7 @@ class UrlAnalyzer {
             severity: Severity.warn,
             family: kFamilyWeak,
             title: 'امتداد مزدوج يخفي نوع الملف',
-            detail:
-                'اسم الملف يجمع امتداد مستند أو صورة مع امتداد ملف نشط أو حاوية. قد يكون هذا أسلوبًا لإظهار الملف كأنه مستند عادي بينما نوعه النهائي مختلف.',
+            detail: 'اسم الملف يجمع امتداد مستند أو صورة مع امتداد ملف نشط أو حاوية. قد يكون هذا أسلوبًا لإظهار الملف كأنه مستند عادي بينما نوعه النهائي مختلف.',
             points: 10,
           ),
         );
@@ -1415,8 +1395,7 @@ class UrlAnalyzer {
           severity: Severity.warn,
           family: kFamilyWeak,
           title: 'مستند يدعم وحدات ماكرو ($macroExt)',
-          detail:
-              'هذا النوع من مستندات Office قد يحتوي على وحدات ماكرو. لا تفعّل الماكرو في ملف غير متوقع أو غير موثوق.',
+          detail: 'هذا النوع من مستندات Office قد يحتوي على وحدات ماكرو. لا تفعّل الماكرو في ملف غير متوقع أو غير موثوق.',
           points: 8,
         ),
       );
@@ -1485,8 +1464,7 @@ class UrlAnalyzer {
           code: 'no_indicators',
           severity: Severity.good,
           title: 'لا علامات تصيّد شائعة',
-          detail:
-              'لم يطابق الرابط أي قاعدة فحص. هذا لا يضمن أنه آمن، فقد يكون دومينًا جديدًا مخترقًا.',
+          detail: 'لم يطابق الرابط أي قاعدة فحص. هذا لا يضمن أنه آمن، فقد يكون دومينًا جديدًا مخترقًا.',
         ),
       );
     }
@@ -1641,13 +1619,13 @@ class UrlAnalyzer {
       String key;
       String value;
       try {
-        key = _decodeQueryComponentFully(
-          pair.substring(0, separator),
-        ).trim().toLowerCase();
+        key = _decodeQueryComponentFully(pair.substring(0, separator))
+            .trim()
+            .toLowerCase();
         if (!downloadKeys.contains(key)) continue;
-        value = _decodeQueryComponentFully(
-          pair.substring(separator + 1),
-        ).trim().replaceAll('\\', '/');
+        value = _decodeQueryComponentFully(pair.substring(separator + 1))
+            .trim()
+            .replaceAll('\\', '/');
       } on FormatException {
         // A malformed parameter must not abort the whole scan.
         continue;

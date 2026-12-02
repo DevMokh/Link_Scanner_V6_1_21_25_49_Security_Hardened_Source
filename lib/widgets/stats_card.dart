@@ -75,7 +75,11 @@ class StatsCard extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: C.textSecondary, fontSize: 10, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             MonospaceText(
@@ -111,7 +115,11 @@ class StatsCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: alpha(C.accentPrimary, 0.27)),
                 ),
-                child: const Icon(Icons.query_stats_rounded, color: C.accentPrimary, size: 22),
+                child: const Icon(
+                  Icons.query_stats_rounded,
+                  color: C.accentPrimary,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -120,12 +128,20 @@ class StatsCard extends StatelessWidget {
                   children: [
                     const Text(
                       'مؤشرات السجل',
-                      style: TextStyle(color: C.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                        color: C.textPrimary,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     const Text(
                       'ملخص الفحوصات المحفوظة على هذا الجهاز',
-                      style: TextStyle(color: C.textSecondary, fontSize: 9.5, height: 1.35),
+                      style: TextStyle(
+                        color: C.textSecondary,
+                        fontSize: 9.5,
+                        height: 1.35,
+                      ),
                     ),
                   ],
                 ),
@@ -133,8 +149,21 @@ class StatsCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  MonospaceText('$total', color: C.textPrimary, fontSize: 22, fontWeight: FontWeight.w900),
-                  const Text('TOTAL', style: TextStyle(color: C.textSecondary, fontSize: 7.5, fontWeight: FontWeight.w800, letterSpacing: 0.7)),
+                  MonospaceText(
+                    '$total',
+                    color: C.textPrimary,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  const Text(
+                    'TOTAL',
+                    style: TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 7.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -163,18 +192,44 @@ class StatsCard extends StatelessWidget {
               stat('دون مؤشرات', low, C.statusSafe, Icons.shield_outlined),
               stat('مشبوه', mid, C.statusWarning, Icons.warning_amber_rounded),
               stat('خطير / مؤكد', high, C.statusDanger, Icons.gpp_bad_rounded),
-              stat('غير مكتمل', incomplete, C.textSecondary, Icons.pending_actions_rounded),
+              stat(
+                'غير مكتمل',
+                incomplete,
+                C.textSecondary,
+                Icons.pending_actions_rounded,
+              ),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('روابط $urls', style: const TextStyle(color: C.statusCyan, fontSize: 10, fontWeight: FontWeight.w700)),
+              Text(
+                'روابط $urls',
+                style: const TextStyle(
+                  color: C.statusCyan,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(width: 14),
-              Text('رسائل $msgs', style: const TextStyle(color: C.textSecondary, fontSize: 10, fontWeight: FontWeight.w700)),
+              Text(
+                'رسائل $msgs',
+                style: const TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(width: 14),
-              Text('مريبة أو خطيرة $flagged', style: const TextStyle(color: C.statusWarning, fontSize: 10, fontWeight: FontWeight.w700)),
+              Text(
+                'مريبة أو خطيرة $flagged',
+                style: const TextStyle(
+                  color: C.statusWarning,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ],

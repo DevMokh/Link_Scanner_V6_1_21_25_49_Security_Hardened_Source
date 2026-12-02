@@ -45,11 +45,11 @@ class AppHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(15, 13, 14, 14),
         radius: UiRadius.panel,
         borderColor: alpha(C.accentPrimary, 0.22),
-      gradient: const LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        colors: <Color>[Color(0xFF17273A), Color(0xFF121E2D)],
-      ),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: <Color>[Color(0xFF17273A), Color(0xFF121E2D)],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

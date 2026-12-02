@@ -195,7 +195,10 @@ class HomeDashboard extends StatelessWidget {
               height: 154,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: alpha(C.statusCyan, 0.12), width: 1.2),
+                border: Border.all(
+                  color: alpha(C.statusCyan, 0.12),
+                  width: 1.2,
+                ),
               ),
             ),
           ),
@@ -207,7 +210,10 @@ class HomeDashboard extends StatelessWidget {
               height: 110,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: alpha(C.accentPrimary, 0.14), width: 1.1),
+                border: Border.all(
+                  color: alpha(C.accentPrimary, 0.14),
+                  width: 1.1,
+                ),
               ),
             ),
           ),
@@ -245,7 +251,10 @@ class HomeDashboard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          _t('تحليل أولي على جهازك', 'ON-DEVICE FIRST ANALYSIS'),
+                          _t(
+                            'تحليل أولي على جهازك',
+                            'ON-DEVICE FIRST ANALYSIS',
+                          ),
                           style: const TextStyle(
                             color: C.textSecondary,
                             fontSize: 9.5,
@@ -288,11 +297,18 @@ class HomeDashboard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lock_outline_rounded, size: 17, color: C.statusSafe),
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 17,
+                      color: C.statusSafe,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        _t('سجل الفحوصات محفوظ محليًا', 'SCAN HISTORY STAYS ON THIS DEVICE'),
+                        _t(
+                          'سجل الفحوصات محفوظ محليًا',
+                          'SCAN HISTORY STAYS ON THIS DEVICE',
+                        ),
                         style: const TextStyle(
                           color: C.textSecondary,
                           fontSize: 10,
@@ -345,13 +361,22 @@ class HomeDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                MonospaceText(value, color: color, fontSize: 21, fontWeight: FontWeight.w900),
+                MonospaceText(
+                  value,
+                  color: color,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w900,
+                ),
                 const SizedBox(height: 2),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: C.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    color: C.textSecondary,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -672,10 +697,34 @@ class HomeDashboard extends StatelessWidget {
                     crossAxisSpacing: 9,
                     childAspectRatio: 2.25,
                     children: [
-                      _stat(Icons.shield_outlined, '${countSafeScans(items)}', _t('دون مؤشرات', 'NO FLAGS'), C.statusSafe, 'CLEAR'),
-                      _stat(Icons.warning_amber_rounded, '${countThreats(items)}', _t('مخاطر عالية', 'HIGH RISK'), C.statusDanger, 'RISK'),
-                      _stat(Icons.link_rounded, '${countUrlScans(items)}', _t('فحوصات الروابط', 'URL SCANS'), C.statusCyan, 'URL'),
-                      _stat(Icons.manage_search_rounded, '${items.length}', _t('إجمالي الفحوصات', 'TOTAL SCANS'), C.accentPrimary, 'ALL'),
+                      _stat(
+                        Icons.shield_outlined,
+                        '${countSafeScans(items)}',
+                        _t('دون مؤشرات', 'NO FLAGS'),
+                        C.statusSafe,
+                        'CLEAR',
+                      ),
+                      _stat(
+                        Icons.warning_amber_rounded,
+                        '${countThreats(items)}',
+                        _t('مخاطر عالية', 'HIGH RISK'),
+                        C.statusDanger,
+                        'RISK',
+                      ),
+                      _stat(
+                        Icons.link_rounded,
+                        '${countUrlScans(items)}',
+                        _t('فحوصات الروابط', 'URL SCANS'),
+                        C.statusCyan,
+                        'URL',
+                      ),
+                      _stat(
+                        Icons.manage_search_rounded,
+                        '${items.length}',
+                        _t('إجمالي الفحوصات', 'TOTAL SCANS'),
+                        C.accentPrimary,
+                        'ALL',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 7),

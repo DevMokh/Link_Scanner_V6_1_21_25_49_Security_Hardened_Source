@@ -18,8 +18,7 @@ class FreeThreatIntelEngine {
       return IntelResult(
         source: source,
         status: IntelStatus.error,
-        message:
-            'تعذر الاتصال بالمصدر؛ بقية فحوص التطبيق تستمر ولا يعني ذلك أن الرابط آمن.',
+        message: 'تعذر الاتصال بالمصدر؛ بقية فحوص التطبيق تستمر ولا يعني ذلك أن الرابط آمن.',
       );
     }
   }

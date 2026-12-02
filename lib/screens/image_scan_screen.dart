@@ -125,15 +125,12 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
     String text;
     Color color = C.amber;
     if (_ocrFailed) {
-      text =
-          'فشلت قراءة الصورة. ده مش معناه إنها آمنة: اكتب النص يدويًا في الخانة تحت وافحصه.';
+      text = 'فشلت قراءة الصورة. ده مش معناه إنها آمنة: اكتب النص يدويًا في الخانة تحت وافحصه.';
       color = C.red;
     } else if (o == null) {
-      text =
-          'القراءة بتتم على جهازك بالكامل (عربي + إنجليزي). قراءة العربي تجريبية ودقتها بتعتمد على وضوح الصورة وحجم الخط، فراجع النص قبل الفحص.';
+      text = 'القراءة بتتم على جهازك بالكامل (عربي + إنجليزي). قراءة العربي تجريبية ودقتها بتعتمد على وضوح الصورة وحجم الخط، فراجع النص قبل الفحص.';
     } else if (o.quality == OcrQuality.empty) {
-      text =
-          'ما لقيناش نص واضح في الصورة. جرّب صورة أوضح أو اكتب النص يدويًا. غياب النص المقروء مش معناه إن الصورة آمنة.';
+      text = 'ما لقيناش نص واضح في الصورة. جرّب صورة أوضح أو اكتب النص يدويًا. غياب النص المقروء مش معناه إن الصورة آمنة.';
     } else if (o.readsArabic && o.quality == OcrQuality.low) {
       text =
           'جودة القراءة منخفضة${o.confidence != null ? ' (ثقة المحرك ${o.confidence}%)' : ''}: على الأغلب فيه كلمات غلط أو ناقصة. صحّح النص يدويًا قبل الفحص، ولو تركته كما هو هتتعامل النتيجة كفحص جزئي.';
@@ -143,8 +140,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
           'اتقرأ النص على جهازك بمحرك يدعم العربي والإنجليزي${o.invertedPass ? ' (بعد عكس ألوان الصورة الداكنة)' : ''}. القراءة الآلية ممكن تخطئ (خصوصًا في الروابط والحروف المتشابهة)، فراجعه قبل الفحص.';
       color = C.muted;
     } else {
-      text =
-          'محرك قراءة العربي مش متاح دلوقتي، فاتقرا الإنجليزي والأرقام والروابط بس. أي كلام عربي في الصورة ممكن يكون ناقص: كمّله يدويًا قبل الفحص.';
+      text = 'محرك قراءة العربي مش متاح دلوقتي، فاتقرا الإنجليزي والأرقام والروابط بس. أي كلام عربي في الصورة ممكن يكون ناقص: كمّله يدويًا قبل الفحص.';
     }
     return Container(
       padding: const EdgeInsets.all(10),
@@ -172,7 +168,11 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: <Color>[Color(0xFF111E2E), Color(0xFF0A111B), Color(0xFF0B1420)],
+                colors: <Color>[
+                  Color(0xFF111E2E),
+                  Color(0xFF0A111B),
+                  Color(0xFF0B1420),
+                ],
               ),
             ),
           ),
@@ -211,24 +211,43 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                                   decoration: BoxDecoration(
                                     color: alpha(C.statusCyan, 0.13),
                                     borderRadius: BorderRadius.circular(13),
-                                    border: Border.all(color: alpha(C.statusCyan, 0.28)),
+                                    border: Border.all(
+                                      color: alpha(C.statusCyan, 0.28),
+                                    ),
                                   ),
-                                  child: const Icon(Icons.image_search_rounded, color: C.statusCyan, size: 23),
+                                  child: const Icon(
+                                    Icons.image_search_rounded,
+                                    color: C.statusCyan,
+                                    size: 23,
+                                  ),
                                 ),
                                 const SizedBox(width: 10),
                                 const Expanded(
                                   child: Text(
                                     'حوّل لقطة الشاشة إلى دليل قابل للفحص',
-                                    style: TextStyle(color: C.textPrimary, fontSize: 14, fontWeight: FontWeight.w900, height: 1.35),
+                                    style: TextStyle(
+                                      color: C.textPrimary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ),
-                                const StatusBadge(label: 'LOCAL OCR', color: C.statusSafe, dot: false),
+                                const StatusBadge(
+                                  label: 'LOCAL OCR',
+                                  color: C.statusSafe,
+                                  dot: false,
+                                ),
                               ],
                             ),
                             const SizedBox(height: 10),
                             const Text(
                               'استخرج النص من الرسالة، راجعه وصحّح أي أخطاء، ثم شغّل تحليل الاحتيال.',
-                              style: TextStyle(color: C.textSecondary, fontSize: 11, height: 1.55),
+                              style: TextStyle(
+                                color: C.textSecondary,
+                                fontSize: 11,
+                                height: 1.55,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             _ocrNotice(),
@@ -245,26 +264,52 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                                     height: 120,
                                     alignment: Alignment.center,
                                     color: C.surfaceInset,
-                                    child: const Icon(Icons.broken_image_outlined, color: C.textSecondary, size: 30),
+                                    child: const Icon(
+                                      Icons.broken_image_outlined,
+                                      color: C.textSecondary,
+                                      size: 30,
+                                    ),
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 12),
                             ] else
                               Container(
-                                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 22,
+                                  horizontal: 14,
+                                ),
                                 decoration: BoxDecoration(
                                   color: alpha(C.backgroundPrimary, 0.40),
                                   borderRadius: BorderRadius.circular(15),
-                                  border: Border.all(color: alpha(C.borderGlass, 0.85)),
+                                  border: Border.all(
+                                    color: alpha(C.borderGlass, 0.85),
+                                  ),
                                 ),
                                 child: const Column(
                                   children: [
-                                    Icon(Icons.add_photo_alternate_outlined, color: C.statusCyan, size: 32),
+                                    Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      color: C.statusCyan,
+                                      size: 32,
+                                    ),
                                     SizedBox(height: 8),
-                                    Text('أضف صورة رسالة أو لقطة شاشة', style: TextStyle(color: C.textPrimary, fontSize: 12, fontWeight: FontWeight.w800)),
+                                    Text(
+                                      'أضف صورة رسالة أو لقطة شاشة',
+                                      style: TextStyle(
+                                        color: C.textPrimary,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                                     SizedBox(height: 3),
-                                    Text('PNG / JPG من المعرض أو صورة جديدة بالكاميرا', style: TextStyle(color: C.textSecondary, fontSize: 9.5)),
+                                    Text(
+                                      'PNG / JPG من المعرض أو صورة جديدة بالكاميرا',
+                                      style: TextStyle(
+                                        color: C.textSecondary,
+                                        fontSize: 9.5,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -272,19 +317,35 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                               children: [
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _pick(ImageSource.gallery),
                                     style: outlineButtonStyle(),
-                                    icon: const Icon(Icons.photo_library_outlined, size: 17),
-                                    label: const Text('اختيار صورة', style: TextStyle(fontSize: 10.5)),
+                                    icon: const Icon(
+                                      Icons.photo_library_outlined,
+                                      size: 17,
+                                    ),
+                                    label: const Text(
+                                      'اختيار صورة',
+                                      style: TextStyle(fontSize: 10.5),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: _busy ? null : () => _pick(ImageSource.camera),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _pick(ImageSource.camera),
                                     style: outlineButtonStyle(),
-                                    icon: const Icon(Icons.photo_camera_outlined, size: 17),
-                                    label: const Text('فتح الكاميرا', style: TextStyle(fontSize: 10.5)),
+                                    icon: const Icon(
+                                      Icons.photo_camera_outlined,
+                                      size: 17,
+                                    ),
+                                    label: const Text(
+                                      'فتح الكاميرا',
+                                      style: TextStyle(fontSize: 10.5),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -293,9 +354,22 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                               const SizedBox(height: 13),
                               const Row(
                                 children: [
-                                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: C.statusCyan)),
+                                  SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: C.statusCyan,
+                                    ),
+                                  ),
                                   SizedBox(width: 9),
-                                  Text('جارٍ استخراج النص على الجهاز...', style: TextStyle(color: C.statusCyan, fontSize: 11)),
+                                  Text(
+                                    'جارٍ استخراج النص على الجهاز...',
+                                    style: TextStyle(
+                                      color: C.statusCyan,
+                                      fontSize: 11,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -307,7 +381,11 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                               maxLines: 9,
                               textDirection: TextDirection.rtl,
                               textAlignVertical: TextAlignVertical.top,
-                              style: const TextStyle(color: C.textPrimary, fontSize: 13.5, height: 1.6),
+                              style: const TextStyle(
+                                color: C.textPrimary,
+                                fontSize: 13.5,
+                                height: 1.6,
+                              ),
                               decoration: fieldDecoration(
                                 hint: 'النص المستخرج هيظهر هنا. راجعه وصحّح الروابط قبل الفحص...',
                               ),
@@ -321,20 +399,33 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                             ),
                             const SizedBox(height: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 9,
+                              ),
                               decoration: BoxDecoration(
                                 color: alpha(C.statusSafe, 0.07),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: alpha(C.statusSafe, 0.18)),
+                                border: Border.all(
+                                  color: alpha(C.statusSafe, 0.18),
+                                ),
                               ),
                               child: const Row(
                                 children: [
-                                  Icon(Icons.lock_outline_rounded, color: C.statusSafe, size: 15),
+                                  Icon(
+                                    Icons.lock_outline_rounded,
+                                    color: C.statusSafe,
+                                    size: 15,
+                                  ),
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       'الصورة والنص لا يغادران جهازك. لا يُحفظ نص الرسالة في السجل.',
-                                      style: TextStyle(color: C.textSecondary, fontSize: 10.5, height: 1.4),
+                                      style: TextStyle(
+                                        color: C.textSecondary,
+                                        fontSize: 10.5,
+                                        height: 1.4,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -357,7 +448,10 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                               child: GlassCard(
                                 padding: const EdgeInsets.all(12),
                                 radius: 14,
-                                borderColor: alpha(l.hasScore ? levelColor(l.level) : C.amber, 0.36),
+                                borderColor: alpha(
+                                  l.hasScore ? levelColor(l.level) : C.amber,
+                                  0.36,
+                                ),
                                 child: Row(
                                   children: [
                                     Expanded(
@@ -367,14 +461,26 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                                           l.title,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(color: C.textPrimary, fontFamily: 'monospace', fontSize: 11.5),
+                                          style: const TextStyle(
+                                            color: C.textPrimary,
+                                            fontFamily: 'monospace',
+                                            fontSize: 11.5,
+                                          ),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      l.hasScore ? '${l.score}/100' : l.headline,
-                                      style: TextStyle(color: l.hasScore ? levelColor(l.level) : C.statusWarning, fontWeight: FontWeight.w900, fontSize: 11),
+                                      l.hasScore
+                                          ? '${l.score}/100'
+                                          : l.headline,
+                                      style: TextStyle(
+                                        color: l.hasScore
+                                            ? levelColor(l.level)
+                                            : C.statusWarning,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 11,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -392,5 +498,4 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
       ),
     );
   }
-
 }

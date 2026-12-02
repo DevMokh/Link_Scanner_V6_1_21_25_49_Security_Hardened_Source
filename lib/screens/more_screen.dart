@@ -294,7 +294,11 @@ class MoreScreen extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: <Color>[Color(0xFF1C2B43), Color(0xFF142235), Color(0xFF111B2A)],
+        colors: <Color>[
+          Color(0xFF1C2B43),
+          Color(0xFF142235),
+          Color(0xFF111B2A),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -309,7 +313,11 @@ class MoreScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: alpha(C.accentPrimary, 0.32)),
                 ),
-                child: const Icon(Icons.grid_view_rounded, color: C.accentPrimary, size: 24),
+                child: const Icon(
+                  Icons.grid_view_rounded,
+                  color: C.accentPrimary,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -318,12 +326,23 @@ class MoreScreen extends StatelessWidget {
                   children: [
                     Text(
                       _t('مكتبة أدوات المحلّل', 'ANALYST TOOLKIT'),
-                      style: const TextStyle(color: C.textPrimary, fontWeight: FontWeight.w900, fontSize: 15),
+                      style: const TextStyle(
+                        color: C.textPrimary,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _t('وحدات الفحص والتوعية وإدارة الخصوصية', 'INSPECTION, AWARENESS & PRIVACY CONTROLS'),
-                      style: const TextStyle(color: C.textSecondary, fontSize: 9.5, height: 1.4),
+                      _t(
+                        'وحدات الفحص والتوعية وإدارة الخصوصية',
+                        'INSPECTION, AWARENESS & PRIVACY CONTROLS',
+                      ),
+                      style: const TextStyle(
+                        color: C.textSecondary,
+                        fontSize: 9.5,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -345,11 +364,22 @@ class MoreScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _t('اختار الأداة حسب نوع الدليل اللي عندك', 'CHOOSE A MODULE FOR THE EVIDENCE YOU HAVE'),
-                    style: const TextStyle(color: C.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+                    _t(
+                      'اختار الأداة حسب نوع الدليل اللي عندك',
+                      'CHOOSE A MODULE FOR THE EVIDENCE YOU HAVE',
+                    ),
+                    style: const TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const Icon(Icons.arrow_downward_rounded, size: 16, color: C.textSecondary),
+                const Icon(
+                  Icons.arrow_downward_rounded,
+                  size: 16,
+                  color: C.textSecondary,
+                ),
               ],
             ),
           ),

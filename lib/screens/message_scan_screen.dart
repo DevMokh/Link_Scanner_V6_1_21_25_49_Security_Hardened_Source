@@ -113,7 +113,11 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
       gradient: const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: <Color>[Color(0xFF182B3B), Color(0xFF132333), Color(0xFF111B29)],
+        colors: <Color>[
+          Color(0xFF182B3B),
+          Color(0xFF132333),
+          Color(0xFF111B29),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +132,11 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: alpha(C.statusCyan, 0.30)),
                 ),
-                child: const Icon(Icons.mark_email_read_rounded, color: C.statusCyan, size: 24),
+                child: const Icon(
+                  Icons.mark_email_read_rounded,
+                  color: C.statusCyan,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -137,17 +145,30 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                   children: [
                     const Text(
                       'تحليل الرسائل والبلاغات',
-                      style: TextStyle(color: C.textPrimary, fontSize: 15, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                        color: C.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     const Text(
                       'SMS  •  WhatsApp  •  Email',
-                      style: TextStyle(color: C.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w700, letterSpacing: 0.35),
+                      style: TextStyle(
+                        color: C.textSecondary,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.35,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const StatusBadge(label: 'ON-DEVICE', color: C.statusSafe, dot: false),
+              const StatusBadge(
+                label: 'ON-DEVICE',
+                color: C.statusSafe,
+                dot: false,
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -156,14 +177,22 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
               const Expanded(
                 child: Text(
                   'محتوى الرسالة',
-                  style: TextStyle(color: C.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    color: C.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _ctrl,
                 builder: (context, value, _) => Text(
                   '${value.text.length} حرف',
-                  style: const TextStyle(color: C.textSecondary, fontSize: 10, fontFamily: 'monospace'),
+                  style: const TextStyle(
+                    color: C.textSecondary,
+                    fontSize: 10,
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
             ],
@@ -183,15 +212,28 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
               textAlignVertical: TextAlignVertical.top,
               autocorrect: false,
               enableSuggestions: false,
-              style: const TextStyle(color: C.textPrimary, fontSize: 13.5, height: 1.65),
+              style: const TextStyle(
+                color: C.textPrimary,
+                fontSize: 13.5,
+                height: 1.65,
+              ),
               decoration: InputDecoration(
-                hintText: 'الصق الرسالة هنا للتحقق من الروابط وإشارات الاحتيال...',
-                hintStyle: const TextStyle(color: C.textSecondary, fontSize: 11.5, height: 1.5),
+                hintText:
+                    'الصق الرسالة هنا للتحقق من الروابط وإشارات الاحتيال...',
+                hintStyle: const TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 11.5,
+                  height: 1.5,
+                ),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                 suffixIcon: IconButton(
                   tooltip: 'مسح النص',
-                  icon: const Icon(Icons.close_rounded, color: C.textSecondary, size: 19),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: C.textSecondary,
+                    size: 19,
+                  ),
                   onPressed: _clear,
                 ),
               ),
@@ -200,12 +242,20 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.science_outlined, color: C.statusWarning, size: 15),
+              const Icon(
+                Icons.science_outlined,
+                color: C.statusWarning,
+                size: 15,
+              ),
               const SizedBox(width: 6),
               const Expanded(
                 child: Text(
                   'أمثلة توضيحية للاختبار فقط — استخدمها دون فتح أي رابط.',
-                  style: TextStyle(color: C.textSecondary, fontSize: 10, height: 1.4),
+                  style: TextStyle(
+                    color: C.textSecondary,
+                    fontSize: 10,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -219,11 +269,23 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 7),
                     child: ActionChip(
-                      avatar: const Icon(Icons.bolt_rounded, size: 15, color: C.statusCyan),
-                      label: Text(sample.key, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      avatar: const Icon(
+                        Icons.bolt_rounded,
+                        size: 15,
+                        color: C.statusCyan,
+                      ),
+                      label: Text(
+                        sample.key,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       backgroundColor: C.surfaceRaised,
                       side: BorderSide(color: alpha(C.statusCyan, 0.24)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
                       onPressed: () {
                         _ctrl.text = sample.value;
                         _scan();
@@ -248,7 +310,10 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                   onPressed: _paste,
                   style: outlineButtonStyle(),
                   icon: const Icon(Icons.content_paste_rounded, size: 16),
-                  label: const Text('لصق الرسالة', style: TextStyle(fontSize: 10.5)),
+                  label: const Text(
+                    'لصق الرسالة',
+                    style: TextStyle(fontSize: 10.5),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -256,12 +321,17 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const ImageScanScreen()),
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ImageScanScreen(),
+                      ),
                     );
                   },
                   style: outlineButtonStyle(),
                   icon: const Icon(Icons.image_search_rounded, size: 17),
-                  label: const Text('افحص من صورة أو لقطة شاشة', style: TextStyle(fontSize: 10.5)),
+                  label: const Text(
+                    'افحص من صورة أو لقطة شاشة',
+                    style: TextStyle(fontSize: 10.5),
+                  ),
                 ),
               ),
             ],
@@ -282,7 +352,11 @@ class _MessageScanScreenState extends State<MessageScanScreen> {
                 Expanded(
                   child: Text(
                     'التحليل محلي على الجهاز. نص الرسالة لا يُرسل للخادم ولا يُحفظ في السجل.',
-                    style: TextStyle(color: C.textSecondary, fontSize: 10.5, height: 1.45),
+                    style: TextStyle(
+                      color: C.textSecondary,
+                      fontSize: 10.5,
+                      height: 1.45,
+                    ),
                   ),
                 ),
               ],
