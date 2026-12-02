@@ -10,14 +10,14 @@ import time
 from threading import BoundedSemaphore
 from collections import deque
 from typing import Any, Awaitable, Callable
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.responses import JSONResponse
 from playwright.async_api import Browser, Error as PlaywrightError, async_playwright
 
-APP_VERSION = "1.2.2"
+APP_VERSION = "1.2.3"
 MAX_URL_LENGTH = 2048
 MAX_API_BODY_BYTES = 4096
 MAX_BODY_READ_SECONDS = 5.0
@@ -154,34 +154,106 @@ app.add_middleware(RequestBodyLimitMiddleware)
 
 
 def parse_public_http_url(raw: str) -> tuple[str, str, int]:
-    """Validate syntax before any network access. DNS/IP safety is checked separately."""
+    """Validate and canonicalize an HTTP URL before any network access."""
     if not isinstance(raw, str):
         raise ValueError("URL must be text")
+    if len(raw) > MAX_URL_LENGTH:
+        raise ValueError("URL exceeds the configured length limit")
     # urllib.parse strips embedded CR/LF/TAB characters. Reject controls before
     # parsing so the validator and the browser cannot disagree on the URL.
     if any(ord(char) < 0x20 or ord(char) == 0x7F for char in raw):
         raise ValueError("URL contains forbidden control characters")
+
     value = raw.strip()
-    if len(value) > MAX_URL_LENGTH:
-        raise ValueError("URL exceeds the configured length limit")
-    parsed = urlsplit(value)
-    if parsed.scheme.lower() not in {"http", "https"}:
+    if not value:
+        raise ValueError("URL is empty")
+    try:
+        parsed = urlsplit(value)
+    except ValueError as exc:
+        raise ValueError("URL authority is malformed") from exc
+
+    scheme = parsed.scheme.lower()
+    if scheme not in {"http", "https"}:
         raise ValueError("Only HTTP and HTTPS URLs are allowed")
-    if not parsed.hostname or parsed.username or parsed.password:
+    if not parsed.netloc or not parsed.hostname:
         raise ValueError("URL must contain a public hostname and no embedded credentials")
-    if parsed.port not in (None, *ALLOWED_PORTS):
+    if "@" in parsed.netloc or parsed.username is not None or parsed.password is not None:
+        raise ValueError("Embedded URL credentials are not allowed")
+
+    # Backslashes and percent escapes in an authority are parsed differently by
+    # RFC-oriented and browser-oriented URL parsers. Reject them before DNS.
+    if "\\\\" in parsed.netloc or "%" in parsed.netloc:
+        raise ValueError("URL authority contains a forbidden backslash or percent escape")
+
+    raw_host = parsed.hostname
+    if any(separator in raw_host for separator in ("\u3002", "\uff0e", "\uff61")):
+        raise ValueError("Unicode dot separators are not allowed in hostnames")
+
+    try:
+        explicit_port = parsed.port
+    except ValueError as exc:
+        raise ValueError("URL contains an invalid port") from exc
+    if explicit_port is not None and explicit_port not in ALLOWED_PORTS:
         raise ValueError("Target port is not allowed by this scanner")
-    # Normalize DNS's optional root dot before checking local-only names.
-    # This must reject both "localhost" and "localhost." (and suffix variants).
-    host = parsed.hostname.rstrip(".").lower()
-    if not host:
-        raise ValueError("Target hostname is empty")
-    if host == "localhost" or host.endswith((".localhost", ".local", ".internal", ".lan", ".home")):
+
+    # Canonicalize IP literals and IDNs before local-name checks and DNS. This
+    # keeps the resolver and Chromium on the same ASCII hostname.
+    try:
+        literal = ipaddress.ip_address(raw_host)
+    except ValueError:
+        literal = None
+
+    if literal is not None:
+        host = literal.compressed.lower()
+    else:
+        if ":" in raw_host:
+            raise ValueError("IPv6 host must be a valid bracketed address")
+        try:
+            host = raw_host.encode("idna").decode("ascii").lower()
+        except UnicodeError as exc:
+            raise ValueError("Target hostname cannot be normalized safely") from exc
+
+        # Permit one DNS root dot, but not repeated trailing separators.
+        if host.endswith(".."):
+            raise ValueError("Target hostname contains repeated trailing dots")
+        if host.endswith("."):
+            host = host[:-1]
+        if not host or len(host) > 253:
+            raise ValueError("Target hostname is empty or too long")
+
+        labels = host.split(".")
+        label_pattern = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+        if any(not label_pattern.fullmatch(label) for label in labels):
+            raise ValueError("Target hostname contains an invalid DNS label")
+        if len(labels) < 2:
+            raise ValueError("Single-label/local hostnames are not allowed")
+
+        # Prevent libc/DNS shorthand interpretations such as 127.1, 2130706433,
+        # octal-looking IPv4, or hexadecimal integer hosts.
+        numeric_host = re.fullmatch(
+            r"(?i)(?:0x[0-9a-f]+|[0-9]+)(?:\\.(?:0x[0-9a-f]+|[0-9]+))*",
+            host,
+        )
+        if numeric_host:
+            try:
+                host = ipaddress.ip_address(host).compressed.lower()
+            except ValueError as exc:
+                raise ValueError("Ambiguous numeric hostnames are not allowed") from exc
+
+    local_suffixes = (
+        ".localhost", ".local", ".internal", ".lan", ".home", ".home.arpa",
+        ".corp", ".intranet", ".private", ".localdomain",
+    )
+    if host == "localhost" or host.endswith(local_suffixes):
         raise ValueError("Local hostnames are not allowed")
-    port = parsed.port or (443 if parsed.scheme.lower() == "https" else 80)
-    return value, host, port
 
-
+    port = explicit_port or (443 if scheme == "https" else 80)
+    # Send Chromium the canonical host that was preflight-validated, rather than
+    # the original potentially ambiguous Unicode authority.
+    authority_host = f"[{host}]" if ":" in host else host
+    authority = authority_host + (f":{explicit_port}" if explicit_port is not None else "")
+    canonical_url = urlunsplit((scheme, authority, parsed.path, parsed.query, parsed.fragment))
+    return canonical_url, host, port
 def normalized_origin(raw_url: str) -> tuple[str, str, int]:
     """Return a canonical HTTP origin for strict same-origin browser egress."""
     _, host, port = parse_public_http_url(raw_url)
@@ -303,86 +375,229 @@ async def resolve_public_host(
     return ips
 
 
-def assess_snapshot(snapshot: dict[str, Any], requested_url: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    findings: list[dict[str, Any]] = []
-    forms = snapshot.get("forms") if isinstance(snapshot.get("forms"), list) else []
-    iframes = snapshot.get("iframes") if isinstance(snapshot.get("iframes"), list) else []
-    scripts = snapshot.get("script_text", "")
-    body = snapshot.get("body_text", "")
-    final_url = snapshot.get("final_url", requested_url)
+def assess_snapshot(snapshot: Any, requested_url: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Analyze untrusted page-evaluation data without allowing malformed values to crash the scan."""
+    malformed = False
+    if not isinstance(snapshot, dict):
+        snapshot = {}
+        malformed = True
 
-    def add(code: str, severity: str, title: str, detail: str, points: int) -> None:
-        findings.append({"code": code, "severity": severity, "title": title, "detail": detail, "points": points})
+    required_keys = (
+        "final_url", "title", "body_text", "forms", "iframes",
+        "script_text", "script_text_truncated", "meta_refresh",
+    )
+    if any(key not in snapshot for key in required_keys):
+        malformed = True
 
-    requested = urlsplit(requested_url)
-    final = urlsplit(final_url)
+    def text_field(key: str, default: str, limit: int) -> str:
+        nonlocal malformed
+        value = snapshot.get(key, default)
+        if not isinstance(value, str):
+            malformed = True
+            return default
+        return value[:limit]
 
-    def origin(parts: Any) -> tuple[str, str, int | None]:
-        scheme = parts.scheme.lower()
-        hostname = (parts.hostname or "").rstrip(".").lower()
+    final_url = text_field("final_url", requested_url, MAX_URL_LENGTH)
+    title = text_field("title", "", 180)
+    body = text_field("body_text", "", 12_000)
+    scripts = text_field("script_text", "", MAX_SCRIPT_TEXT)
+    script_truncated_value = snapshot.get("script_text_truncated", False)
+    if not isinstance(script_truncated_value, bool):
+        malformed = True
+        script_truncated = False
+    else:
+        script_truncated = script_truncated_value
+
+    def safe_parts(value: Any) -> Any | None:
+        if not isinstance(value, str) or len(value) > MAX_URL_LENGTH:
+            return None
         try:
+            return urlsplit(value)
+        except (TypeError, ValueError):
+            return None
+
+    requested = safe_parts(requested_url)
+    final = safe_parts(final_url)
+    if requested is None or final is None:
+        malformed = True
+
+    def origin(parts: Any | None) -> tuple[str, str, int | None] | None:
+        if parts is None:
+            return None
+        try:
+            scheme = parts.scheme.lower()
+            hostname = (parts.hostname or "").rstrip(".").lower()
             port = parts.port
-        except ValueError:
-            return (scheme, hostname, None)
+        except (AttributeError, TypeError, ValueError):
+            return None
         if port is None:
             port = 443 if scheme == "https" else 80 if scheme == "http" else None
         return (scheme, hostname, port)
 
+    final_origin = origin(final)
+    requested_origin = origin(requested)
+
+    findings: list[dict[str, Any]] = []
+
+    def add(code: str, severity: str, title_text: str, detail: str, points: int) -> None:
+        findings.append({
+            "code": code,
+            "severity": severity,
+            "title": title_text,
+            "detail": detail,
+            "points": points,
+        })
+
+    raw_forms = snapshot.get("forms", [])
+    if not isinstance(raw_forms, list):
+        malformed = True
+        raw_forms = []
+    elif len(raw_forms) > 20:
+        malformed = True
+
     password_fields = 0
     external_password_forms = 0
-    for form in forms[:20]:
-        count = int(form.get("password_fields", 0) or 0)
-        password_fields += max(0, min(count, 20))
-        action = urlsplit(form.get("action", final_url))
-        method = str(form.get("method", "get")).lower()
-        if count and action.hostname and origin(action) != origin(final):
+    for form in raw_forms[:20]:
+        if not isinstance(form, dict):
+            malformed = True
+            continue
+
+        raw_count = form.get("password_fields", 0)
+        if isinstance(raw_count, int) and not isinstance(raw_count, bool):
+            count = max(0, min(raw_count, 20))
+            if raw_count < 0 or raw_count > 20:
+                malformed = True
+        else:
+            malformed = True
+            count = 0
+        password_fields += count
+
+        raw_action = form.get("action")
+        action = safe_parts(raw_action)
+        if action is None:
+            malformed = True
+        action_origin = origin(action)
+        method_value = form.get("method", "get")
+        if not isinstance(method_value, str):
+            malformed = True
+            method = "get"
+        else:
+            method = method_value[:32].lower()
+            if len(method_value) > 32:
+                malformed = True
+
+        if count and action_origin != final_origin:
             external_password_forms += 1
             add(
                 "dynamic_external_credential_form", "danger",
                 "نموذج بيانات اعتماد يرسل إلى أصل مختلف",
-                "رصد Chromium حقول كلمة مرور في نموذج يرسل إلى بروتوكول أو مضيف أو منفذ مختلف عن الصفحة. لم يتم إرسال النموذج.", 28,
+                "رصد Chromium حقول كلمة مرور في نموذج يرسل إلى بروتوكول أو مضيف أو منفذ مختلف عن الصفحة. لم يتم إرسال النموذج.",
+                28,
             )
-        if count and final.scheme.lower() == "https" and action.scheme.lower() == "http":
+        if count and final is not None and final.scheme.lower() == "https" and action is not None and action.scheme.lower() == "http":
             add(
                 "dynamic_insecure_credential_form", "danger",
                 "نموذج يرسل كلمة المرور عبر اتصال غير مشفّر",
-                "الصفحة تستخدم HTTPS لكن نموذج كلمة المرور يشير إلى HTTP. لم يتم إرسال النموذج.", 30,
+                "الصفحة تستخدم HTTPS لكن نموذج كلمة المرور يشير إلى HTTP. لم يتم إرسال النموذج.",
+                30,
             )
         if count and method not in {"get", "post"}:
-            add("dynamic_unusual_form_method", "warn", "نموذج تسجيل دخول بطريقة إرسال غير معتادة", "تم رصد طريقة إرسال غير معتادة في نموذج يحتوي على حقل كلمة مرور. لم يتم إرسال النموذج.", 8)
+            add(
+                "dynamic_unusual_form_method", "warn",
+                "نموذج تسجيل دخول بطريقة إرسال غير معتادة",
+                "تم رصد طريقة إرسال غير معتادة في نموذج يحتوي على حقل كلمة مرور. لم يتم إرسال النموذج.",
+                8,
+            )
+
+    raw_iframes = snapshot.get("iframes", [])
+    if not isinstance(raw_iframes, list):
+        malformed = True
+        raw_iframes = []
+    elif len(raw_iframes) > 30:
+        malformed = True
 
     hidden_iframes = 0
-    for frame in iframes[:30]:
-        if frame.get("hidden") and frame.get("external"):
+    for frame in raw_iframes[:30]:
+        if not isinstance(frame, dict):
+            malformed = True
+            continue
+        hidden = frame.get("hidden", False)
+        external = frame.get("external", False)
+        if not isinstance(hidden, bool) or not isinstance(external, bool):
+            malformed = True
+            continue
+        if hidden and external:
             hidden_iframes += 1
     if hidden_iframes:
-        add("dynamic_hidden_external_iframe", "warn", "إطار خارجي مخفي أثناء العرض", f"رصد Chromium عدد {hidden_iframes} من الإطارات الخارجية المخفية. قد تكون لها استخدامات مشروعة؛ يلزم مراجعة الوجهة.", 10)
+        add(
+            "dynamic_hidden_external_iframe", "warn",
+            "إطار خارجي مخفي أثناء العرض",
+            f"رصد Chromium عدد {hidden_iframes} من الإطارات الخارجية المخفية. قد تكون لها استخدامات مشروعة؛ يلزم مراجعة الوجهة.",
+            10,
+        )
 
-    js = str(scripts)[:MAX_SCRIPT_TEXT]
+    js = scripts
     if re.search(r"\b(eval|Function)\s*\(", js) and re.search(r"\b(atob|fromCharCode|TextDecoder)\b", js):
-        add("dynamic_obfuscated_runtime_js", "warn", "JavaScript يجمع بين فك الترميز والتنفيذ الديناميكي", "ظهر نمط يجمع بين فك ترميز بيانات وتنفيذ JavaScript وقت التشغيل. هذا مؤشر يستحق المراجعة وليس إثباتاً منفرداً للضرر.", 9)
+        add(
+            "dynamic_obfuscated_runtime_js", "warn",
+            "JavaScript يجمع بين فك الترميز والتنفيذ الديناميكي",
+            "ظهر نمط يجمع بين فك ترميز بيانات وتنفيذ JavaScript وقت التشغيل. هذا مؤشر يستحق المراجعة وليس إثباتاً منفرداً للضرر.",
+            9,
+        )
 
-    challenge = bool(CHALLENGE_RE.search(f"{snapshot.get('title', '')} {body}"))
+    challenge = bool(CHALLENGE_RE.search(f"{title} {body}"))
     if challenge:
-        add("dynamic_anti_automation_challenge", "info", "ظهرت صفحة تحدٍّ أو مكافحة أتمتة", "قد تمنع CAPTCHA أو حماية WAF عرض المحتوى الكامل للمحلل. عدم ظهور صفحة التصيّد لا يعني أن الرابط آمن.", 2)
+        add(
+            "dynamic_anti_automation_challenge", "info",
+            "ظهرت صفحة تحدٍّ أو مكافحة أتمتة",
+            "قد تمنع CAPTCHA أو حماية WAF عرض المحتوى الكامل للمحلل. عدم ظهور صفحة التصيّد لا يعني أن الرابط آمن.",
+            2,
+        )
 
-    if requested.hostname and final.hostname and requested.hostname.lower() != final.hostname.lower():
-        add("dynamic_cross_host_navigation", "info", "تغيّر المضيف أثناء العرض الديناميكي", f"انتقل المتصفح من {requested.hostname} إلى {final.hostname}. راجع سلسلة التحويلات والسياق قبل الحكم.", 3)
+    if (
+        requested is not None and final is not None
+        and requested.hostname and final.hostname
+        and requested.hostname.lower() != final.hostname.lower()
+    ):
+        add(
+            "dynamic_cross_host_navigation", "info",
+            "تغيّر المضيف أثناء العرض الديناميكي",
+            f"انتقل المتصفح من {requested.hostname} إلى {final.hostname}. راجع سلسلة التحويلات والسياق قبل الحكم.",
+            3,
+        )
 
     meta = snapshot.get("meta_refresh")
-    if meta:
-        add("dynamic_meta_refresh", "info", "تنقل تلقائي بواسطة Meta Refresh", "رصد Chromium توجيهاً تلقائياً من نوع meta refresh.", 2)
+    if meta is not None and not isinstance(meta, str):
+        malformed = True
+    elif isinstance(meta, str) and meta.strip():
+        add(
+            "dynamic_meta_refresh", "info",
+            "تنقل تلقائي بواسطة Meta Refresh",
+            "رصد Chromium توجيهاً تلقائياً من نوع meta refresh.",
+            2,
+        )
+
+    snapshot_error_value = snapshot.get("snapshot_error")
+    if snapshot_error_value is not None and not isinstance(snapshot_error_value, str):
+        malformed = True
+
+    if malformed:
+        add(
+            "dynamic_snapshot_schema_anomaly", "warn",
+            "تعذر الوثوق ببعض بيانات تحليل الصفحة",
+            "أعاد المتصفح بيانات غير متوقعة أو غير مكتملة. النتيجة جزئية، وغياب مؤشرات الخطر هنا لا يُعد دليلاً على أمان الصفحة.",
+            0,
+        )
 
     signals = {
         "password_fields": min(password_fields, 100),
         "external_password_forms": min(external_password_forms, 20),
         "hidden_iframes": min(hidden_iframes, 100),
         "challenge_detected": challenge,
-        "script_text_truncated": bool(snapshot.get("script_text_truncated")),
+        "script_text_truncated": script_truncated,
+        "snapshot_malformed": malformed,
     }
     return findings[:30], signals
-
-
 def request_policy(method: str, resource_type: str) -> tuple[bool, str]:
     if method.upper() not in {"GET", "HEAD"}:
         return False, "non_read_method"
@@ -508,7 +723,7 @@ async def _run_chromium(url: str) -> dict[str, Any]:
             except PlaywrightError:
                 pass
 
-            snapshot: dict[str, Any] = {"final_url": page.url, "title": "", "body_text": "", "forms": [], "iframes": [], "script_text": ""}
+            snapshot: dict[str, Any] = {"final_url": page.url, "title": "", "body_text": "", "forms": [], "iframes": [], "script_text": "", "script_text_truncated": False, "meta_refresh": None}
             try:
                 snapshot = await page.evaluate("""() => {
                   const origin = location.origin;
@@ -534,6 +749,8 @@ async def _run_chromium(url: str) -> dict[str, Any]:
                 }""")
             except PlaywrightError as exc:
                 snapshot["snapshot_error"] = str(exc)[:160]
+            if not isinstance(snapshot, dict):
+                snapshot = {"snapshot_error": "Browser returned a non-object snapshot."}
             findings, signals = assess_snapshot(snapshot, url)
             cross_origin_blocked = state.get("cross_origin_blocked_count", 0)
             if cross_origin_blocked:
@@ -547,11 +764,11 @@ async def _run_chromium(url: str) -> dict[str, Any]:
                 signals["cross_origin_requests_blocked"] = min(200, cross_origin_blocked)
             chain = []
             for candidate in state["navigation_urls"] + [snapshot.get("final_url", page.url)]:
-                if candidate and (not chain or chain[-1] != candidate):
+                if isinstance(candidate, str) and candidate and (not chain or chain[-1] != candidate):
                     chain.append(candidate[:MAX_URL_LENGTH])
             return {
                 "schema_version": "1",
-                "analysis_status": "partial" if state.get("navigation_error") or snapshot.get("snapshot_error") or cross_origin_blocked else "completed",
+                "analysis_status": "partial" if state.get("navigation_error") or snapshot.get("snapshot_error") or signals.get("snapshot_malformed") or cross_origin_blocked else "completed",
                 "sandbox_version": APP_VERSION,
                 "requested_url": url,
                 "final_url": str(snapshot.get("final_url", page.url))[:MAX_URL_LENGTH],
@@ -571,7 +788,7 @@ async def _run_chromium(url: str) -> dict[str, Any]:
                     "The page ran JavaScript inside the container sandbox. This is not a guarantee against every browser exploit or cloaking technique.",
                     "Private/reserved IP ranges are checked before each request and should also be blocked by the host firewall.",
                 ],
-                "error": state.get("navigation_error") or snapshot.get("snapshot_error"),
+                "error": state.get("navigation_error") or (snapshot.get("snapshot_error") if isinstance(snapshot.get("snapshot_error"), str) else None) or ("Browser snapshot schema validation failed." if signals.get("snapshot_malformed") else None),
             }
         finally:
             await browser.close()
