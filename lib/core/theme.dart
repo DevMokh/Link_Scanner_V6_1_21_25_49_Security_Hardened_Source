@@ -39,6 +39,41 @@ class C {
   static const Color onAccent = Color(0xFFFFFFFF);
 }
 
+/// Shared geometry and spacing scale for the analytical Bento layout.
+class UiSpace {
+  UiSpace._();
+
+  static const double xxs = 4;
+  static const double xs = 6;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double xxl = 24;
+  static const double section = 28;
+}
+
+class UiRadius {
+  UiRadius._();
+
+  static const double micro = 8;
+  static const double badge = 10;
+  static const double control = 12;
+  static const double tile = 16;
+  static const double card = 18;
+  static const double panel = 21;
+  static const double hero = 24;
+}
+
+class UiIconSize {
+  UiIconSize._();
+
+  static const double small = 16;
+  static const double medium = 20;
+  static const double large = 24;
+  static const double feature = 28;
+}
+
 Color alpha(Color c, double o) => c.withAlpha((o.clamp(0, 1) * 255).round());
 
 List<BoxShadow> glow(
@@ -152,10 +187,10 @@ ThemeData buildTheme() {
   );
 
   final controlShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(UiRadius.control),
   );
   final panelShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: BorderRadius.circular(UiRadius.card),
     side: BorderSide(color: alpha(C.borderGlass, 0.82), width: 0.8),
   );
 
@@ -246,7 +281,7 @@ ThemeData buildTheme() {
         vertical: 15,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(UiRadius.control),
         borderSide: BorderSide(color: alpha(C.borderGlass, 0.85)),
       ),
       enabledBorder: OutlineInputBorder(
