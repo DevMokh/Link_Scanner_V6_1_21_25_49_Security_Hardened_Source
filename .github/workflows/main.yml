@@ -95,6 +95,8 @@ jobs:
 
   verify:
     name: Format, analyze, test
+    needs: format
+    if: ${{ always() && (needs.format.result == 'success' || needs.format.result == 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
