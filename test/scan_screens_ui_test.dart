@@ -8,16 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget child) {
-  // These tests assert content and callbacks, not animation timing.
-  return TickerMode(
-    enabled: false,
-    child: MaterialApp(
-      theme: buildTheme(),
-      locale: const Locale('ar'),
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(body: child),
-      ),
+  // Keep tickers enabled: WidgetTester.tap may need a scroll animation
+  // to bring off-screen controls into view before dispatching a tap.
+  return MaterialApp(
+    theme: buildTheme(),
+    locale: const Locale('ar'),
+    home: Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(body: child),
     ),
   );
 }
