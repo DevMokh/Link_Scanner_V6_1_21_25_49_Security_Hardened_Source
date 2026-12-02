@@ -126,6 +126,8 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 ),
               ),
               if (_showChromiumAdminSettings) ...[
+                const Divider(color: C.line, height: 28),
+                const SectionTitle('محرك Chromium المعزول'),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: SettingsStore.instance.dynamicSandboxEnabled,
