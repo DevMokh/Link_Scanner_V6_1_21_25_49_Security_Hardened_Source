@@ -33,84 +33,157 @@ class ScanSummaryCard extends StatelessWidget {
       case Verdict.partialScan:
       case Verdict.invalidInput:
       case Verdict.analysisFailed:
-        color = C.amber;
+        color = C.statusWarning;
         break;
       case Verdict.suspicious:
       case Verdict.noIndicators:
         color = levelColor(result.displayLevel);
         break;
     }
-    // الإدخال غير الصالح وفشل التحليل: مفيش درجة خطر أصلًا، فمش بنرسم عدّاد.
     final showGauge = result.hasScore;
     return GlassCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-      borderColor: alpha(color, 0.34),
-      radius: 22,
+      padding: const EdgeInsets.all(17),
+      radius: 23,
+      borderColor: alpha(color, 0.40),
+      gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: <Color>[
+          alpha(color, 0.10),
+          C.surfaceGlass,
+          C.surfaceGlass,
+        ],
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (heading != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                heading!,
-                style: const TextStyle(color: C.muted, fontSize: 13),
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: alpha(color, 0.12),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(Icons.analytics_outlined, color: color, size: 17),
               ),
-            ),
-          if (showGauge) ...[
-            RiskGauge(score: result.effectiveScore, color: color),
-            const SizedBox(height: 10),
-          ] else ...[
-            Icon(
-              verdict == Verdict.invalidInput
-                  ? Icons.link_off_rounded
-                  : Icons.error_outline_rounded,
-              color: color,
-              size: 44,
-            ),
-            const SizedBox(height: 10),
-          ],
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            decoration: BoxDecoration(
-              color: alpha(color, 0.10),
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: alpha(color, 0.34), width: 0.8),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  heading ?? 'ملخص نتيجة الفحص',
+                  style: const TextStyle(
+                    color: C.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const StatusBadge(label: 'SCAN RESULT', color: C.statusCyan, dot: false),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (showGauge)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // الأيقونة الكبيرة فوق بتغطي حالات "مفيش درجة"، فمش بنكرّرها هنا.
-                if (showGauge) ...[
-                  Icon(_verdictIcon(verdict), color: color, size: 19),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    tr(verdictLabelKey(result)),
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                    ),
+                RiskGauge(score: result.effectiveScore, color: color, size: 142),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: alpha(color, 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: alpha(color, 0.38)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(_verdictIcon(verdict), color: color, size: 16),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                tr(verdictLabelKey(result)),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        result.displayLevel.label,
+                        style: const TextStyle(color: C.textPrimary, fontSize: 16, fontWeight: FontWeight.w900),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        tr(verdictAdviceKey(result)),
+                        style: const TextStyle(color: C.textSecondary, height: 1.5, fontSize: 10.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: alpha(color, 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    verdict == Verdict.invalidInput ? Icons.link_off_rounded : Icons.error_outline_rounded,
+                    color: color,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr(verdictLabelKey(result)),
+                        style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 14),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        tr(verdictAdviceKey(result)),
+                        style: const TextStyle(color: C.textSecondary, height: 1.5, fontSize: 11.5),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            tr(verdictAdviceKey(result)),
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: C.muted, height: 1.5, fontSize: 13.5),
-          ),
-          TextButton.icon(
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: result.toReport()));
-              if (context.mounted) toast(context, 'تم نسخ التقرير');
-            },
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: Text(tr(S.copyReport)),
-            style: TextButton.styleFrom(foregroundColor: C.accent),
+          const SizedBox(height: 11),
+          Divider(color: alpha(C.borderGlass, 0.75), height: 1),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: result.toReport()));
+                if (context.mounted) toast(context, 'تم نسخ التقرير');
+              },
+              icon: const Icon(Icons.copy_rounded, size: 16),
+              label: Text(tr(S.copyReport)),
+              style: TextButton.styleFrom(
+                foregroundColor: C.statusCyan,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
           ),
         ],
       ),
