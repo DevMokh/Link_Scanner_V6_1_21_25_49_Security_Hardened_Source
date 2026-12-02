@@ -138,7 +138,11 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 ),
                 subtitle: const Text(
                   'عند الموافقة، يتتبع التحويلات ويرسل اسم الدومين إلى RDAP والرابط الكامل إلى PhishTank. يمكنك إيقافه لمنع الاستعلامات الخارجية؛ الفحص المحلي يظل متاحًا.',
-                  style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
+                  style: TextStyle(
+                      color: C.muted,
+                      fontSize: 12,
+                      height: 1.45,
+                    ),
                 ),
               ),
               if (kEnableChromiumAdminSettings) ...[
@@ -191,7 +195,9 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                     color: C.text,
                     fontSize: 12,
                   ),
-                  decoration: fieldDecoration(hint: 'Chromium Sandbox API token'),
+                  decoration: fieldDecoration(
+                    hint: 'Chromium Sandbox API token',
+                  ),
                 ),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -229,9 +235,12 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                 const SizedBox(height: 8),
                 const Text(
                   'لا تفعّل هذا الخيار قبل نشر sandbox_service على خادم مخصص، تفعيل HTTPS، وتطبيق قواعد منع الوصول للشبكات الخاصة. سيتم إرسال الرابط الكامل إلى خادمك عند الفحص.',
-                  style: TextStyle(color: C.amber, fontSize: 11.5, height: 1.45),
+                  style: TextStyle(
+                    color: C.amber,
+                    fontSize: 11.5,
+                    height: 1.45,
+                  ),
                 ),
-  
               ],
               const Divider(color: C.line, height: 28),
               const SectionTitle('وضع المصادر المجانية'),
