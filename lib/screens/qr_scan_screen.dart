@@ -69,8 +69,8 @@ class _QrScanScreenState extends State<QrScanScreen>
           // إطار التصويب: أركان نيليّة + خط مسح متحرك
           Center(
             child: SizedBox(
-              width: 260,
-              height: 260,
+              width: 286,
+              height: 286,
               child: AnimatedBuilder(
                 animation: _scanLine,
                 builder: (context, _) =>
@@ -86,12 +86,29 @@ class _QrScanScreenState extends State<QrScanScreen>
                   IconButton.filled(
                     onPressed: () => Navigator.of(context).pop(),
                     style: IconButton.styleFrom(
-                      backgroundColor: alpha(Colors.black, 0.55),
+                      backgroundColor: alpha(Colors.black, 0.62),
                       foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.close_rounded),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'مستشعر رمز QR',
+                          style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'ALIGN CODE WITH FRAME',
+                          style: TextStyle(color: C.statusCyan, fontSize: 8.5, fontWeight: FontWeight.w800, letterSpacing: 0.7),
+                        ),
+                      ],
+                    ),
+                  ),
                   IconButton.filled(
                     onPressed: _toggleTorch,
                     style: IconButton.styleFrom(
@@ -116,14 +133,34 @@ class _QrScanScreenState extends State<QrScanScreen>
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: alpha(Colors.black, 0.7),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: alpha(C.accent, 0.4)),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: <Color>[Color(0xEE17283D), Color(0xF20B1420)],
+                  ),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(color: alpha(C.statusCyan, 0.46)),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(color: alpha(Colors.black, 0.30), blurRadius: 20, offset: const Offset(0, 8)),
+                  ],
                 ),
-                child: const Text(
-                  'وجّه الكاميرا ناحية رمز QR. هنفحصه قبل ما تفتحه.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, height: 1.5),
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.qr_code_scanner_rounded, color: C.statusCyan, size: 22),
+                    SizedBox(height: 7),
+                    Text(
+                      'وجّه الكاميرا إلى رمز QR',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'هنعرض محتواه ونفحص الرابط قبل ما تفتحه.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: C.textSecondary, height: 1.45, fontSize: 10.5),
+                    ),
+                  ],
                 ),
               ),
             ),
