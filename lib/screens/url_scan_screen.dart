@@ -339,9 +339,9 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
 
   Widget _inputPanel() {
     return GlassCard(
-      padding: const EdgeInsets.all(16),
-      radius: 18,
-      borderColor: alpha(C.accentPrimary, 0.22),
+      padding: const EdgeInsets.all(18),
+      radius: 21,
+      borderColor: alpha(C.accentPrimary, 0.18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -349,12 +349,12 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 46,
-                height: 46,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: alpha(C.accentPrimary, 0.14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: alpha(C.accentPrimary, 0.28)),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.22), width: 0.8),
                 ),
                 child: const Icon(
                   Icons.travel_explore_rounded,
@@ -419,8 +419,8 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
             builder: (context, value, _) {
               return Container(
                 decoration: BoxDecoration(
-                  color: C.backgroundPrimary,
-                  borderRadius: BorderRadius.circular(12),
+                  color: C.surfaceInset,
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(
                     color: value.text.isNotEmpty
                         ? alpha(C.accent, 0.65)
@@ -448,7 +448,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
                     hintText: 'https://example.com/login',
                     hintStyle: const TextStyle(color: C.muted, fontSize: 12.5),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.fromLTRB(14, 15, 14, 14),
+                    contentPadding: const EdgeInsets.fromLTRB(15, 16, 15, 15),
                     suffixIcon: value.text.isEmpty
                         ? null
                         : IconButton(
@@ -513,7 +513,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
               side: BorderSide(color: alpha(C.statusCyan, 0.38)),
               padding: const EdgeInsets.symmetric(vertical: 11),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             icon: const Icon(Icons.alt_route_rounded, size: 17),
