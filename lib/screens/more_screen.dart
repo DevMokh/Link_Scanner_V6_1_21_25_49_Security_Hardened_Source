@@ -288,54 +288,71 @@ class MoreScreen extends StatelessWidget {
 
   Widget _consoleBanner() {
     return GlassCard(
-      padding: const EdgeInsets.all(16),
-      radius: 21,
-      borderColor: alpha(C.accentPrimary, 0.28),
-      child: Row(
+      padding: const EdgeInsets.all(18),
+      radius: 23,
+      borderColor: alpha(C.accentPrimary, 0.36),
+      gradient: const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: <Color>[Color(0xFF1C2B43), Color(0xFF142235), Color(0xFF111B2A)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: alpha(C.accentPrimary, 0.12),
-              border: Border.all(color: alpha(C.accentPrimary, 0.30)),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.grid_view_rounded,
-              color: C.accentPrimary,
-              size: 22,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: alpha(C.accentPrimary, 0.15),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: alpha(C.accentPrimary, 0.32)),
+                ),
+                child: const Icon(Icons.grid_view_rounded, color: C.accentPrimary, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _t('مكتبة أدوات المحلّل', 'ANALYST TOOLKIT'),
+                      style: const TextStyle(color: C.textPrimary, fontWeight: FontWeight.w900, fontSize: 15),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _t('وحدات الفحص والتوعية وإدارة الخصوصية', 'INSPECTION, AWARENESS & PRIVACY CONTROLS'),
+                      style: const TextStyle(color: C.textSecondary, fontSize: 9.5, height: 1.4),
+                    ),
+                  ],
+                ),
+              ),
+              const StatusBadge(label: 'V6', color: C.statusCyan, dot: false),
+            ],
           ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: alpha(C.backgroundPrimary, 0.42),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: alpha(C.borderGlass, 0.88)),
+            ),
+            child: Row(
               children: [
-                Text(
-                  _t('مكتبة الأدوات', 'TOOLKIT INDEX'),
-                  style: const TextStyle(
-                    color: C.textPrimary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
+                const Icon(Icons.tune_rounded, size: 17, color: C.statusCyan),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _t('اختار الأداة حسب نوع الدليل اللي عندك', 'CHOOSE A MODULE FOR THE EVIDENCE YOU HAVE'),
+                    style: const TextStyle(color: C.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _t(
-                    'وحدات إضافية للفحص والتعلّم والإدارة',
-                    'Additional modules for analysis, training and system management',
-                  ),
-                  style: const TextStyle(
-                    color: C.textSecondary,
-                    fontSize: 10.5,
-                    height: 1.35,
-                  ),
-                ),
+                const Icon(Icons.arrow_downward_rounded, size: 16, color: C.textSecondary),
               ],
             ),
           ),
-          const StatusBadge(label: 'MODULES', color: C.statusCyan, dot: false),
         ],
       ),
     );
