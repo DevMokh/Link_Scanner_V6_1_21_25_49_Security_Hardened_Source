@@ -3,7 +3,6 @@ import 'package:cobra_shield/core/theme.dart';
 import 'package:cobra_shield/screens/history_screen.dart';
 import 'package:cobra_shield/screens/message_scan_screen.dart';
 import 'package:cobra_shield/services/history_store.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,12 +33,8 @@ HistoryItem _item(int id, String title, Verdict verdict) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() async {
-    print('HISTORY_DIAG setup: before mock prefs');
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    print('HISTORY_DIAG setup: before history clear');
-    await HistoryStore.instance.clear();
-    print('HISTORY_DIAG setup: after history clear');
+  setUp(() {
+    HistoryStore.instance.replaceItemsForTest(const <HistoryItem>[]);
   });
 
   testWidgets('message scan clearly states that message text stays local', (
@@ -74,27 +69,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    print('HISTORY_DIAG needs-review: before add partial');
-    await HistoryStore.instance.add(
+    HistoryStore.instance.replaceItemsForTest(<HistoryItem>[
       _item(1, 'partial.example', Verdict.partialScan),
-    );
-    print('HISTORY_DIAG needs-review: after add partial');
-    print('HISTORY_DIAG needs-review: before add failed');
-    await HistoryStore.instance.add(
       _item(2, 'failed.example', Verdict.analysisFailed),
-    );
-    print('HISTORY_DIAG needs-review: after add failed');
-    print('HISTORY_DIAG needs-review: before add clear');
-    await HistoryStore.instance.add(
       _item(3, 'clear.example', Verdict.noIndicators),
-    );
-    print('HISTORY_DIAG needs-review: after add clear');
+    ]);
 
-    print('HISTORY_DIAG needs-review: before pumpWidget');
     await tester.pumpWidget(_app(HistoryScreen(onTab: (_) {})));
-    print('HISTORY_DIAG needs-review: after pumpWidget');
     await tester.pump(const Duration(milliseconds: 300));
-    print('HISTORY_DIAG needs-review: after pump 300');
 
     final filter = find.text('يحتاج مراجعة');
     expect(filter, findsOneWidget);
@@ -121,11 +103,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final tabs = <int>[];
-    print('HISTORY_DIAG empty: before pumpWidget');
     await tester.pumpWidget(_app(HistoryScreen(onTab: tabs.add)));
-    print('HISTORY_DIAG empty: after pumpWidget');
     await tester.pump(const Duration(milliseconds: 300));
-    print('HISTORY_DIAG empty: after pump 300');
 
     // Exercise the real button callbacks without triggering implicit
     // ensureVisible scroll animations in the widget-test environment.
