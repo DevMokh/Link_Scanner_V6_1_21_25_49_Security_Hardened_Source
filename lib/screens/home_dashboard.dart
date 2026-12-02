@@ -103,20 +103,19 @@ class HomeDashboard extends StatelessWidget {
   Widget _topBar(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(18, top + 10, 18, 16),
+      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 14),
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: alpha(C.accentPrimary, 0.12),
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: alpha(C.accentPrimary, 0.35)),
-              boxShadow: glow(C.accentPrimary, opacity: 0.13, blur: 18),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: alpha(C.accentPrimary, 0.24), width: 0.8),
             ),
             child: const Center(
-              child: LinkScannerLogo(size: 31, glowing: false),
+              child: LinkScannerLogo(size: 29, glowing: false),
             ),
           ),
           const SizedBox(width: 12),
@@ -144,7 +143,7 @@ class HomeDashboard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: C.textSecondary,
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -267,8 +266,8 @@ class HomeDashboard extends StatelessWidget {
   ) {
     return Expanded(
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
-        radius: 17,
+        padding: const EdgeInsets.fromLTRB(11, 12, 11, 12),
+        radius: 16,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -322,62 +321,60 @@ class HomeDashboard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: GlassCard(
-          padding: const EdgeInsets.all(12),
-          radius: 17,
+          padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+          radius: 18,
           borderColor: featured
-              ? alpha(tint, 0.42)
-              : alpha(C.borderGlass, 0.72),
+              ? alpha(tint, 0.34)
+              : alpha(C.borderGlass, 0.82),
           glowColor: featured ? tint : null,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: alpha(tint, 0.13),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: alpha(tint, 0.27)),
-                ),
-                child: Icon(icon, color: tint, size: 20),
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: alpha(tint, 0.12),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(color: alpha(tint, 0.22), width: 0.8),
+                    ),
+                    child: Icon(icon, color: tint, size: 19),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    color: alpha(tint, 0.82),
+                    size: 15,
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: C.textPrimary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: C.textSecondary,
-                        fontSize: 9.2,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: C.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(width: 3),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: alpha(tint, 0.9),
-                size: 18,
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: C.textSecondary,
+                  fontSize: 9.5,
+                  height: 1.3,
+                ),
               ),
             ],
           ),
@@ -528,7 +525,7 @@ class HomeDashboard extends StatelessWidget {
           children: [
             _topBar(context),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -684,9 +681,9 @@ class HomeDashboard extends StatelessWidget {
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 9,
-                    crossAxisSpacing: 9,
-                    childAspectRatio: 1.62,
+                    mainAxisSpacing: 11,
+                    crossAxisSpacing: 11,
+                    childAspectRatio: 1.48,
                     children: [
                       _toolTile(
                         icon: Icons.link_rounded,
@@ -889,10 +886,9 @@ class _QuickScanOmniboxState extends State<QuickScanOmnibox> {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      padding: const EdgeInsets.all(12),
-      radius: 20,
-      borderColor: alpha(C.accentPrimary, 0.40),
-      glowColor: C.accentPrimary,
+      padding: const EdgeInsets.all(14),
+      radius: 22,
+      borderColor: alpha(C.accentPrimary, 0.30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1019,8 +1015,8 @@ class _QuickNode extends StatelessWidget {
         borderRadius: BorderRadius.circular(17),
         onTap: onTap,
         child: GlassCard(
-          padding: const EdgeInsets.fromLTRB(5, 12, 5, 11),
-          radius: 17,
+          padding: const EdgeInsets.fromLTRB(5, 13, 5, 12),
+          radius: 16,
           borderColor: alpha(tint, 0.32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1062,7 +1058,7 @@ class _HeaderAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: alpha(C.surfaceGlass, 0.85),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
