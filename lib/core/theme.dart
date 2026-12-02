@@ -202,10 +202,7 @@ ThemeData buildTheme() {
     visualDensity: VisualDensity.standard,
     fontFamily: 'Cairo',
     textTheme: textTheme,
-    iconTheme: const IconThemeData(
-      color: C.textSecondary,
-      size: 20,
-    ),
+    iconTheme: const IconThemeData(color: C.textSecondary, size: 20),
     appBarTheme: const AppBarTheme(
       backgroundColor: C.backgroundPrimary,
       foregroundColor: C.textPrimary,
@@ -276,10 +273,7 @@ ThemeData buildTheme() {
         fontFamily: 'Cairo',
         fontSize: 12.5,
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 15,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(UiRadius.control),
         borderSide: BorderSide(color: alpha(C.borderGlass, 0.85)),
@@ -399,12 +393,21 @@ ThemeData buildTheme() {
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith<Color>((states) =>
-          states.contains(WidgetState.selected) ? Colors.white : C.textSecondary),
-      trackColor: WidgetStateProperty.resolveWith<Color>((states) =>
-          states.contains(WidgetState.selected) ? C.accentPrimary : C.surfaceInset),
-      trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) =>
-          states.contains(WidgetState.selected) ? C.accentPrimary : C.borderGlass),
+      thumbColor: WidgetStateProperty.resolveWith<Color>(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.white
+            : C.textSecondary,
+      ),
+      trackColor: WidgetStateProperty.resolveWith<Color>(
+        (states) => states.contains(WidgetState.selected)
+            ? C.accentPrimary
+            : C.surfaceInset,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith<Color>(
+        (states) => states.contains(WidgetState.selected)
+            ? C.accentPrimary
+            : C.borderGlass,
+      ),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: C.accentPrimary,
