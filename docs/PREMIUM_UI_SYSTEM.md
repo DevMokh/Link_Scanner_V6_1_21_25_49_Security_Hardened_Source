@@ -21,12 +21,12 @@ A calm, precise security instrument built around an Arabic-first **Structured Be
 Color communicates state, not decoration. Risk colors must always follow actual scanner verdicts and must never create synthetic or sample results.
 
 ## Typography
-- Arabic UI family: Cairo, with the platform sans-serif fallback retained for devices where the Cairo font face is not installed.
+- Arabic UI family: Cairo Variable, bundled locally as `assets/fonts/Cairo-Variable.ttf` and registered in `pubspec.yaml` for weights 200–1000.
 - Monospace is reserved for technical values only: URLs, hostnames, IP addresses, hashes, ports and numeric risk values.
 - Body copy uses comfortable line-height; section labels and badges stay compact but legible.
 - Arabic is the default UI language and direction. Every URL-like value remains explicitly LTR.
 
-**Font asset note:** this repository currently has no Cairo TTF/OTF asset. The theme declares the Cairo family name, but a guaranteed Cairo appearance requires adding a licensed Cairo font asset to the project and declaring it in `pubspec.yaml`. Without that asset or a system-installed Cairo face, Flutter uses the platform fallback.
+**Bundled font:** `assets/fonts/Cairo-Variable.ttf` is included in the repository and registered under the `Cairo` family in `pubspec.yaml`. The matching `assets/fonts/OFL.txt` license is included alongside it. This makes Cairo available offline and consistent across supported devices, without relying on a system-installed font or network download. Source: Google Fonts Cairo, SIL Open Font License 1.1.
 
 ## Shared geometry and spatial scale
 The UI uses a four-point base spacing rhythm:
