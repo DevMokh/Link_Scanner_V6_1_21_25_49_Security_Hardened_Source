@@ -74,20 +74,20 @@ class IntelTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GlassCard(
-        padding: const EdgeInsets.all(12),
-        radius: 16,
-        borderColor: alpha(c, 0.30),
+        padding: const EdgeInsets.all(14),
+        radius: 18,
+        borderColor: alpha(c, 0.25),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
                 color: alpha(c, 0.10),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(_icon, color: c, size: 19),
+              child: Icon(_icon, color: c, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -102,7 +102,7 @@ class IntelTile extends StatelessWidget {
                           style: const TextStyle(
                             color: C.textPrimary,
                             fontWeight: FontWeight.w800,
-                            fontSize: 12.5,
+                            fontSize: 13,
                           ),
                         ),
                       ),
