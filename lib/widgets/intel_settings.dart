@@ -162,7 +162,11 @@ class _IntelSettingsPanelState extends State<IntelSettingsPanel> {
                   ),
                   subtitle: const Text(
                     'يشغّل JavaScript داخل Chromium على خادمك المعزول، وليس على الهاتف. لا يستورد Cookies أو جلسات، ولا يرسل نماذج؛ طلبات POST وما شابهها محظورة.',
-                    style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
+                    style: TextStyle(
+                      color: C.muted,
+                      fontSize: 12,
+                      height: 1.45,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
