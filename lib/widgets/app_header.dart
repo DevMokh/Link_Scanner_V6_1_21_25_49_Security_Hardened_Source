@@ -44,7 +44,12 @@ class AppHeader extends StatelessWidget {
       child: GlassCard(
         padding: const EdgeInsets.fromLTRB(15, 13, 14, 14),
         radius: UiRadius.panel,
-        borderColor: alpha(C.borderGlass, 0.82),
+        borderColor: alpha(C.accentPrimary, 0.22),
+      gradient: const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: <Color>[Color(0xFF17273A), Color(0xFF121E2D)],
+      ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -74,7 +79,7 @@ class AppHeader extends StatelessWidget {
                   ),
                 ),
                 const StatusBadge(
-                  label: 'V5',
+                  label: 'V6',
                   color: C.accentPrimary,
                   dot: false,
                 ),
