@@ -12,7 +12,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.borderColor,
-    this.radius = 20,
+    this.radius = UiRadius.panel,
     this.glowColor,
     this.blur = 0,
     this.margin,
@@ -90,7 +90,7 @@ class StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: alpha(color, 0.10),
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(UiRadius.badge),
         border: Border.all(color: alpha(color, 0.28), width: 0.8),
       ),
       child: Row(
@@ -288,7 +288,7 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) => GlassCard(
     padding: padding,
     borderColor: borderColor,
-    radius: 20,
+    radius: UiRadius.card,
     child: child,
   );
 }
@@ -334,7 +334,7 @@ class SectionTitle extends StatelessWidget {
 
 InputDecoration fieldDecoration({String? hint, Widget? suffix}) {
   OutlineInputBorder border(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(UiRadius.control),
     borderSide: BorderSide(color: c, width: 0.9),
   );
   return InputDecoration(
