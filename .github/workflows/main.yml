@@ -60,20 +60,37 @@ jobs:
           cache: true
           channel: stable
 
+      # Cairo variable font is pinned to an official Google Fonts commit and verified by Git blob SHA.
+      - name: Bundle licensed Cairo Arabic font
+        run: |
+          set -euo pipefail
+          mkdir -p assets/fonts
+          if [ ! -s assets/fonts/Cairo-Variable.ttf ]; then
+            curl -fsSL --retry 3 --retry-delay 2 \
+              "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" \
+              -o assets/fonts/Cairo-Variable.ttf
+          fi
+          actual="$(git hash-object assets/fonts/Cairo-Variable.ttf)"
+          expected="25641b1c828857698457bcd9f5a102616b4e8033"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Cairo font checksum mismatch: $actual"
+            exit 1
+          fi
+
       - name: Format and commit Dart files when needed
         env:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
           dart format lib test tool
-          if git diff --quiet -- lib test tool; then
-            echo "Dart files already formatted."
+          git add -- lib test tool assets/fonts pubspec.yaml
+          if git diff --cached --quiet; then
+            echo "Dart files and licensed font asset are already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- lib test tool
-          git commit -m "Apply Dart formatting to redesigned screens"
+          git commit -m "Apply Dart formatting and bundle Cairo font"
           git push origin "HEAD:refs/heads/$PR_BRANCH"
 
   verify:
