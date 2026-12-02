@@ -114,4 +114,15 @@ class HistoryStore extends ChangeNotifier {
     notifyListeners();
     await save;
   }
+
+  /// Replaces the in-memory snapshot in widget tests without invoking platform
+  /// storage channels. Production mutations must continue using add/remove/clear.
+  @visibleForTesting
+  void replaceItemsForTest(Iterable<HistoryItem> items) {
+    _mutationVersion++;
+    _items
+      ..clear()
+      ..addAll(items.take(maxItems));
+    notifyListeners();
+  }
 }
