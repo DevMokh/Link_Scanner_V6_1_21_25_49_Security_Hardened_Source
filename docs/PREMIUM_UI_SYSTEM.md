@@ -1,45 +1,70 @@
-# Link Scanner — Premium UI System
+# Link Scanner — Structured Analytical UI System
 
 ## Product direction
-A serious, human-designed security utility. The interface should feel like a precise inspection instrument, not a generic AI dashboard or a neon hacker terminal.
+A calm, precise security instrument built around an Arabic-first **Structured Bento / Analytical Grid System**. The UI prioritizes scan input, verdict, evidence and next actions. It avoids neon terminal styling, decorative telemetry, excessive glow and ambiguous decorative icons.
 
-## Visual tokens
-- Base: Midnight graphite `#080D16`
-- Raised surface: Deep slate `#111B2A`
-- Surface edge: Slate steel `#29384B`
-- Primary action: Restrained indigo `#7482FF`
-- Secondary accent: Muted cyan `#58C5D6`
-- Safe / no indicators: Emerald `#36B98A`
-- Caution / incomplete: Amber `#E5A94B`
-- Confirmed threat: Muted crimson `#E56B72`
-- Primary text: Soft white `#F8FAFC`
-- Secondary text: Cool grey `#9BAABD`
+## Color tokens
+- Main background: Midnight ink `#0A111B`
+- Secondary background: Deep slate `#111C2A`
+- Card surface: Slate `#142131`
+- Raised surface: `#19283A`
+- Input / inset surface: `#0E1824`
+- Fine border: `#26384B`
+- Primary action: Indigo `#8290FF`
+- Information: Muted cyan `#66C4D2`
+- Clear / positive: Emerald `#45B991`
+- Caution / incomplete: Amber `#E0B36B`
+- Confirmed threat: Muted crimson `#E47B82`
+- Primary text: Soft white `#F3F6FA`
+- Secondary text: Cool grey `#A5B2C1`
 
-## Component rules
-1. Prefer solid surfaces and clear borders. Blur is opt-in for the few components that need depth; never use blur as the default card treatment.
-2. Reserve color for meaning: indigo for primary actions, cyan for information, emerald/amber/crimson for actual verdict states.
-3. Keep cards compact and content-led. Avoid decorative gradients, glowing borders, terminal labels, fake telemetry, and empty hero panels.
-4. Use one consistent radius scale: 12 for nested findings, 16 for controls, 20–24 for primary panels.
-5. Use monospace only for technical values: URLs, hostnames, IPs, hashes, and numeric risk values.
-6. Arabic is the default reading direction. Always isolate URL-like values with LTR directionality.
-7. Keep touch targets comfortable and support small Android screens without clipped text or horizontal overflow.
+Color communicates state, not decoration. Risk colors must always follow actual scanner verdicts and must never create synthetic or sample results.
 
-## Information architecture
-- Home: identity, quick URL inspection, QR/image/message/batch shortcuts, real on-device history summary, recent scans, security tip.
-- URL inspection: input first; local result; clear verdict; evidence and findings; domain/redirect details; optional online checks behind explicit consent.
-- Message inspection: local text analysis, extracted links, clear privacy notice.
-- QR: show decoded destination before any external navigation; never auto-open.
-- Image/OCR: keep extraction editable; never upload image or extracted message text.
-- Batch: show per-item verdict and partial failures without hiding them.
-- History: local-only records, filters, export, clear confirmation.
-- Settings: language, clipboard opt-in, optional intelligence sources, privacy disclosure.
+## Typography
+- Arabic UI family: Cairo, with the platform sans-serif fallback retained for devices where the Cairo font face is not installed.
+- Monospace is reserved for technical values only: URLs, hostnames, IP addresses, hashes, ports and numeric risk values.
+- Body copy uses comfortable line-height; section labels and badges stay compact but legible.
+- Arabic is the default UI language and direction. Every URL-like value remains explicitly LTR.
 
-## Verdict language and trust
-- "لا مؤشرات واضحة" means no indicators were found in the performed checks; it is not a guarantee of safety.
+**Font asset note:** this repository currently has no Cairo TTF/OTF asset. The theme declares the Cairo family name, but a guaranteed Cairo appearance requires adding a licensed Cairo font asset to the project and declaring it in `pubspec.yaml`. Without that asset or a system-installed Cairo face, Flutter uses the platform fallback.
+
+## Shared geometry and spatial scale
+The UI uses a four-point base spacing rhythm:
+- Spacing: 4 / 6 / 8 / 12 / 16 / 20 / 24 / 28
+- Micro details: radius 8
+- Badges: radius 10
+- Inputs and compact controls: radius 12
+- Bento tiles: radius 16
+- Standard cards: radius 18
+- Primary panels: radius 21
+- Hero surfaces: radius 24
+
+Use subtle 0.7–0.9 px borders, solid layered surfaces and restrained shadows. Blur is opt-in and never the default treatment. Primary content padding is 16–18 px, with 24–28 px between major sections.
+
+## Iconography system
+Use rounded Material icons with consistent semantic meaning and restrained sizing:
+- Small inline / status: 16 px
+- Standard action / navigation: 20 px
+- Major section / feature: 24 px
+- Hero / scan focus: 28 px
+
+Keep one icon size per component role. Use shield / check for positive state, warning / error for risk, link / radar for URL inspection, message for text inspection, QR for code capture, history for local records, and grid / settings for utilities. Do not use icons as a substitute for an explicit verdict label.
+
+## Layout and component rules
+1. Dashboard: identity and quick scan first, then compact shortcuts, scan-history metrics, a two-column inspection Bento grid, training cards, recent scans and the security tip.
+2. Scan screens: a single clear input panel with a distinct action hierarchy; keep technical input direction LTR and descriptive copy RTL.
+3. Verdict: place the real verdict and score before evidence; distinguish no indicators, suspicious, confirmed threat, partial, insufficient, invalid and failed states.
+4. Evidence: each finding is a compact row with one semantic severity marker, concise title and readable detail.
+5. History: use consistent filters, search, status pills and local-history summaries without presenting empty or incomplete data as safe results.
+6. Navigation: keep the five existing tab destinations and all existing drawer routes intact; use one compact, stable control rail.
+7. All controls preserve their existing callbacks, enablement conditions and accessibility labels.
+
+## Product trust and privacy
+- “لا مؤشرات واضحة” means no indicators were found in the checks actually performed; it is not a guarantee of safety.
 - Missing feed matches and unavailable external sources are not positive safety evidence.
-- Distinguish confirmed threat, suspicious, no indicators, insufficient, partial scan, invalid input, and analysis failure.
-- Do not present a numeric score when the analysis has no valid score.
-- Clearly identify illustrative/sample content as "بيانات توضيحية".
+- QR destinations are shown for inspection before navigation; never auto-open a decoded destination.
+- Message content, images and OCR text remain local.
+- Do not add analytics, accounts, paid APIs, third-party SDKs or backend integrations as part of visual work.
 
-## Privacy and integration constraints
-This is a UI-only redesign. Preserve all existing Flutter scanner services, models, storage, Firebase lookup rules, network protections, user consent flows, and app navigation semantics. Do not add backend services, analytics, user accounts, paid APIs, or third-party SDKs as part of visual work. Message contents, images, and OCR text remain local.
+## Strict implementation boundary
+A visual-system change must not modify scanner algorithms, function signatures, parameters, models, state semantics, URL normalization, network policy, Firestore rules, storage formats or background services. Preserve all existing navigation callbacks and feature behavior.
