@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'models.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Link Scanner V5 — Cyber-Glass & Precision Intelligence design system.
 /// All legacy aliases stay available so existing screens and services remain compatible.
@@ -8,19 +9,19 @@ class C {
   C._();
 
   // Analytical dark palette: quiet surfaces, one clear accent, semantic verdict colors.
-  static const Color backgroundPrimary = Color(0xFF0A111B);
-  static const Color backgroundSecondary = Color(0xFF111C2A);
-  static const Color surfaceGlass = Color(0xFF142131);
-  static const Color surfaceRaised = Color(0xFF19283A);
-  static const Color surfaceInset = Color(0xFF0E1824);
-  static const Color borderGlass = Color(0xFF26384B);
-  static const Color accentPrimary = Color(0xFF8290FF);
-  static const Color statusCyan = Color(0xFF66C4D2);
-  static const Color statusSafe = Color(0xFF45B991);
-  static const Color statusWarning = Color(0xFFE0B36B);
-  static const Color statusDanger = Color(0xFFE47B82);
-  static const Color textPrimary = Color(0xFFF3F6FA);
-  static const Color textSecondary = Color(0xFFA5B2C1);
+  static const Color backgroundPrimary = Color(0xFF080C14);
+  static const Color backgroundSecondary = Color(0xFF111827);
+  static const Color surfaceGlass = Color(0xFF111827);
+  static const Color surfaceRaised = Color(0xFF192234);
+  static const Color surfaceInset = Color(0xFF080C14);
+  static const Color borderGlass = Color(0xFF1E293B);
+  static const Color accentPrimary = Color(0xFF00E5C3);
+  static const Color statusCyan = Color(0xFF00E5C3);
+  static const Color statusSafe = Color(0xFF10E5A5);
+  static const Color statusWarning = Color(0xFFFBBF24);
+  static const Color statusDanger = Color(0xFFFF4D6D);
+  static const Color textPrimary = Color(0xFFF8FAFC);
+  static const Color textSecondary = Color(0xFF94A3B8);
 
   // Backwards-compatible aliases used throughout the existing application.
   static const Color bg = backgroundPrimary;
@@ -58,10 +59,10 @@ class UiRadius {
 
   static const double micro = 8;
   static const double badge = 10;
-  static const double control = 12;
-  static const double tile = 16;
-  static const double card = 18;
-  static const double panel = 21;
+  static const double control = 16;
+  static const double tile = 20;
+  static const double card = 20;
+  static const double panel = 20;
   static const double hero = 24;
 }
 
@@ -440,6 +441,92 @@ ThemeData buildTheme() {
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),
+      ),
+    ),
+  );
+}
+
+
+/// Persists the user's preferred appearance. Dark mode remains the default.
+class UiThemeController extends ChangeNotifier {
+  UiThemeController._();
+
+  static final UiThemeController instance = UiThemeController._();
+  static const String _key = 'ui_dark_mode';
+  bool _isDark = true;
+
+  bool get isDark => _isDark;
+
+  Future<void> load() async {
+    final preferences = await SharedPreferences.getInstance();
+    _isDark = preferences.getBool(_key) ?? true;
+  }
+
+  Future<void> setDarkMode(bool enabled) async {
+    if (_isDark == enabled) return;
+    _isDark = enabled;
+    notifyListeners();
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_key, enabled);
+  }
+
+  Future<void> toggle() => setDarkMode(!_isDark);
+}
+
+/// Clean light surfaces use a darker teal CTA for contrast and accessibility.
+ThemeData buildLightTheme() {
+  const background = Color(0xFFF6F8FC);
+  const surface = Color(0xFFFFFFFF);
+  const border = Color(0xFFE2E8F0);
+  const primary = Color(0xFF0D9488);
+  const text = Color(0xFF0F172A);
+  const muted = Color(0xFF475569);
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    fontFamily: 'Cairo',
+    scaffoldBackgroundColor: background,
+    canvasColor: background,
+    cardColor: surface,
+    dividerColor: border,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: primary,
+      brightness: Brightness.light,
+    ).copyWith(
+      primary: primary,
+      onPrimary: Colors.white,
+      secondary: const Color(0xFF818CF8),
+      surface: surface,
+      onSurface: text,
+      error: const Color(0xFFFF4D6D),
+    ),
+    textTheme: buildTheme().textTheme.apply(
+      bodyColor: text,
+      displayColor: text,
+    ),
+    iconTheme: const IconThemeData(color: muted),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: background,
+      foregroundColor: text,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: surface,
+      hintStyle: const TextStyle(color: muted),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: primary, width: 1.5),
       ),
     ),
   );
