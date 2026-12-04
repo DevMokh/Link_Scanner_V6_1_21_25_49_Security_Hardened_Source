@@ -26,8 +26,10 @@ def test_kotlin_gradle_patch_is_applied_and_idempotent(tmp_path):
 
 android {
     namespace = "com.example.app"
+    compileSdk = flutter.compileSdkVersion
     defaultConfig {
         minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
     }
     buildTypes {
         release {
@@ -38,6 +40,8 @@ android {
 '''
     patched = _run_patch(tmp_path, "build.gradle.kts", source)
     assert "minSdk = 24" in patched
+    assert "compileSdk = 36" in patched
+    assert "targetSdk = 36" in patched
     assert "val cobraKeystoreProperties" in patched
     assert 'signingConfigs.getByName("release")' in patched
     assert "tesseract4android" in patched
@@ -63,8 +67,10 @@ def test_groovy_gradle_patch_uses_groovy_syntax_and_is_idempotent(tmp_path):
 
 android {
     namespace 'com.example.app'
+    compileSdkVersion flutter.compileSdkVersion
     defaultConfig {
         minSdkVersion flutter.minSdkVersion
+        targetSdkVersion flutter.targetSdkVersion
     }
     buildTypes {
         release {
@@ -75,6 +81,8 @@ android {
 '''
     patched = _run_patch(tmp_path, "build.gradle", source)
     assert "minSdkVersion 24" in patched
+    assert "compileSdkVersion 36" in patched
+    assert "targetSdkVersion 36" in patched
     assert "def cobraKeystoreProperties" in patched
     assert "val cobraKeystoreProperties" not in patched
     assert "storeFile = file(cobraKeystoreProperties['storeFile'])" in patched
