@@ -15,21 +15,15 @@ import 'services/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Restore the saved appearance before the first frame.
-  await UiThemeController.instance.load();
-  final isDark = UiThemeController.instance.isDark;
   SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle(
+    const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
       systemNavigationBarColor: C.surface,
-      systemNavigationBarIconBrightness:
-          isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-
-  // Existing local stores and Firebase bootstrap remain unchanged.
+  // تحميل الإعدادات والسجل فقط؛ لا توجد قاعدة تهديدات محلية في هذا الإصدار.
   await Future.wait<void>(<Future<void>>[
     HistoryStore.instance.load(),
     SettingsStore.instance.load(),
@@ -37,8 +31,7 @@ Future<void> main() async {
     FirebaseBootstrap.initialize(),
   ]);
   runApp(const LinkScannerApp());
-
-  // Remove legacy cached files after the first frame without blocking startup.
+  // إزالة ملفات القاعدة القديمة بعد ظهور الواجهة، دون تعطيل بدء التشغيل.
   unawaited(
     LegacyDataCleanup.removeOpenPhishCache(
       supportDirectoryProvider: getApplicationSupportDirectory,
