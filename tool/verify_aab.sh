@@ -56,11 +56,11 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "### Google Play Android App Bundle"
     echo ""
-    echo "- file: `$(basename "$aab")` ($size bytes)"
-    echo "- package: `$want_package`"
+    echo "- file: $(basename "$aab") ($size bytes)"
+    echo "- package: $want_package"
     echo "- version: $want_name+$want_code"
     echo "- target SDK: $want_target_sdk"
-    echo "- SHA-256: `$sha`"
+    echo "- SHA-256: $sha"
   } >> "$GITHUB_STEP_SUMMARY"
 fi
 echo "verify_aab: ALL CHECKS PASSED"
