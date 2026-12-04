@@ -36,7 +36,7 @@ class C {
   static const Color red = statusDanger;
   static const Color text = textPrimary;
   static const Color muted = textSecondary;
-  static const Color onAccent = Color(0xFFFFFFFF);
+  static const Color onAccent = Color(0xFF080C14);
 }
 
 /// Shared geometry and spacing scale for the analytical Bento layout.
