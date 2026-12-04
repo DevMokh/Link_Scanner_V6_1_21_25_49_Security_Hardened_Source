@@ -62,6 +62,11 @@ got_pkg=$(printf '%s\n' "$pkg_line" | sed -n "s/^package: name='\([^']*\)'.*/\1/
 [ "$got_code" = "$want_code" ] || fail "versionCode mismatch: APK=$got_code pubspec=$want_code"
 ok "package $got_pkg version $got_name+$got_code"
 
+target_sdk=$(printf '%s\n' "$badging" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p")
+[ -n "$target_sdk" ] || fail "targetSdkVersion is missing from the APK manifest"
+[ "$target_sdk" -ge 36 ] || fail "Google Play requires targetSdkVersion 36 or higher (APK=$target_sdk)"
+ok "targetSdkVersion $target_sdk (Google Play API 36 minimum)"
+
 if [ "$mode" = release ]; then
   if grep -q '^application-debuggable' <<< "$badging"; then
     fail "release APK is marked debuggable"

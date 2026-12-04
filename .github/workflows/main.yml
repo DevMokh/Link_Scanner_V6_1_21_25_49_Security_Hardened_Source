@@ -22,6 +22,14 @@ on:
         options:
           - debug
           - release
+      release_artifact:
+        description: 'صيغة إصدار Google Play: appbundle (الموصى بها) أو apk'
+        required: true
+        type: choice
+        default: appbundle
+        options:
+          - appbundle
+          - apk
 
 permissions:
   contents: read
@@ -145,6 +153,7 @@ jobs:
           python android_overlay/test_patch_build_gradle.py
           python -m pytest -q sandbox_service/tests
           bash -n tool/verify_apk.sh
+          bash -n tool/verify_aab.sh
           bash -n sandbox_service/deploy/block-private-egress.sh
           bash -n sandbox_service/deploy/fetch-seccomp-profile.sh
 
@@ -307,6 +316,7 @@ jobs:
     env:
       KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
       BUILD_TYPE: ${{ github.event.inputs.build_type || 'debug' }}
+      RELEASE_ARTIFACT: ${{ github.event.inputs.release_artifact || 'appbundle' }}
     steps:
       # في PR نستخدم أحدث فرع الرأس بعد job التنسيق، وعلى push نستخدم commit الحدث.
       - name: Checkout
@@ -496,12 +506,16 @@ jobs:
         run: flutter build apk --debug --target-platform android-arm,android-arm64
 
       - name: Build release APK (signed)
-        if: ${{ env.BUILD_TYPE == 'release' }}
+        if: ${{ env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'apk' }}
         run: flutter build apk --release --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build/symbols
 
-      # لا نعتبر البناء ناجحًا قبل ما نتأكد إن الملف موجود وسليم وبإصدار pubspec وتوقيعه صحيح.
+      - name: Build release Android App Bundle (signed)
+        if: ${{ env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'appbundle' }}
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+
+      # لا نعتبر البناء ناجحًا قبل التحقق من صيغة الملف والإصدار والصلاحيات والتوقيع.
       - name: Verify APK (exists, valid, version, permissions, signature)
-        id: verifyapk
+        if: ${{ env.BUILD_TYPE == 'debug' || (env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'apk') }}
         run: |
           chmod +x tool/verify_apk.sh
           tool/verify_apk.sh \
@@ -510,15 +524,46 @@ jobs:
             "${{ steps.ver.outputs.code }}" \
             "${BUILD_TYPE}"
 
-      # لا يُرفع APK إلا بعد نجاح التحقق من البوابة ومن الملف نفسه.
+      - name: Download and verify pinned Bundletool
+        if: ${{ env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'appbundle' }}
+        run: |
+          set -euo pipefail
+          TOOL="$RUNNER_TEMP/bundletool-all-1.18.3.jar"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar" \
+            -o "$TOOL"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $TOOL" | sha256sum -c -
+
+      - name: Verify signed Android App Bundle for Google Play
+        if: ${{ env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'appbundle' }}
+        run: |
+          chmod +x tool/verify_aab.sh
+          tool/verify_aab.sh \
+            build/app/outputs/bundle/release/app-release.aab \
+            "${{ steps.ver.outputs.name }}" \
+            "${{ steps.ver.outputs.code }}" \
+            com.company.linkscannerv8 \
+            36 \
+            "$RUNNER_TEMP/bundletool-all-1.18.3.jar"
+
+      # ارفع APK فقط في وضع debug أو عند اختيار release APK.
       - name: Upload APK
-        if: ${{ success() }}
+        if: ${{ success() && (env.BUILD_TYPE == 'debug' || (env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'apk')) }}
         uses: actions/upload-artifact@v7
         with:
           name: app-${{ env.BUILD_TYPE }}
           path: build/app/outputs/flutter-apk/app-${{ env.BUILD_TYPE }}.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+
+      - name: Upload signed Android App Bundle
+        if: ${{ success() && env.BUILD_TYPE == 'release' && env.RELEASE_ARTIFACT == 'appbundle' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
 
       # رموز إلغاء التشويش (للـ release بس): بدونها مش هتقدر تقرأ stack traces لاحقًا.
       - name: Upload obfuscation symbols (release only)

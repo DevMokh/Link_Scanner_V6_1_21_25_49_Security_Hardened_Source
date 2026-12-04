@@ -22,6 +22,7 @@ android {
     defaultConfig {
         applicationId = "com.example.app"
         minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
     }
     buildTypes {
         release {
@@ -46,6 +47,7 @@ android {
     defaultConfig {
         applicationId 'com.example.app'
         minSdkVersion flutter.minSdkVersion
+        targetSdkVersion flutter.targetSdkVersion
     }
     buildTypes {
         release {
@@ -75,6 +77,8 @@ class GradlePatchTests(unittest.TestCase):
         self.assertLess(source.index("import java.io.FileInputStream"), plugins_at)
         self.assertEqual(source.count("val cobraKeystoreProperties = Properties()") if kts else source.count("def cobraKeystoreProperties = new Properties()"), 1)
         self.assertIn("minSdk = 24" if kts else "minSdkVersion 24", source)
+        self.assertIn("compileSdk = 36" if kts else "compileSdkVersion 36", source)
+        self.assertIn("targetSdk = 36" if kts else "targetSdkVersion 36", source)
         self.assertIn("proguard-rules.pro", source)
         self.assertEqual(source.count("tesseract4android:tesseract4android:4.9.0"), 1)
         self.assertIn("https://jitpack.io", source)

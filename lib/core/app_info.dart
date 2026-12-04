@@ -1,8 +1,8 @@
 /// اسم التطبيق الظاهر للمستخدم: "كاشف الروابط | Link Scanner".
 ///
-/// (المعرّفات الداخلية ما اتغيّرتش عمدًا عشان بيانات المستخدمين الحاليين ما تضيعش:
-/// اسم الحزمة `com.cobrashield.cobra_shield`، واسم المشروع في pubspec `cobra_shield`،
-/// ومفاتيح SharedPreferences `cobra.*`.)
+/// معرف Android الذي تستخدمه بنايات CI المتحققة هو `com.company.linkscannerv8`.
+/// اسم المشروع الداخلي في pubspec هو `cobra_shield`، ومفاتيح SharedPreferences هي `cobra.*`.
+/// حافظ على معرف Android نفسه بعد أول نشر على Google Play حتى تظل التحديثات متوافقة.
 const String kAppNameAr = 'كاشف الروابط';
 const String kAppNameEn = 'Link Scanner';
 const String kAppName = '$kAppNameAr | $kAppNameEn';
