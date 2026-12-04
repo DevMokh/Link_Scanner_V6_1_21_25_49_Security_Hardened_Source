@@ -10,22 +10,17 @@ class LinkScannerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: UiThemeController.instance,
-      builder: (context, _) {
-        final isDark = UiThemeController.instance.isDark;
-        return MaterialApp(
-          title: kAppName,
-          debugShowCheckedModeBanner: false,
-          theme: buildLightTheme(),
-          darkTheme: buildTheme(),
-          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-          locale: const Locale('ar'),
-          supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: const HomeShell(),
-        );
-      },
+    final theme = buildTheme();
+    return MaterialApp(
+      title: kAppName,
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      darkTheme: theme,
+      themeMode: ThemeMode.dark,
+      locale: const Locale('ar'),
+      supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: const HomeShell(),
     );
   }
 }
