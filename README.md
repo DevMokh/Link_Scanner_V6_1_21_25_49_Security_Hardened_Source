@@ -74,7 +74,7 @@ The free-only advanced reputation path now uses RDAP and the PhishTank URL looku
 
 
 
-> (اسم المشروع الداخلي لسه `cobra_shield` وبكج أندرويد `com.cobrashield.cobra_shield` عمدًا، عشان بيانات المستخدمين الحاليين وملفات البناء ما تتأثرش. اللي اتغيّر هو الاسم والهوية اللي بيشوفها المستخدم.)
+> اسم مشروع Flutter الداخلي في `pubspec.yaml` هو `cobra_shield`، ومفاتيح التخزين المحلية تبدأ بـ `cobra.*`. معرف Android الذي استخدمته البنايات المتحققة منذ 1 ديسمبر 2026 هو `com.company.linkscannerv8`. هذا هو معرف الحزمة الذي يجب الحفاظ عليه بعد أول نشر على Google Play.
 
 تطبيق Flutter (أندرويد) بواجهة عربية داكنة (Material 3) لفحص الروابط والرسائل ورموز QR وصور
 الرسائل بحثًا عن علامات الاحتيال والتصيّد. التحليل الأساسي بيتم على الجهاز.
