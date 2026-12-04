@@ -209,13 +209,17 @@ void main() {
 
   group('الثيم', () {
     test(
-      'الألوان: Cyber-Glass داكن، وIndigo هو اللون الأساسي مع ألوان حالة مستقلة',
+      'الألوان: Cyber-Glass داكن، وElectric Mint هو اللون الأساسي مع ألوان حالة مستقلة',
       () {
         expect(C.bg.computeLuminance(), lessThan(0.01));
-        expect(C.accent, const Color(0xFF8290FF));
-        expect(C.accent.b, greaterThan(C.accent.g));
-        expect(C.surface2, const Color(0xFF111C2A));
-        expect(C.statusCyan, const Color(0xFF66C4D2));
+        expect(C.accent, const Color(0xFF00E5C3));
+        expect(C.accent.g, greaterThan(C.accent.b));
+        expect(
+          C.onAccent.computeLuminance(),
+          lessThan(C.accent.computeLuminance()),
+        );
+        expect(C.surface2, const Color(0xFF111827));
+        expect(C.statusCyan, const Color(0xFF00E5C3));
         expect(C.green.g, greaterThan(C.green.r));
         expect(C.green.g, greaterThan(C.green.b));
         expect(C.red.r, greaterThan(C.red.g));
@@ -224,8 +228,8 @@ void main() {
         final t = buildTheme();
         expect(t.scaffoldBackgroundColor, C.bg);
         expect(t.colorScheme.primary, C.accent);
-        expect(C.text, const Color(0xFFF3F6FA));
-        expect(C.muted, const Color(0xFFA5B2C1));
+        expect(C.text, const Color(0xFFF8FAFC));
+        expect(C.muted, const Color(0xFF94A3B8));
       },
     );
   });

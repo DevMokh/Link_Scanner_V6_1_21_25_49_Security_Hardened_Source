@@ -8,19 +8,19 @@ class C {
   C._();
 
   // Analytical dark palette: quiet surfaces, one clear accent, semantic verdict colors.
-  static const Color backgroundPrimary = Color(0xFF0A111B);
-  static const Color backgroundSecondary = Color(0xFF111C2A);
-  static const Color surfaceGlass = Color(0xFF142131);
-  static const Color surfaceRaised = Color(0xFF19283A);
-  static const Color surfaceInset = Color(0xFF0E1824);
-  static const Color borderGlass = Color(0xFF26384B);
-  static const Color accentPrimary = Color(0xFF8290FF);
-  static const Color statusCyan = Color(0xFF66C4D2);
-  static const Color statusSafe = Color(0xFF45B991);
-  static const Color statusWarning = Color(0xFFE0B36B);
-  static const Color statusDanger = Color(0xFFE47B82);
-  static const Color textPrimary = Color(0xFFF3F6FA);
-  static const Color textSecondary = Color(0xFFA5B2C1);
+  static const Color backgroundPrimary = Color(0xFF080C14);
+  static const Color backgroundSecondary = Color(0xFF111827);
+  static const Color surfaceGlass = Color(0xFF111827);
+  static const Color surfaceRaised = Color(0xFF192234);
+  static const Color surfaceInset = Color(0xFF080C14);
+  static const Color borderGlass = Color(0xFF1E293B);
+  static const Color accentPrimary = Color(0xFF00E5C3);
+  static const Color statusCyan = Color(0xFF00E5C3);
+  static const Color statusSafe = Color(0xFF10E5A5);
+  static const Color statusWarning = Color(0xFFFBBF24);
+  static const Color statusDanger = Color(0xFFFF4D6D);
+  static const Color textPrimary = Color(0xFFF8FAFC);
+  static const Color textSecondary = Color(0xFF94A3B8);
 
   // Backwards-compatible aliases used throughout the existing application.
   static const Color bg = backgroundPrimary;
@@ -36,7 +36,7 @@ class C {
   static const Color red = statusDanger;
   static const Color text = textPrimary;
   static const Color muted = textSecondary;
-  static const Color onAccent = Color(0xFFFFFFFF);
+  static const Color onAccent = Color(0xFF080C14);
 }
 
 /// Shared geometry and spacing scale for the analytical Bento layout.
