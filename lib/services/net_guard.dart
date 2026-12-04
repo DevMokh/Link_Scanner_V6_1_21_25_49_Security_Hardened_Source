@@ -49,6 +49,7 @@ class NetGuard {
     r'^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$',
   );
   static final RegExp _badHostChars = RegExp(r'[\s\x00-\x1f\\%@/?#\[\]]');
+  static final RegExp _unicodeDotSeparators = RegExp(r'[\u3002\uFF0E\uFF61]');
 
   /// سبب الرفض (بالعربي) لو الرابط مش آمن نتصل بيه، وإلا null.
   /// ده فحص على شكل الرابط فقط؛ فحص عنوان الـ IP الفعلي بيتم وقت الاتصال.
@@ -76,6 +77,12 @@ class NetGuard {
   /// فحص اسم المضيف نفسه (قبل أي DNS).
   static String? hostBlockReason(String rawHost) {
     var host = rawHost.trim().toLowerCase();
+    // Reject IDNA dot-mapping lookalikes at the network boundary. The normalizer
+    // may preserve or classify them for local analysis, but NetGuard must not
+    // let a second parser reinterpret the authority differently.
+    if (_unicodeDotSeparators.hasMatch(host)) {
+      return 'اسم الموقع يحتوي فاصل نقطة Unicode ملتبسًا.';
+    }
     while (host.endsWith('.')) {
       host = host.substring(0, host.length - 1);
     }
@@ -176,8 +183,9 @@ class NetGuard {
     if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xF0) == 0x00)
       return true; // 3fff::/20 documentation
     if (b[0] == 0x20 && b[1] == 0x02) {
-      // 6to4: IPv4 مُضمَّن في البايتات 2..5؛ لا نسمح بتمرير عنوان داخلي عبر النفق.
-      return _blockedV4(b[2], b[3], b[4], b[5]);
+      // 6to4 is deprecated and the Chromium backend blocks the entire prefix.
+      // Keep the Android and sandbox egress policies identical.
+      return true;
     }
     if (b[0] == 0x01 && zeros(1, 8)) return true; // 100::/64 discard-only
     // بعد معالجة صيغ IPv4 الانتقالية أعلاه، اسمح فقط بالـ Global Unicast 2000::/3.

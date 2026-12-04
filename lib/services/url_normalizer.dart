@@ -867,8 +867,11 @@ class UrlNormalizer {
           ? embeddedV4Kind(words[6], words[7])
           : 'reserved';
     } else if (first == 0x2002) {
-      // 2002::/16 — 6to4 embeds the IPv4 address in words 1 and 2.
-      kind = embeddedV4Kind(words[1], words[2]);
+      // 2002::/16 — deprecated 6to4 transition prefix. Keep the embedded
+      // IPv4 classification for private/loopback diagnostics, but never call
+      // the whole prefix public: NetGuard and the sandbox deny all 6to4 traffic.
+      final embedded = embeddedV4Kind(words[1], words[2]);
+      kind = embedded == 'public' ? 'reserved' : embedded;
     } else if (first == 0x2001 && words[1] < 0x0200) {
       // 2001::/23 — IETF protocol assignments (Teredo, benchmarking, ORCHID, ...).
       kind = 'reserved';
