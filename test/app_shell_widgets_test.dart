@@ -214,7 +214,10 @@ void main() {
         expect(C.bg.computeLuminance(), lessThan(0.01));
         expect(C.accent, const Color(0xFF00E5C3));
         expect(C.accent.g, greaterThan(C.accent.b));
-        expect(C.onAccent.computeLuminance(), lessThan(C.accent.computeLuminance()));
+        expect(
+          C.onAccent.computeLuminance(),
+          lessThan(C.accent.computeLuminance()),
+        );
         expect(C.surface2, const Color(0xFF111827));
         expect(C.statusCyan, const Color(0xFF00E5C3));
         expect(C.green.g, greaterThan(C.green.r));
