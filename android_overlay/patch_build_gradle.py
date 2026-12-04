@@ -54,6 +54,30 @@ def main() -> int:
         else:
             print("WARNING: minSdkVersion line not found, skipping minSdk patch", file=sys.stderr)
 
+    # 1b) Google Play requires Android 16 / API 36 for new mobile apps.
+    # Pin compileSdk and targetSdk instead of inheriting Flutter defaults.
+    sdk_rules = [
+        ("compileSdk", [
+            r"(?m)^([ \\t]*compileSdk[ \\t]*=[ \\t]*)(?:flutter\\.compileSdkVersion|[0-9]+)[ \\t]*$",
+            r"(?m)^([ \\t]*compileSdkVersion[ \\t]+)(?:flutter\\.compileSdkVersion|[0-9]+)[ \\t]*$",
+        ]),
+        ("targetSdk", [
+            r"(?m)^([ \\t]*targetSdk[ \\t]*=[ \\t]*)(?:flutter\\.targetSdkVersion|[0-9]+)[ \\t]*$",
+            r"(?m)^([ \\t]*targetSdkVersion[ \\t]+)(?:flutter\\.targetSdkVersion|[0-9]+)[ \\t]*$",
+        ]),
+    ]
+    for setting, patterns in sdk_rules:
+        found = False
+        for pattern in patterns:
+            src, count = re.subn(pattern, lambda match: match.group(1) + "36", src, count=1)
+            if count:
+                found = True
+                print(f"{setting}: pinned to Android API 36")
+                break
+        if not found:
+            print(f"ERROR: {setting} declaration not found; refusing a non-compliant Play build", file=sys.stderr)
+            return 1
+
     # 2) Properties loader (مرة واحدة فقط أعلى الملف) ------------------
     if MARKER not in src:
         if is_kts:
