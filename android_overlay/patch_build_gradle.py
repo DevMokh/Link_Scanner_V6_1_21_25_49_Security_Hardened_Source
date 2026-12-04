@@ -58,12 +58,12 @@ def main() -> int:
     # Pin compileSdk and targetSdk instead of inheriting Flutter defaults.
     sdk_rules = [
         ("compileSdk", [
-            r"(?m)^([ \\t]*compileSdk[ \\t]*=[ \\t]*)(?:flutter\\.compileSdkVersion|[0-9]+)[ \\t]*$",
-            r"(?m)^([ \\t]*compileSdkVersion[ \\t]+)(?:flutter\\.compileSdkVersion|[0-9]+)[ \\t]*$",
+            r"(?m)^([ \t]*compileSdk[ \t]*=[ \t]*)(?:flutter\.compileSdkVersion|[0-9]+)[ \t]*$",
+            r"(?m)^([ \t]*compileSdkVersion[ \t]+)(?:flutter\.compileSdkVersion|[0-9]+)[ \t]*$",
         ]),
         ("targetSdk", [
-            r"(?m)^([ \\t]*targetSdk[ \\t]*=[ \\t]*)(?:flutter\\.targetSdkVersion|[0-9]+)[ \\t]*$",
-            r"(?m)^([ \\t]*targetSdkVersion[ \\t]+)(?:flutter\\.targetSdkVersion|[0-9]+)[ \\t]*$",
+            r"(?m)^([ \t]*targetSdk[ \t]*=[ \t]*)(?:flutter\.targetSdkVersion|[0-9]+)[ \t]*$",
+            r"(?m)^([ \t]*targetSdkVersion[ \t]+)(?:flutter\.targetSdkVersion|[0-9]+)[ \t]*$",
         ]),
     ]
     for setting, patterns in sdk_rules:
