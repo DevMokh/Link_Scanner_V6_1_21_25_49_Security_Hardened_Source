@@ -209,6 +209,31 @@ class AdvancedScanner {
       r.failure == ExpandFailure.tooManyHops ||
       r.failure == ExpandFailure.badRedirect;
 
+  /// Analyze a redirect destination locally even when its network probe failed.
+  /// A dead, expired, or TLS-broken phishing host can still contain a suspicious
+  /// brand or payload that should not be discarded with the failed connection.
+  static ScanResult? analyzeRedirectedDestination(ExpandResult expand) {
+    if (!expand.redirected) return null;
+    final analyzed = UrlAnalyzer.analyze(expand.finalUrl);
+    if (!analyzed.hasScore || analyzed.parts == null) return null;
+    return analyzed;
+  }
+
+  /// RDAP and reputation services require the ASCII/Punycode registrable domain.
+  /// Keep the Unicode domain for the UI, but never pass raw Unicode to URI builders.
+  static String _asciiRegistrableDomain(UrlParts parts) {
+    final asciiHost = parts.asciiHost.isEmpty ? parts.host : parts.asciiHost;
+    if (parts.registrableDomain.isEmpty) return asciiHost;
+    final suffixLabels = parts.publicSuffix
+        .split('.')
+        .where((label) => label.isNotEmpty)
+        .length;
+    final labels = asciiHost.split('.');
+    final wanted = suffixLabels + 1;
+    if (suffixLabels == 0 || labels.length < wanted) return asciiHost;
+    return labels.skip(labels.length - wanted).join('.');
+  }
+
   /// سبب التخطي الوقائي الكامل للاتصال الشبكي، أو null لو الفحص المتقدم يكمّل عادي.
   ///
   /// بنتخطى بس لما الوجهة نفسها (اسم المضيف) ما تصحش كموقع عام: localhost / اسم محلي /
@@ -275,12 +300,17 @@ class AdvancedScanner {
     ScanResult? fin;
     var targetUrl = parts.normalizedUrl;
     var target = parts;
-    if (expand.error == null && expand.redirected) {
-      final analyzed = UrlAnalyzer.analyze(expand.finalUrl);
-      if (analyzed.hasScore && analyzed.parts != null) {
+    if (expand.redirected) {
+      final analyzed = analyzeRedirectedDestination(expand);
+      if (analyzed != null) {
         fin = analyzed;
-        targetUrl = expand.finalUrl;
-        target = analyzed.parts!;
+        // Only probe the redirected host when LinkExpander actually reached it.
+        // If DNS/TLS/timeout failed, retain its local analysis but do not send
+        // additional page, network, Chromium, or reputation requests to it.
+        if (expand.error == null) {
+          targetUrl = expand.finalUrl;
+          target = analyzed.parts!;
+        }
       }
     }
 
@@ -314,7 +344,7 @@ class AdvancedScanner {
     final skipAge = isIp || kShorteners.contains(host);
     final reputationFuture = FreeThreatIntelEngine.inspect(
       url: targetUrl,
-      domain: target.domain,
+      domain: _asciiRegistrableDomain(target),
       skipDomainAge: skipAge,
     );
 
