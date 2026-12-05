@@ -13,7 +13,7 @@
 | F-07 | `test/online_intel_test.dart` | `phishTankRejectsUnexpectedNumericFlags` | `verified=2` أو `valid=-1` لا يُقبل كقيمة true | Pending |
 | F-12 | `test/campaign_correlator_test.dart` | `partialUrlHistoryDoesNotCorrelateCampaign` | سجل URL جزئي/غير نهائي لا ينتج إشارة ارتباط محلية | Pending |
 | F-02 | `test/threat_intel_repository_test.dart` | `processCacheNeverExceeds256Entries` | بعد 300 مفتاح فريد، حجم الكاش في الذاكرة لا يتجاوز 256 | Pending |
-| F-06 | `test/sender_analyzer_test.dart` | `incompleteEgyptCountryCodeIsUnknown` | `+20` و`+20abc` لا يصنفان كرقم أرضي/موبايل | Pending |
+| F-06 | `test/sender_analyzer_test.dart` | `incompleteEgyptCountryCodeIsUnknown` | `+20` و`0020` لا يصنفان كرقم أرضي/موبايل | Pending |
 | F-09 | `test/scan_screens_ui_test.dart` أو ملف SenderTool منفصل | `senderResultClearsWhenInputOrClaimChanges` | تغيير الرقم أو نوع الجهة يخفي النتيجة القديمة حتى إعادة الفحص | Pending |
 | F-10 | `test/invisible_chars_test.dart` | `unbalancedEmbeddingListsOnlyUnmatchedMarks` | تضمين متوازن مع آخر غير مغلق يعرض موضع/نوع المحرف غير المتوازن فقط | Pending |
 | F-03 | `test/scan_screens_ui_test.dart` | `urlResultInvalidatesWhenInputChanges` | بعد فحص A وتعديل الحقل إلى B، تُمسح نتيجة A ويتعطل الفحص المتقدم حتى فحص B | Pending |
