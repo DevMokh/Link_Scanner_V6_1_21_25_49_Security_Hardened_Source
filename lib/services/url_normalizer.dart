@@ -633,11 +633,36 @@ class UrlNormalizer {
       }
 
       // Punycode is an encoding, not an IDNA validity check. Restrict Unicode
-      // labels to letters, marks, numbers and hyphens, and do not allow a
-      // combining mark at the start of a label.
-      if (!_unicodeDnsLabel.hasMatch(label)) return null;
-      final firstRune = label.runes.first;
-      if (RegExp(r'^[\\p{M}]
+      // labels to letters, marks, numbers and hyphens.
+      final unicodeMatch = _unicodeDnsLabel.firstMatch(label);
+      if (unicodeMatch == null || unicodeMatch.group(0) != label) return null;
+      final firstRuneText = String.fromCharCode(label.runes.first);
+      if (_unicodeMark.hasMatch(firstRuneText)) return null;
+
+      final encoded = encodePunycode(label);
+      if (encoded == null || encoded.isEmpty) return null;
+      final asciiLabel = 'xn--${encoded.toLowerCase()}';
+      if (asciiLabel.length > 63 || !_asciiDnsLabel.hasMatch(asciiLabel)) {
+        return null;
+      }
+      out.add(asciiLabel);
+    }
+
+    final result = out.join('.');
+    return result.length <= 253 ? result : null;
+  }
+
+  static final RegExp _unicodeDnsLabel = RegExp(
+    r'^[\\p{L}\\p{M}\\p{N}-]+',
+    unicode: true,
+  );
+  static final RegExp _unicodeMark = RegExp(r'^\\p{M}', unicode: true);
+  static final RegExp _asciiDnsLabel = RegExp(
+    r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
+  );
+
+  static int _punyDigit(int d) => d < 26 ? d + 0x61 : d - 26 + 0x30;
+
   static int _adapt(int delta, int numPoints, bool first) {
     var d = first ? delta ~/ 700 : delta ~/ 2;
     d += d ~/ numPoints;
