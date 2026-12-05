@@ -34,11 +34,33 @@ def test_valid_url_rejects_malformed_or_credentialed_indicators(
     assert import_threat_feeds.valid_url(value) == expected
 
 
+def test_openphish_is_disabled_without_written_permission(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("OPENPHISH_WRITTEN_PERMISSION_CONFIRMED", raising=False)
+    monkeypatch.delenv("URLHAUS_AUTH_KEY", raising=False)
+    fetched: list[str] = []
+
+    def fake_fetch(url: str) -> str:
+        fetched.append(url)
+        return "https://phish.example/login\\n"
+
+    monkeypatch.setattr(import_threat_feeds, "fetch_text", fake_fetch)
+
+    with pytest.raises(RuntimeError, match="All threat feeds failed"):
+        import_threat_feeds.collect()
+
+    captured = capsys.readouterr()
+    assert fetched == []
+    assert "OpenPhish disabled until written permission" in captured.err
+
+
 def test_urlhaus_auth_key_is_never_written_to_ci_logs(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     secret = "urlhaus-auth-key-that-must-not-appear-in-logs"
     monkeypatch.setenv("URLHAUS_AUTH_KEY", secret)
+    monkeypatch.setenv("OPENPHISH_WRITTEN_PERMISSION_CONFIRMED", "yes")
 
     def fake_fetch(url: str) -> str:
         if url in import_threat_feeds.OPENPHISH_URLS:

@@ -64,30 +64,43 @@ def collect() -> dict[str, dict]:
     successful_sources: list[str] = []
     errors: list[str] = []
 
-    # OpenPhish community feed. Try the official endpoint, then its public
-    # GitHub mirror if the primary endpoint is unavailable.
-    openphish_text = None
-    for feed_url in OPENPHISH_URLS:
-        try:
-            openphish_text = fetch_text(feed_url)
-            if openphish_text.strip():
-                successful_sources.append("OpenPhish Community Feed")
-                break
-        except Exception as exc:
-            # Avoid dumping remote exception payloads into CI logs.
-            errors.append(f"OpenPhish endpoint failed ({feed_url}): {type(exc).__name__}")
-    if openphish_text:
-        for line in openphish_text.splitlines():
-            url = valid_url(line)
-            if url:
-                items[url] = {
-                    "source": "OpenPhish Community Feed",
-                    "threatType": "phishing",
-                    "confidence": 0.90,
-                    "expiresAt": now + timedelta(days=3),
-                }
+    # OpenPhish Community Feed terms restrict product development,
+    # customer protection, and redistribution without prior written consent.
+    # Keep it disabled unless the repository owner has obtained that consent.
+    openphish_permission = os.environ.get(
+        "OPENPHISH_WRITTEN_PERMISSION_CONFIRMED", ""
+    ).strip().lower()
+    if openphish_permission in {"1", "true", "yes"}:
+        openphish_text = None
+        for feed_url in OPENPHISH_URLS:
+            try:
+                openphish_text = fetch_text(feed_url)
+                if openphish_text.strip():
+                    successful_sources.append("OpenPhish Community Feed")
+                    break
+            except Exception as exc:
+                # Avoid dumping remote exception payloads into CI logs.
+                errors.append(
+                    f"OpenPhish endpoint failed ({feed_url}): {type(exc).__name__}"
+                )
+        if openphish_text:
+            for line in openphish_text.splitlines():
+                url = valid_url(line)
+                if url:
+                    items[url] = {
+                        "source": "OpenPhish Community Feed",
+                        "threatType": "phishing",
+                        "confidence": 0.90,
+                        "expiresAt": now + timedelta(days=3),
+                    }
+        else:
+            print("WARNING: OpenPhish feed unavailable.", file=sys.stderr)
     else:
-        print("WARNING: OpenPhish feed unavailable.", file=sys.stderr)
+        print(
+            "WARNING: OpenPhish disabled until written permission explicitly "
+            "allows product use and redistribution.",
+            file=sys.stderr,
+        )
 
     # URLhaus retired its unauthenticated CSV download. Its current export
     # requires a free abuse.ch Auth-Key stored separately in GitHub Secrets.
