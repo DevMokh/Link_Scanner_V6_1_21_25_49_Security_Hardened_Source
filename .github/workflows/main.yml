@@ -292,6 +292,8 @@ jobs:
   osv-scan:
     name: OSV dependency vulnerability scan
     needs: verify
+    # format is intentionally skipped on push; do not let that skip propagate.
+    if: ${{ always() && needs.verify.result == 'success' }}
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
     with:
       download-artifact: pubspec-lock
@@ -309,7 +311,8 @@ jobs:
   build:
     name: Build APK
     needs: [verify, osv-scan]
-    if: ${{ needs.verify.result == 'success' && needs.osv-scan.result == 'success' }}
+    # Run after the required checks even when the optional format job was skipped.
+    if: ${{ always() && needs.verify.result == 'success' && needs.osv-scan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     # الأسرار مينفعش تتقري مباشرة جوه if، فبنمررها كمتغير بيئة ونفحص المتغير.
