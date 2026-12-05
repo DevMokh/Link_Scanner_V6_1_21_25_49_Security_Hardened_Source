@@ -653,10 +653,10 @@ class UrlNormalizer {
   }
 
   static final RegExp _unicodeDnsLabel = RegExp(
-    r'^[\\p{L}\\p{M}\\p{N}-]+',
+    r'^[\p{L}\p{M}\p{N}-]+',
     unicode: true,
   );
-  static final RegExp _unicodeMark = RegExp(r'^\\p{M}', unicode: true);
+  static final RegExp _unicodeMark = RegExp(r'^\p{M}', unicode: true);
   static final RegExp _asciiDnsLabel = RegExp(
     r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
   );
