@@ -113,6 +113,17 @@ class AdvancedReport {
               '${expand.error ?? ''}\nمواقع حقيقية كتير عندها شهادة منتهية أو غلط إعداد، فمش بنعتبره تصيّد لوحده، لكن لا تدخل أي بيانات في موقع شهادته غير صالحة.',
         ),
       ]);
+    } else if (expand.failure == ExpandFailure.headRejected) {
+      add(<Finding>[
+        Finding(
+          code: 'redirect_probe_head_rejected',
+          severity: Severity.info,
+          title: 'تعذّر تتبع التحويلات بأمان',
+          detail:
+              expand.error ??
+              'السيرفر رفض طلب HEAD. لم نستخدم GET حتى لا نستهلك رابط تحقق أو رابطًا مؤقتًا.',
+        ),
+      ]);
     } else if (AdvancedScanner.isRedirectAnomaly(expand)) {
       add(<Finding>[
         Finding(
@@ -209,31 +220,6 @@ class AdvancedScanner {
       r.failure == ExpandFailure.tooManyHops ||
       r.failure == ExpandFailure.badRedirect;
 
-  /// Analyze a redirect destination locally even when its network probe failed.
-  /// A dead, expired, or TLS-broken phishing host can still contain a suspicious
-  /// brand or payload that should not be discarded with the failed connection.
-  static ScanResult? analyzeRedirectedDestination(ExpandResult expand) {
-    if (!expand.redirected) return null;
-    final analyzed = UrlAnalyzer.analyze(expand.finalUrl);
-    if (!analyzed.hasScore || analyzed.parts == null) return null;
-    return analyzed;
-  }
-
-  /// RDAP and reputation services require the ASCII/Punycode registrable domain.
-  /// Keep the Unicode domain for the UI, but never pass raw Unicode to URI builders.
-  static String _asciiRegistrableDomain(UrlParts parts) {
-    final asciiHost = parts.asciiHost.isEmpty ? parts.host : parts.asciiHost;
-    if (parts.registrableDomain.isEmpty) return asciiHost;
-    final suffixLabels = parts.publicSuffix
-        .split('.')
-        .where((label) => label.isNotEmpty)
-        .length;
-    final labels = asciiHost.split('.');
-    final wanted = suffixLabels + 1;
-    if (suffixLabels == 0 || labels.length < wanted) return asciiHost;
-    return labels.skip(labels.length - wanted).join('.');
-  }
-
   /// سبب التخطي الوقائي الكامل للاتصال الشبكي، أو null لو الفحص المتقدم يكمّل عادي.
   ///
   /// بنتخطى بس لما الوجهة نفسها (اسم المضيف) ما تصحش كموقع عام: localhost / اسم محلي /
@@ -300,17 +286,12 @@ class AdvancedScanner {
     ScanResult? fin;
     var targetUrl = parts.normalizedUrl;
     var target = parts;
-    if (expand.redirected) {
-      final analyzed = analyzeRedirectedDestination(expand);
-      if (analyzed != null) {
+    if (expand.error == null && expand.redirected) {
+      final analyzed = UrlAnalyzer.analyze(expand.finalUrl);
+      if (analyzed.hasScore && analyzed.parts != null) {
         fin = analyzed;
-        // Only probe the redirected host when LinkExpander actually reached it.
-        // If DNS/TLS/timeout failed, retain its local analysis but do not send
-        // additional page, network, Chromium, or reputation requests to it.
-        if (expand.error == null) {
-          targetUrl = expand.finalUrl;
-          target = analyzed.parts!;
-        }
+        targetUrl = expand.finalUrl;
+        target = analyzed.parts!;
       }
     }
 
@@ -344,7 +325,7 @@ class AdvancedScanner {
     final skipAge = isIp || kShorteners.contains(host);
     final reputationFuture = FreeThreatIntelEngine.inspect(
       url: targetUrl,
-      domain: _asciiRegistrableDomain(target),
+      domain: target.domain,
       skipDomainAge: skipAge,
     );
 
