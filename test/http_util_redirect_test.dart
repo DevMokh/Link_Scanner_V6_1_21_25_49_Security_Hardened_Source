@@ -93,10 +93,7 @@ void main() {
   });
 
   test('HTTPS to HTTP downgrade on the same host is refused', () async {
-    handler = (req) => redirect(
-      req,
-      'http://localhost:${server.port}/next',
-    );
+    handler = (req) => redirect(req, 'http://localhost:${server.port}/next');
     await expectLater(
       httpRequest(
         'GET',

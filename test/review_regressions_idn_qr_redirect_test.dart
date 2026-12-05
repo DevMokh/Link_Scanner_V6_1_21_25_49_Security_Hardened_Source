@@ -42,7 +42,9 @@ void main() {
       test('is not marked as brand impersonation: $url', () {
         final result = UrlAnalyzer.analyze(url);
         expect(
-          result.findings.any((finding) => finding.code == 'brand_impersonation'),
+          result.findings.any(
+            (finding) => finding.code == 'brand_impersonation',
+          ),
           isFalse,
           reason: 'score=${result.score}',
         );
@@ -80,7 +82,9 @@ void main() {
       test('does not infer impersonation from a generic word: $url', () {
         final result = UrlAnalyzer.analyze(url);
         expect(
-          result.findings.any((finding) => finding.code == 'brand_impersonation'),
+          result.findings.any(
+            (finding) => finding.code == 'brand_impersonation',
+          ),
           isFalse,
           reason: 'score=${result.score}',
         );
@@ -102,10 +106,7 @@ void main() {
         expect(parts!.asciiHost, startsWith('xn--'));
         expect(parts.normalizedUrl, contains(parts.asciiHost));
         expect(
-          AdvancedScanner.protectiveSkipReason(
-            parts.normalizedUrl,
-            parts.host,
-          ),
+          AdvancedScanner.protectiveSkipReason(parts.normalizedUrl, parts.host),
           isNull,
         );
       });

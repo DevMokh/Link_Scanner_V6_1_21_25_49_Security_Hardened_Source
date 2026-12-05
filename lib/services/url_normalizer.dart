@@ -627,9 +627,18 @@ class UrlNormalizer {
         labels.add(label.toLowerCase());
         continue;
       }
-      if (label.runes.any((r) => r <= 0x20 || r == 0x7f ||
-          r == 0x2f || r == 0x5c || r == 0x3a ||
-          r == 0x3f || r == 0x23 || r == 0x40 || r == 0x25)) {
+      if (label.runes.any(
+        (r) =>
+            r <= 0x20 ||
+            r == 0x7f ||
+            r == 0x2f ||
+            r == 0x5c ||
+            r == 0x3a ||
+            r == 0x3f ||
+            r == 0x23 ||
+            r == 0x40 ||
+            r == 0x25,
+      )) {
         return null;
       }
       final encoded = encodePunycode(label);

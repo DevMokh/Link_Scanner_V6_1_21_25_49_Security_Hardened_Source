@@ -712,7 +712,9 @@ class UrlAnalyzer {
         // verification context. General words like gift/pay and substrings like
         // "otp" inside "hotpot" must not unlock brand-impersonation findings.
         final sensitive =
-            _credWords.any((word) => _wordHit(hayHost, sensitiveTokens, word)) ||
+            _credWords.any(
+              (word) => _wordHit(hayHost, sensitiveTokens, word),
+            ) ||
             arabicCredentialContext ||
             kRiskyTlds.contains(tld);
         Brand? hit;
