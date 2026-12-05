@@ -3,9 +3,9 @@
 This server-side importer feeds the existing Android lookup contract in
 `lib/services/firestore_threat_lookup.dart`.
 
-## Sources
-- OpenPhish Community Feed: phishing URLs.
-- abuse.ch URLhaus recent CSV: malware-distribution URLs.
+## Sources and usage permissions
+- **OpenPhish Community Feed is disabled by default.** Its current terms limit free use to personal, academic, or independent research, prohibit use for product development/customer protection without prior written consent, and prohibit redistribution of feed information to third parties without written permission. Do not enable it for this app unless that written permission explicitly covers product use and redistribution.
+- abuse.ch URLhaus recent CSV: malware-distribution URLs. Its Community API requires a free Auth-Key and is subject to fair-use limits for non-commercial/non-profit purposes; commercial or for-profit use may require a paid subscription. Review the current terms before enabling this source.
 
 The importer validates HTTP(S) URLs, trims surrounding whitespace only,
 deduplicates exact URL strings, and writes document IDs as
@@ -25,12 +25,19 @@ that a threat is harmless after expiry.
 2. In GitHub repository Settings -> Secrets and variables -> Actions, add
    repository secret `FIREBASE_SERVICE_ACCOUNT_JSON` containing the complete
    service-account JSON text.
-3. Open Actions -> Update Firestore threat intelligence -> Run workflow.
-4. Check the run summary for `unique_urls` and `written_documents`.
+3. Obtain a free URLhaus Auth-Key from the abuse.ch Authentication Portal and
+   add it as repository secret `URLHAUS_AUTH_KEY`. Never paste it into source
+   code, workflow YAML, or chat.
+4. Only after receiving written permission from OpenPhish that covers product
+   use and redistribution, optionally add
+   `OPENPHISH_WRITTEN_PERMISSION_CONFIRMED=yes`. This is an owner attestation,
+   not a substitute for obtaining that permission.
+5. Open Actions -> Update Firestore threat intelligence -> Run workflow.
+6. Check the run summary for `unique_urls` and `written_documents`.
 
-The workflow is scheduled daily at 03:17 UTC after it is merged into the
-repository's default branch. GitHub scheduled workflows run from the default
-branch; manual dispatch can be used on this feature branch before merge.
+The daily schedule is intentionally paused until at least one feed is
+appropriately authorized and configured. Manual dispatch fails closed when no
+approved feed is available; it does not report a successful empty import.
 
 ## Important limitations
 - This is a starter feed pipeline, not a million-record guarantee. Actual
