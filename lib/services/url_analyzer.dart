@@ -704,8 +704,17 @@ class UrlAnalyzer {
         final arabicCredentialContext = _arabicHits(
           '${n.path} ${n.query}',
         ).cred.isNotEmpty;
+        final sensitiveTokens = hayHost
+            .split(RegExp(r'[^a-z0-9]+'))
+            .where((token) => token.isNotEmpty)
+            .toList(growable: false);
+        // Ambiguous words such as apple/orange need an actual credential or
+        // verification context. General words like gift/pay and substrings like
+        // "otp" inside "hotpot" must not unlock brand-impersonation findings.
         final sensitive =
-            kUrlWords.any((w) => hayHost.contains(w)) ||
+            _credWords.any(
+              (word) => _wordHit(hayHost, sensitiveTokens, word),
+            ) ||
             arabicCredentialContext ||
             kRiskyTlds.contains(tld);
         Brand? hit;
@@ -762,7 +771,8 @@ class UrlAnalyzer {
                   found = true;
                   break;
                 }
-                if (asciiPair &&
+                if (sensitive &&
+                    asciiPair &&
                     !b.ambiguous &&
                     (t.length - key.length).abs() <= 1 &&
                     _isSingleMeaningfulTypo(t, key)) {
@@ -778,7 +788,8 @@ class UrlAnalyzer {
                   found = true;
                   break;
                 }
-                if (asciiPair &&
+                if (sensitive &&
+                    asciiPair &&
                     !b.ambiguous &&
                     _isSingleTransposition(t, key)) {
                   f.add(
@@ -1680,9 +1691,13 @@ class UrlAnalyzer {
   /// by URL normalization. This works on the raw input query, so download-name
   /// detection does not depend on how the normalized query was reconstructed.
   static String _decodeQueryComponentFully(String value) {
-    var current = value;
+    // '+' is form-url-encoded space. Decode it once before percent escapes so
+    // an encoded '+' (%2B) remains a literal plus sign.
+    var current = value.replaceAll('+', ' ');
     for (var round = 0; round < UrlNormalizer.maxDecodeRounds; round++) {
-      final decoded = Uri.decodeQueryComponent(current);
+      // percentDecode preserves malformed % sequences and accepts raw Unicode.
+      // Uri.decodeQueryComponent throws ArgumentError for non-ASCII input.
+      final decoded = UrlNormalizer.percentDecode(current);
       if (decoded == current) break;
       current = decoded;
     }
@@ -1821,19 +1836,8 @@ class UrlAnalyzer {
   }
 
   /// المضيف بصيغة ASCII للعرض: لو فيه حروف دولية بنحوّل كل ليبل لـ xn--.
-  static String _asciiHost(String host) {
-    if (!host.runes.any((r) => r >= 0x80)) return host;
-    final out = <String>[];
-    for (final l in host.split('.')) {
-      if (l.runes.any((r) => r >= 0x80)) {
-        final e = UrlNormalizer.encodePunycode(l);
-        out.add(e == null ? l : 'xn--$e');
-      } else {
-        out.add(l);
-      }
-    }
-    return out.join('.');
-  }
+  static String _asciiHost(String host) =>
+      UrlNormalizer.toAsciiHost(host) ?? host;
 
   /// Detect privacy-sensitive query content without ever copying values into
   /// a finding. These are informational signals, not phishing evidence, so

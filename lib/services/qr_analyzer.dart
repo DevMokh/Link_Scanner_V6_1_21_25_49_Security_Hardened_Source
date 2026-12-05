@@ -25,6 +25,11 @@ class QrInfo {
 class QrAnalyzer {
   QrAnalyzer._();
 
+  static final RegExp _dangerousScheme = RegExp(
+    r'^(javascript|data|intent|file|vbscript|blob):',
+    caseSensitive: false,
+  );
+
   static final RegExp _bareDomain = RegExp(
     r'^[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?)+(?:/\S*)?$',
     caseSensitive: false,
@@ -33,6 +38,18 @@ class QrAnalyzer {
   static QrInfo classify(String input) {
     final raw = input.trim();
     final low = raw.toLowerCase();
+
+    // Do not display executable/deep-link payloads as ordinary text. Keep
+    // link=null so the scanner never opens or sends these schemes to URL checks.
+    if (_dangerousScheme.hasMatch(low)) {
+      return QrInfo(
+        kind: QrKind.url,
+        title: 'رابط خطير',
+        note:
+            'رمز QR يحتوي على بروتوكول قابل لتنفيذ كود أو فتح ملف/تطبيق. لا تفتحه ولا تمنح الإذن لأي تطبيق بطلبه.',
+        raw: raw,
+      );
+    }
 
     if (low.startsWith('http://') ||
         low.startsWith('https://') ||

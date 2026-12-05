@@ -113,6 +113,17 @@ class AdvancedReport {
               '${expand.error ?? ''}\nمواقع حقيقية كتير عندها شهادة منتهية أو غلط إعداد، فمش بنعتبره تصيّد لوحده، لكن لا تدخل أي بيانات في موقع شهادته غير صالحة.',
         ),
       ]);
+    } else if (expand.failure == ExpandFailure.headRejected) {
+      add(<Finding>[
+        Finding(
+          code: 'redirect_probe_head_rejected',
+          severity: Severity.info,
+          title: 'تعذّر تتبع التحويلات بأمان',
+          detail:
+              expand.error ??
+              'السيرفر رفض طلب HEAD. لم نستخدم GET حتى لا نستهلك رابط تحقق أو رابطًا مؤقتًا.',
+        ),
+      ]);
     } else if (AdvancedScanner.isRedirectAnomaly(expand)) {
       add(<Finding>[
         Finding(

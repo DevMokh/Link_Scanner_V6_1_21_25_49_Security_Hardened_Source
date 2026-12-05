@@ -49,7 +49,13 @@ const List<Brand> kBrands = <Brand>[
   Brand(
     'PayPal',
     <String>['paypal'],
-    <String>['paypal.com', 'paypal.me', 'paypalobjects.com'],
+    <String>[
+      'paypal.com',
+      'paypal.me',
+      'paypalobjects.com',
+      'paypal.co.uk',
+      'paypal.de',
+    ],
   ),
   Brand('Venmo', <String>['venmo'], <String>['venmo.com']),
   Brand('Cash App', <String>['cashapp'], <String>['cash.app']),
