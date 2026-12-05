@@ -11,6 +11,7 @@
 | F-01 | `test/online_intel_test.dart` | `malformedVirusTotalStatsAreNotClean` | إحصاءات ناقصة/أنواع غير صحيحة لا تصبح CLEAN؛ ترجع error/info بلا نقاط | Pending |
 | F-01 | `test/online_intel_test.dart` | `virusTotalCountsIncludeAllKnownCategories` | إجمالي المحركات يحسب حالات التحليل المدعومة كلها، ولا يطبع إجماليًا ناقصًا | Pending |
 | F-07 | `test/online_intel_test.dart` | `phishTankRejectsUnexpectedNumericFlags` | `verified=2` أو `valid=-1` لا يُقبل كقيمة true | Pending |
+| F-12 | `test/campaign_correlator_test.dart` | `partialUrlHistoryDoesNotCorrelateCampaign` | سجل URL جزئي/غير نهائي لا ينتج إشارة ارتباط محلية | Pending |
 | F-02 | `test/threat_intel_repository_test.dart` | `processCacheNeverExceeds256Entries` | بعد 300 مفتاح فريد، حجم الكاش في الذاكرة لا يتجاوز 256 | Pending |
 | F-06 | `test/sender_analyzer_test.dart` | `incompleteEgyptCountryCodeIsUnknown` | `+20` و`+20abc` لا يصنفان كرقم أرضي/موبايل | Pending |
 | F-09 | `test/scan_screens_ui_test.dart` أو ملف SenderTool منفصل | `senderResultClearsWhenInputOrClaimChanges` | تغيير الرقم أو نوع الجهة يخفي النتيجة القديمة حتى إعادة الفحص | Pending |
