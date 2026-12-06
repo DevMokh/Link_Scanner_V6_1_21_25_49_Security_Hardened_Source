@@ -14,6 +14,21 @@ import '../widgets/stats_card.dart';
 
 enum _HistoryFilter { all, safe, suspicious, malicious, needsReview }
 
+/// Reconstructs a safe URL from the hostname-only value stored in history.
+String historyUrlForRescan(String storedHost) {
+  final host = storedHost.trim();
+  if (host.isEmpty) return '';
+  if (host.startsWith('http://') || host.startsWith('https://')) {
+    return host;
+  }
+  // Uri.host omits IPv6 authority brackets; they are required when rebuilding
+  // an HTTP(S) URL from an IPv6 literal.
+  final authority = host.contains(':') && !host.startsWith('[')
+      ? '[$host]'
+      : host;
+  return 'https://$authority';
+}
+
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key, required this.onTab});
 
@@ -172,11 +187,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final host = item.title.trim();
     if (host.isEmpty) return;
     HapticFeedback.lightImpact();
-    Inbox.toUrl.value = Incoming(
-      host.startsWith('http://') || host.startsWith('https://')
-          ? host
-          : 'https://$host',
-    );
+    final url = historyUrlForRescan(host);
+    if (url.isEmpty) return;
+    Inbox.toUrl.value = Incoming(url);
     widget.onTab(1);
   }
 
