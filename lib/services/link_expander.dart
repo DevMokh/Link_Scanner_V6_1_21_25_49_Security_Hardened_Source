@@ -25,6 +25,9 @@ enum ExpandFailure {
   /// الاتصال اترفض/اتقطع (منفذ مقفول، إلخ).
   connection,
 
+  /// السيرفر رفض HEAD؛ لا نجرّب GET حتى لا نستهلك روابط لمرة واحدة أو ذات أثر جانبي.
+  headRejected,
+
   /// حلقة تحويلات.
   loop,
 
@@ -80,7 +83,9 @@ class _Probe {
   final String? location;
 }
 
-/// يتتبع تحويلات الرابط بـ HEAD مع GET fallback لبعض الخوادم، ولا يحلل أجسام الردود. يكشف الوجهة الحقيقية.
+/// يتتبع تحويلات الرابط بطلب HEAD فقط، ولا يحلل أجسام الردود.
+/// لا يستخدم GET كبديل عند رفض HEAD لأن بعض روابط التحقق/إعادة تعيين كلمة المرور
+/// قد تستهلك أو تنفذ أثرًا جانبيًا بمجرد طلب GET.
 /// تنبيه: ده بيتصل فعليًا بالسيرفر، فالتطبيق يطلب موافقة المستخدم قبله.
 ///
 /// حماية الشبكة (راجع NetGuard):
@@ -189,15 +194,17 @@ class LinkExpander {
             blockedHop: hop,
           );
         }
-        var p = await _probe(client, current, 'HEAD', clock);
-        if (p.status == 405 ||
-            p.status == 501 ||
-            p.status == 400 ||
-            p.status == 403) {
-          // بعض السيرفرات ترفض HEAD
-          p = await _probe(client, current, 'GET', clock);
-        }
+        final p = await _probe(client, current, 'HEAD', clock);
         status = p.status;
+        if (p.status == 400 ||
+            p.status == 403 ||
+            p.status == 405 ||
+            p.status == 501) {
+          return fail(
+            'السيرفر رفض طلب HEAD (HTTP ${p.status}). لم نجرّب GET حفاظًا على الروابط المؤقتة وروابط التحقق التي قد تستهلك عند فتحها.',
+            ExpandFailure.headRejected,
+          );
+        }
         final loc = p.location?.trim();
         if (_redirectStatusCodes.contains(p.status)) {
           if (loc == null || loc.isEmpty) {
