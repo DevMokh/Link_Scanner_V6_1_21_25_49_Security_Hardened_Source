@@ -10,9 +10,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildTheme(),
-        home: const Scaffold(
-          body: SingleChildScrollView(child: SenderTool()),
-        ),
+        home: const Scaffold(body: SingleChildScrollView(child: SenderTool())),
       ),
     );
 

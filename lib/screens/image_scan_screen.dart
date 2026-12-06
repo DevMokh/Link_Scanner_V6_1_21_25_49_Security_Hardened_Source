@@ -90,10 +90,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
       toast(context, 'مفيش نص للفحص. اكتب أو استخرج من صورة أولًا');
       return;
     }
-    final r = MessageAnalyzer.analyze(
-      text,
-      partialReason: _partialReason(),
-    );
+    final r = MessageAnalyzer.analyze(text, partialReason: _partialReason());
     setState(() => _result = r);
     if (!r.hasScore) return;
     HistoryStore.instance.add(

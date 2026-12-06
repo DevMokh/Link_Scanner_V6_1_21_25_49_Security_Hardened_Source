@@ -57,12 +57,7 @@ void main() {
   });
 
   test('الثقة غير finite أو خارج 0–100 تُهمل ولا تسبب crash', () async {
-    for (final confidence in <double>[
-      double.nan,
-      double.infinity,
-      -1,
-      101,
-    ]) {
+    for (final confidence in <double>[double.nan, double.infinity, -1, 101]) {
       mockChannel(
         (call) async => <String, Object?>{
           'text': 'مرحبا بك في خدمة العملاء',

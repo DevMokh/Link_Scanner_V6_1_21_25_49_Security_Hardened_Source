@@ -323,9 +323,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
       final rep = await AdvancedScanner.run(
         r,
         onStep: (t) {
-          if (mounted &&
-              scanSequence == _seq &&
-              _ctrl.text.trim() == scanned) {
+          if (mounted && scanSequence == _seq && _ctrl.text.trim() == scanned) {
             setState(() => _step = t);
           }
         },
@@ -341,9 +339,7 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
         _adv = rep;
       });
     } catch (_) {
-      if (!mounted ||
-          scanSequence != _seq ||
-          _ctrl.text.trim() != scanned) {
+      if (!mounted || scanSequence != _seq || _ctrl.text.trim() != scanned) {
         return;
       }
       setState(() => _running = false);

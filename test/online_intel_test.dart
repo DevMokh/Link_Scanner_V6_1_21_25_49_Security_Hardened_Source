@@ -444,42 +444,41 @@ void main() {
       expect(r.findings.single.detail, contains('لا يضمن'));
     });
 
-    test('إحصاءات VirusTotal الناقصة أو غير الصالحة لا تتحول إلى clean', () async {
-      final malformedStats = <Map<String, Object>>[
-        <String, Object>{
-          'malicious': 0,
-          'suspicious': 0,
-          'harmless': 60,
-        },
-        <String, Object>{
-          'malicious': '0',
-          'suspicious': 0,
-          'harmless': 60,
-          'undetected': 10,
-        },
-        <String, Object>{
-          'malicious': -1,
-          'suspicious': 0,
-          'harmless': 60,
-          'undetected': 10,
-        },
-      ];
-      for (final stats in malformedStats) {
-        mockHttp(
-          (m, u, h, b) => jsonRes(200, <String, Object>{
-            'data': <String, Object>{
-              'attributes': <String, Object>{
-                'last_analysis_stats': stats,
+    test(
+      'إحصاءات VirusTotal الناقصة أو غير الصالحة لا تتحول إلى clean',
+      () async {
+        final malformedStats = <Map<String, Object>>[
+          <String, Object>{'malicious': 0, 'suspicious': 0, 'harmless': 60},
+          <String, Object>{
+            'malicious': '0',
+            'suspicious': 0,
+            'harmless': 60,
+            'undetected': 10,
+          },
+          <String, Object>{
+            'malicious': -1,
+            'suspicious': 0,
+            'harmless': 60,
+            'undetected': 10,
+          },
+        ];
+        for (final stats in malformedStats) {
+          mockHttp(
+            (m, u, h, b) => jsonRes(200, <String, Object>{
+              'data': <String, Object>{
+                'attributes': <String, Object>{'last_analysis_stats': stats},
               },
-            },
-          }),
-        );
-        final result =
-            await OnlineIntel.virusTotal('https://a.example.com/', _key);
-        expect(result.status, IntelStatus.error);
-        expect(result.findings, isEmpty);
-      }
-    });
+            }),
+          );
+          final result = await OnlineIntel.virusTotal(
+            'https://a.example.com/',
+            _key,
+          );
+          expect(result.status, IntelStatus.error);
+          expect(result.findings, isEmpty);
+        }
+      },
+    );
 
     test('404 (لم يُفحص) = info مش clean، وبدون نتايج تحليل = info', () async {
       mockHttp((m, u, h, b) => const HttpResult(404, ''));

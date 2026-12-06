@@ -704,8 +704,7 @@ class OnlineIntel {
 
       final mal = counters['malicious']!;
       final sus = counters['suspicious']!;
-      final total =
-          mal + sus + counters['harmless']! + counters['undetected']!;
+      final total = mal + sus + counters['harmless']! + counters['undetected']!;
       if (mal >= 3) {
         return IntelResult(
           source: src,
