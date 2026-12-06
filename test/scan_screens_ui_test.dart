@@ -1,9 +1,11 @@
 import 'package:cobra_shield/core/models.dart';
 import 'package:cobra_shield/core/theme.dart';
 import 'package:cobra_shield/screens/history_screen.dart';
+import 'package:cobra_shield/screens/image_scan_screen.dart';
 import 'package:cobra_shield/screens/message_scan_screen.dart';
 import 'package:cobra_shield/screens/url_scan_screen.dart';
 import 'package:cobra_shield/services/history_store.dart';
+import 'package:cobra_shield/widgets/scan_report.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,6 +86,33 @@ void main() {
     await tester.pump();
 
     expect(find.text('النتيجة الأساسية (على جهازك)'), findsNothing);
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
+  testWidgets('editing image-scan text clears the previous report', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_app(const ImageScanScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final input = find.byType(TextField).first;
+    await tester.enterText(
+      input,
+      'تم إيقاف حسابك مؤقتًا، راجع https://example.com/login لتأكيد البيانات',
+    );
+    await tester.tap(find.text('حلّل النص المستخرج'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ScanSummaryCard), findsOneWidget);
+
+    await tester.enterText(input, 'تم تعديل النص بعد الفحص');
+    await tester.pump();
+
+    expect(find.byType(ScanSummaryCard), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('needs-review filter contains partial and failed scans only', (
