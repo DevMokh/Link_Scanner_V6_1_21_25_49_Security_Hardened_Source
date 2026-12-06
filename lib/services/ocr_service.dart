@@ -90,7 +90,7 @@ class OcrService {
       final c = raw['confidence'];
       return _TessRaw(
         (raw['text'] ?? '').toString(),
-        c is num ? c.round() : null,
+        c is num && c.isFinite && c >= 0 && c <= 100 ? c.round() : null,
         raw['inverted'] == true,
       );
     }
