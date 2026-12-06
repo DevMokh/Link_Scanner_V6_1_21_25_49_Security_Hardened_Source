@@ -83,7 +83,7 @@ void main() {
     expect(find.text('النتيجة الأساسية (على جهازك)'), findsOneWidget);
 
     await tester.enterText(input, 'https://another.example.net/login');
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('النتيجة الأساسية (على جهازك)'), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 30)));
@@ -110,7 +110,7 @@ void main() {
     expect(find.byType(ScanSummaryCard), findsOneWidget);
 
     await tester.enterText(input, 'تم تعديل النص بعد الفحص');
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.byType(ScanSummaryCard), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 30)));
