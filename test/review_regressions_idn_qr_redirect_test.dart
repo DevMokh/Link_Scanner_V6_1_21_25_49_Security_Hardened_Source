@@ -28,10 +28,7 @@ void main() {
         expect(parts!.asciiHost, contains('xn--'));
         expect(parts.normalizedUrl, contains(parts.asciiHost));
         expect(
-          AdvancedScanner.protectiveSkipReason(
-            parts.normalizedUrl,
-            parts.host,
-          ),
+          AdvancedScanner.protectiveSkipReason(parts.normalizedUrl, parts.host),
           isNull,
         );
       });
@@ -89,8 +86,9 @@ void main() {
         expect(expanded.finalUrl, destination);
         expect(expanded.failure, ExpandFailure.dns);
 
-        final finalLocal =
-            AdvancedScanner.analyzeRedirectedDestination(expanded);
+        final finalLocal = AdvancedScanner.analyzeRedirectedDestination(
+          expanded,
+        );
         expect(finalLocal, isNotNull);
         expect(
           finalLocal!.findings.any(
@@ -114,8 +112,9 @@ void main() {
       request.response.statusCode = HttpStatus.methodNotAllowed;
       await request.response.close();
     });
-    LinkExpander.resolverForTesting = (host) async =>
-        <InternetAddress>[InternetAddress.loopbackIPv4];
+    LinkExpander.resolverForTesting = (host) async => <InternetAddress>[
+      InternetAddress.loopbackIPv4,
+    ];
 
     try {
       final result = await LinkExpander.expand(

@@ -79,8 +79,7 @@ void main() {
   });
 
   test('HTTPS downgrade على نفس المضيف والمنفذ مرفوض', () async {
-    handler = (req) =>
-        redirect(req, 'http://localhost:${server.port}/x');
+    handler = (req) => redirect(req, 'http://localhost:${server.port}/x');
     await expectLater(httpRequest('GET', url()), throwsA(isA<HttpException>()));
     expect(hits, 1);
   });
