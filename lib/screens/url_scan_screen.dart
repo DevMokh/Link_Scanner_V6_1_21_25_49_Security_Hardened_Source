@@ -43,14 +43,31 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
   @override
   void initState() {
     super.initState();
+    _ctrl.addListener(_onInputChanged);
     Inbox.toUrl.addListener(_onInbox);
   }
 
   @override
   void dispose() {
     Inbox.toUrl.removeListener(_onInbox);
+    _ctrl.removeListener(_onInputChanged);
     _ctrl.dispose();
     super.dispose();
+  }
+
+  void _onInputChanged() {
+    if (!mounted || _scanned.isEmpty || _ctrl.text.trim() == _scanned) {
+      return;
+    }
+    if (_result == null && _adv == null && !_running) return;
+    setState(() {
+      _result = null;
+      _adv = null;
+      _running = false;
+      _step = '';
+      _scanned = '';
+      _seq++;
+    });
   }
 
   // رابط جاي من المشاركة أو من تنبيه الحافظة
@@ -276,6 +293,8 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
   Future<void> _advanced() async {
     final r = _result;
     if (r == null || r.parts == null) return;
+    final scanSequence = _seq;
+    final scanned = _scanned;
     final s = SettingsStore.instance;
     if (!s.intelConsent) {
       final ok = await _askConsent();
@@ -289,7 +308,12 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
       if (!ok) return;
       await s.setDynamicSandboxConsent(true);
     }
-    if (!mounted) return;
+    if (!mounted ||
+        scanSequence != _seq ||
+        _result != r ||
+        _ctrl.text.trim() != scanned) {
+      return;
+    }
     setState(() {
       _running = true;
       _step = 'جارٍ التحضير...';
@@ -299,16 +323,29 @@ class _UrlScanScreenState extends State<UrlScanScreen> {
       final rep = await AdvancedScanner.run(
         r,
         onStep: (t) {
-          if (mounted) setState(() => _step = t);
+          if (mounted &&
+              scanSequence == _seq &&
+              _ctrl.text.trim() == scanned) {
+            setState(() => _step = t);
+          }
         },
       );
-      if (!mounted) return;
+      if (!mounted ||
+          scanSequence != _seq ||
+          _result != r ||
+          _ctrl.text.trim() != scanned) {
+        return;
+      }
       setState(() {
         _running = false;
         _adv = rep;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted ||
+          scanSequence != _seq ||
+          _ctrl.text.trim() != scanned) {
+        return;
+      }
       setState(() => _running = false);
       toast(context, 'تعذر إكمال الفحص المتقدم');
     }
