@@ -68,6 +68,16 @@ void main() {
       expect(codes(rep), contains('bidi_unbalanced'));
     });
 
+    test('علامة تضمين متوازنة لا تُنسب إلى علامة أخرى غير متوازنة', () {
+      final rep = InvisibleChars.analyze(
+        '${cp(0x202A)}balanced${cp(0x202C)} ${cp(0x202B)}open',
+      );
+      final issue = rep.issues.singleWhere(
+        (item) => item.code == 'bidi_unbalanced',
+      );
+      expect(issue.codePoints, [0x202B]);
+    });
+
     test('PDI بدون فتح', () {
       final rep = InvisibleChars.analyze('abc${cp(0x2069)}');
       expect(codes(rep), contains('bidi_unbalanced'));
