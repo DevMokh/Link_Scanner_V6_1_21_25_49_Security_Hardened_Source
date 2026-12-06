@@ -614,6 +614,43 @@ class UrlNormalizer {
     return out.toString();
   }
 
+  /// Convert Unicode DNS labels to their ASCII Punycode wire representation.
+  /// The Unicode spelling remains available for local display and homograph checks.
+  static String? toAsciiHost(String host) {
+    if (!host.runes.any((r) => r >= 0x80)) return host;
+    if (host.isEmpty) return null;
+
+    final labels = <String>[];
+    for (final label in host.split('.')) {
+      if (label.isEmpty) return null;
+      if (!label.runes.any((r) => r >= 0x80)) {
+        labels.add(label.toLowerCase());
+        continue;
+      }
+      if (label.runes.any(
+        (r) =>
+            r <= 0x20 ||
+            r == 0x7f ||
+            r == 0x2f ||
+            r == 0x5c ||
+            r == 0x3a ||
+            r == 0x3f ||
+            r == 0x23 ||
+            r == 0x40 ||
+            r == 0x25,
+      )) {
+        return null;
+      }
+      final encoded = encodePunycode(label);
+      if (encoded == null || encoded.isEmpty) return null;
+      final asciiLabel = 'xn--' + encoded.toLowerCase();
+      if (asciiLabel.length > 63) return null;
+      labels.add(asciiLabel);
+    }
+    final result = labels.join('.');
+    return result.length <= 253 ? result : null;
+  }
+
   static int _punyDigit(int d) => d < 26 ? d + 0x61 : d - 26 + 0x30;
 
   static int _adapt(int delta, int numPoints, bool first) {
@@ -1242,8 +1279,10 @@ class UrlNormalizer {
       if (x.rounds > rounds) rounds = x.rounds;
     }
 
-    final ok = errors.isEmpty && host.isNotEmpty;
     final hostOut = ip != null && ip.form == IpForm.ipv6 ? '[$host]' : host;
+    final networkHost = ip != null ? hostOut : toAsciiHost(host);
+    if (networkHost == null) errors.add('bad_idn_host');
+    final ok = errors.isEmpty && host.isNotEmpty && networkHost != null;
 
     final clean = StringBuffer('${r.scheme}://');
     if (ud.text.isNotEmpty) clean.write('${ud.text}@');
@@ -1257,7 +1296,7 @@ class UrlNormalizer {
     if (ok) {
       final f = StringBuffer('${r.scheme}://');
       if (r.userInfo.isNotEmpty) f.write('${r.userInfo}@');
-      f.write(hostOut);
+      f.write(networkHost!);
       if (port != null) f.write(':$port');
       f.write(_encodeSpaces(r.path));
       if (r.hasQuery) f.write('?${_encodeSpaces(r.query)}');
