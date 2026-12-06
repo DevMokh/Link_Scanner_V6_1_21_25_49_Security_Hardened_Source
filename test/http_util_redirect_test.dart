@@ -71,6 +71,40 @@ void main() {
     expect(hits, 2);
   });
 
+  test('same-origin redirect keeps caller headers', () async {
+    final receivedHeader = Completer<String?>();
+    handler = (req) async {
+      if (req.uri.path == '/start') return redirect(req, '/next');
+      if (!receivedHeader.isCompleted) {
+        receivedHeader.complete(req.headers.value('x-api-key'));
+      }
+      req.response.statusCode = 200;
+      req.response.write('same-origin');
+      await req.response.close();
+    };
+    final result = await httpRequest(
+      'GET',
+      url('/start'),
+      headers: const <String, String>{'x-api-key': 'same-origin-test-value'},
+    );
+    expect(result.body, 'same-origin');
+    expect(await receivedHeader.future, 'same-origin-test-value');
+    expect(hits, 2);
+  });
+
+  test('HTTPS to HTTP downgrade on the same host is refused', () async {
+    handler = (req) => redirect(req, 'http://localhost:${server.port}/next');
+    await expectLater(
+      httpRequest(
+        'GET',
+        url('/start'),
+        headers: const <String, String>{'x-api-key': 'must-not-leak'},
+      ),
+      throwsA(isA<HttpException>()),
+    );
+    expect(hits, 1);
+  });
+
   test('follow=false: بيرجّع الـ 3xx زي ما هو', () async {
     handler = (req) => redirect(req, '/b');
     final r = await httpRequest('GET', url('/a'), follow: false);
