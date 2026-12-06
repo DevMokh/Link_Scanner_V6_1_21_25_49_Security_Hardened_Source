@@ -229,6 +229,8 @@ class InvisibleChars {
 
     var embedDepth = 0;
     var isolateDepth = 0;
+    final embeddingStack = <int>[];
+    final isolateStack = <int>[];
     var embedUnbalanced = false;
     var isolateUnbalanced = false;
 
@@ -248,11 +250,11 @@ class InvisibleChars {
             unbalancedMarks.add(r);
           } else {
             embedDepth--;
+            embeddingStack.removeLast();
           }
         } else {
           embedDepth++;
-          if (!isBidiOverride(r))
-            unbalancedMarks.add(r); // يتأكد لاحقًا لو اتقفل
+          embeddingStack.add(r);
         }
         continue;
       }
@@ -263,11 +265,12 @@ class InvisibleChars {
             unbalancedMarks.add(r);
           } else {
             isolateDepth--;
+            isolateStack.removeLast();
             benign++;
           }
         } else {
           isolateDepth++;
-          unbalancedMarks.add(r);
+          isolateStack.add(r);
         }
         continue;
       }
@@ -310,8 +313,14 @@ class InvisibleChars {
     }
 
     // تضمين/عزل اتجاه اتقفل بشكل سليم = طبيعي. لو لسه فيه مفتوح = غير متوازن.
-    if (embedDepth > 0) embedUnbalanced = true;
-    if (isolateDepth > 0) isolateUnbalanced = true;
+    if (embedDepth > 0) {
+      embedUnbalanced = true;
+      unbalancedMarks.addAll(embeddingStack);
+    }
+    if (isolateDepth > 0) {
+      isolateUnbalanced = true;
+      unbalancedMarks.addAll(isolateStack);
+    }
     if (!embedUnbalanced && !isolateUnbalanced) {
       // كل التضمينات/العزل متوازنة: مالهاش تحذير (بتتعد طبيعي).
       if (overrides.isEmpty) {
