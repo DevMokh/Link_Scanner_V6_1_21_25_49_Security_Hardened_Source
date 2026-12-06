@@ -29,6 +29,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
   ScanResult? _result;
   OcrOutcome? _ocr;
   bool _ocrFailed = false;
+  bool _ocrReviewed = false;
 
   @override
   void dispose() {
@@ -50,6 +51,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
         _result = null;
         _ocr = null;
         _ocrFailed = false;
+        _ocrReviewed = false;
       });
       OcrOutcome? outcome;
       try {
@@ -105,11 +107,11 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
     );
   }
 
-  /// لو النص لسه زي ما استخرجه المحرك (المستخدم ما عدّلوش) وفيه سبب يخلّي القراءة ناقصة،
-  /// بنرجّع السبب عشان التحليل يتعامل معاه كفحص جزئي. لو المستخدم عدّل النص فهو راجعه بنفسه.
+  /// تعديل النص وحده لا يثبت أن المستخدم راجع الصورة كاملة؛ يظل الفحص جزئيًا
+  /// حتى يقرّ المستخدم صراحةً أنه قارن النص المستخرج بالصورة وراجعه بالكامل.
   String? _partialReason(String text) {
     final o = _ocr;
-    if (o == null || text.trim() != o.text.trim()) return null;
+    if (o == null || _ocrReviewed) return null;
     if (!o.readsArabic) {
       return 'النص اتقرا بمحرك لاتيني فقط: أي كلام عربي في الصورة ممكن ما يكونش اتقرا، فالنتيجة قد لا تغطي الرسالة كلها.';
     }
@@ -395,6 +397,33 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                                     'النص المستخرج هيظهر هنا. راجعه وصحّح الروابط قبل الفحص...',
                               ),
                             ),
+                            if (_ocr != null &&
+                                !_ocrReviewed &&
+                                (_ocr!.quality == OcrQuality.low ||
+                                    !_ocr!.readsArabic)) ...[
+                              const SizedBox(height: 8),
+                              CheckboxListTile(
+                                contentPadding: EdgeInsets.zero,
+                                dense: true,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                value: _ocrReviewed,
+                                onChanged: (value) {
+                                  setState(() {
+                                    _ocrReviewed = value ?? false;
+                                    _result = null;
+                                  });
+                                },
+                                title: const Text(
+                                  'راجعت النص كاملًا وقارنته بالصورة، وصححت أي كلمات أو روابط ناقصة',
+                                  style: TextStyle(
+                                    color: C.textSecondary,
+                                    fontSize: 11.5,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 13),
                             PrimaryButton(
                               onPressed: _busy ? null : _scan,
