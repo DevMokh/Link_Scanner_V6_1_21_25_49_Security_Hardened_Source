@@ -113,6 +113,17 @@ class AdvancedReport {
               '${expand.error ?? ''}\nمواقع حقيقية كتير عندها شهادة منتهية أو غلط إعداد، فمش بنعتبره تصيّد لوحده، لكن لا تدخل أي بيانات في موقع شهادته غير صالحة.',
         ),
       ]);
+    } else if (expand.failure == ExpandFailure.headRejected) {
+      add(<Finding>[
+        Finding(
+          code: 'redirect_probe_head_rejected',
+          severity: Severity.info,
+          title: 'تعذّر تتبع التحويلات بأمان',
+          detail:
+              expand.error ??
+              'السيرفر رفض طلب HEAD. لم نستخدم GET حتى لا نستهلك رابط تحقق أو رابطًا مؤقتًا.',
+        ),
+      ]);
     } else if (AdvancedScanner.isRedirectAnomaly(expand)) {
       add(<Finding>[
         Finding(
@@ -209,6 +220,14 @@ class AdvancedScanner {
       r.failure == ExpandFailure.tooManyHops ||
       r.failure == ExpandFailure.badRedirect;
 
+  /// Analyze a known Location destination locally, even when its DNS/TLS probe fails.
+  /// This helper never performs a network request.
+  static ScanResult? analyzeRedirectedDestination(ExpandResult expand) {
+    if (!expand.redirected) return null;
+    final analyzed = UrlAnalyzer.analyze(expand.finalUrl);
+    return analyzed.hasScore && analyzed.parts != null ? analyzed : null;
+  }
+
   /// سبب التخطي الوقائي الكامل للاتصال الشبكي، أو null لو الفحص المتقدم يكمّل عادي.
   ///
   /// بنتخطى بس لما الوجهة نفسها (اسم المضيف) ما تصحش كموقع عام: localhost / اسم محلي /
@@ -275,12 +294,15 @@ class AdvancedScanner {
     ScanResult? fin;
     var targetUrl = parts.normalizedUrl;
     var target = parts;
-    if (expand.error == null && expand.redirected) {
-      final analyzed = UrlAnalyzer.analyze(expand.finalUrl);
-      if (analyzed.hasScore && analyzed.parts != null) {
-        fin = analyzed;
+    final analyzedDestination = analyzeRedirectedDestination(expand);
+    if (analyzedDestination != null) {
+      // The Location is useful evidence even when the destination is down.
+      // Only probe the final destination over the network after its redirect
+      // chain completed successfully; otherwise keep network work on origin.
+      fin = analyzedDestination;
+      if (expand.error == null) {
         targetUrl = expand.finalUrl;
-        target = analyzed.parts!;
+        target = analyzedDestination.parts!;
       }
     }
 
