@@ -251,6 +251,7 @@ class InvisibleChars {
           } else {
             embedDepth--;
             embeddingStack.removeLast();
+            benign += 2;
           }
         } else {
           embedDepth++;
@@ -266,7 +267,7 @@ class InvisibleChars {
           } else {
             isolateDepth--;
             isolateStack.removeLast();
-            benign++;
+            benign += 2;
           }
         } else {
           isolateDepth++;
@@ -321,14 +322,6 @@ class InvisibleChars {
       isolateUnbalanced = true;
       unbalancedMarks.addAll(isolateStack);
     }
-    if (!embedUnbalanced && !isolateUnbalanced) {
-      // كل التضمينات/العزل متوازنة: مالهاش تحذير (بتتعد طبيعي).
-      if (overrides.isEmpty) {
-        benign += unbalancedMarks.length;
-        unbalancedMarks.clear();
-      }
-    }
-
     final issues = <InvisibleIssue>[];
 
     if (overrides.isNotEmpty) {
