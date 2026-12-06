@@ -72,7 +72,7 @@ void main() {
       });
 
       LinkExpander.resolverForTesting = (host) async {
-        if (host == 'short.example.test') {
+        if (host == 'short.example.net') {
           return <InternetAddress>[InternetAddress.loopbackIPv4];
         }
         throw const SocketException('simulated destination DNS failure');
@@ -80,7 +80,7 @@ void main() {
 
       try {
         final expanded = await LinkExpander.expand(
-          'http://short.example.test:${server.port}/short',
+          'http://short.example.net:${server.port}/short',
         );
         expect(expanded.redirected, isTrue);
         expect(expanded.finalUrl, destination);
