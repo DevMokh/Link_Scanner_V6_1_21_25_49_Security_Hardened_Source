@@ -92,7 +92,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
     }
     final r = MessageAnalyzer.analyze(
       text,
-      partialReason: _partialReason(text),
+      partialReason: _partialReason(),
     );
     setState(() => _result = r);
     if (!r.hasScore) return;
@@ -109,7 +109,7 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
 
   /// تعديل النص وحده لا يثبت أن المستخدم راجع الصورة كاملة؛ يظل الفحص جزئيًا
   /// حتى يقرّ المستخدم صراحةً أنه قارن النص المستخرج بالصورة وراجعه بالكامل.
-  String? _partialReason(String text) {
+  String? _partialReason() {
     final o = _ocr;
     if (o == null || _ocrReviewed) return null;
     if (!o.readsArabic) {
