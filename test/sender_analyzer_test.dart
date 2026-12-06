@@ -25,6 +25,13 @@ void main() {
       expect(result.normalized, '01012345678');
     });
 
+    test('مقدمة مصر الدولية وحدها لا تُصنّف كرقم أرضي', () {
+      for (final malformed in <String>['+20', '0020']) {
+        final result = SenderAnalyzer.analyze(malformed, SenderClaim.none);
+        expect(result.type, SenderType.unknown, reason: malformed);
+      }
+    });
+
     test('اسم المرسل يظل غير موثّق ولا يُعامل كدليل رسمي', () {
       final result = SenderAnalyzer.analyze('BankName', SenderClaim.bank);
       expect(result.type, SenderType.named);

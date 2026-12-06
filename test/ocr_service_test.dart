@@ -56,6 +56,20 @@ void main() {
     expect(o.readsArabic, isTrue);
   });
 
+  test('الثقة غير finite أو خارج 0–100 تُهمل ولا تسبب crash', () async {
+    for (final confidence in <double>[double.nan, double.infinity, -1, 101]) {
+      mockChannel(
+        (call) async => <String, Object?>{
+          'text': 'مرحبا بك في خدمة العملاء',
+          'confidence': confidence,
+        },
+      );
+      final outcome = await OcrService.extract('/tmp/bad-confidence.png');
+      expect(outcome.confidence, isNull);
+      expect(outcome.text, contains('مرحبا'));
+    }
+  });
+
   test('ثقة منخفضة: جودة low حتى لو فيه نص', () async {
     mockChannel(
       (call) async => <String, Object?>{

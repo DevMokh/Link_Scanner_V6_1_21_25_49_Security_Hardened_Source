@@ -378,7 +378,11 @@ class OnlineIntel {
   /// يعيد حالة قيمة API بصيغ bool و"true"/"false" و"y"/"n".
   static bool? _phishTankFlag(Object? value) {
     if (value is bool) return value;
-    if (value is num) return value != 0;
+    if (value is num) {
+      if (value == 1) return true;
+      if (value == 0) return false;
+      return null;
+    }
     if (value is String) {
       switch (value.trim().toLowerCase()) {
         case 'true':
@@ -678,14 +682,29 @@ class OnlineIntel {
           message: 'لا توجد نتائج تحليل بعد.',
         );
       }
-      int n(String k) {
-        final v = stats![k];
-        return v is int ? v : 0;
+      // Missing or malformed provider counters must never become a false CLEAN.
+      final counters = <String, int>{};
+      for (final key in <String>[
+        'malicious',
+        'suspicious',
+        'harmless',
+        'undetected',
+      ]) {
+        final value = stats[key];
+        if (value is! int || value < 0) {
+          return const IntelResult(
+            source: src,
+            status: IntelStatus.error,
+            message:
+                'إحصاءات VirusTotal ناقصة أو غير صالحة؛ لم يتم اعتماد النتيجة كآمنة.',
+          );
+        }
+        counters[key] = value;
       }
 
-      final mal = n('malicious');
-      final sus = n('suspicious');
-      final total = mal + sus + n('harmless') + n('undetected');
+      final mal = counters['malicious']!;
+      final sus = counters['suspicious']!;
+      final total = mal + sus + counters['harmless']! + counters['undetected']!;
       if (mal >= 3) {
         return IntelResult(
           source: src,

@@ -16,7 +16,11 @@ class CampaignCorrelator {
         : current.domain.toLowerCase();
 
     for (final item in HistoryStore.instance.items) {
-      if (item.kind != ScanKind.url || item.score < kBandHigh) continue;
+      if (item.kind != ScanKind.url ||
+          !item.hasFinalScore ||
+          item.score < kBandHigh) {
+        continue;
+      }
       // Keep the correlation window bounded; old history remains visible but is
       // not treated as current campaign evidence.
       if (DateTime.now().difference(item.time).inDays > 45) continue;

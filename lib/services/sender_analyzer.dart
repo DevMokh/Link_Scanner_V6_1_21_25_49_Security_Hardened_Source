@@ -131,9 +131,12 @@ class SenderAnalyzer {
           if (_mobile.hasMatch(local)) {
             type = SenderType.mobile;
             shown = local;
-          } else {
+          } else if (local.length >= 8 && local.length <= 11) {
             type = SenderType.landline;
             shown = local;
+          } else {
+            type = SenderType.unknown;
+            shown = d;
           }
         } else {
           type = SenderType.international;

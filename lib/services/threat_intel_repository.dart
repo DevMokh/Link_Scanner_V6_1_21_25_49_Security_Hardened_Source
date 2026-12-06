@@ -33,6 +33,16 @@ class ThreatIntelRepository {
   static final Map<String, _CachedIntel> _processEntries =
       <String, _CachedIntel>{};
 
+  @visibleForTesting
+  static int get processCacheEntriesForTesting => _processEntries.length;
+
+  static void _trimProcessEntries(DateTime now) {
+    _processEntries.removeWhere((_, value) => !value.expiresAt.isAfter(now));
+    while (_processEntries.length > _maxEntries) {
+      _processEntries.remove(_processEntries.keys.first);
+    }
+  }
+
   // Serialize writes from multiple repository objects. This prevents stale
   // instances from overwriting cache entries persisted by newer instances.
   static Future<void> _writeQueue = Future<void>.value();
@@ -121,7 +131,11 @@ class ThreatIntelRepository {
       );
       _entries.remove(key);
       _entries[key] = cached;
+      // Refresh insertion order and enforce the isolate-wide bound as well
+      // as this repository instance's local LRU bound.
+      _processEntries.remove(key);
       _processEntries[key] = cached;
+      _trimProcessEntries(_clock());
       _trimExpiredAndOldest();
       await _persist();
     }
@@ -253,9 +267,8 @@ class ThreatIntelRepository {
         ..clear()
         ..addAll(merged);
       _trimExpiredAndOldest();
-      _processEntries
-        ..removeWhere((_, value) => !value.expiresAt.isAfter(_clock()))
-        ..addAll(_entries);
+      _processEntries.addAll(_entries);
+      _trimProcessEntries(_clock());
       final encoded = <String, Object>{};
       for (final entry in _entries.entries) {
         encoded[entry.key] = entry.value.toJson();

@@ -1820,20 +1820,9 @@ class UrlAnalyzer {
     return false;
   }
 
-  /// المضيف بصيغة ASCII للعرض: لو فيه حروف دولية بنحوّل كل ليبل لـ xn--.
-  static String _asciiHost(String host) {
-    if (!host.runes.any((r) => r >= 0x80)) return host;
-    final out = <String>[];
-    for (final l in host.split('.')) {
-      if (l.runes.any((r) => r >= 0x80)) {
-        final e = UrlNormalizer.encodePunycode(l);
-        out.add(e == null ? l : 'xn--$e');
-      } else {
-        out.add(l);
-      }
-    }
-    return out.join('.');
-  }
+  /// المضيف بصيغة ASCII للعرض والاتصال: Unicode labels تتحول إلى xn--.
+  static String _asciiHost(String host) =>
+      UrlNormalizer.toAsciiHost(host) ?? host;
 
   /// Detect privacy-sensitive query content without ever copying values into
   /// a finding. These are informational signals, not phishing evidence, so
