@@ -1296,7 +1296,7 @@ class UrlNormalizer {
     if (ok) {
       final f = StringBuffer('${r.scheme}://');
       if (r.userInfo.isNotEmpty) f.write('${r.userInfo}@');
-      f.write(networkHost!);
+      f.write(networkHost);
       if (port != null) f.write(':$port');
       f.write(_encodeSpaces(r.path));
       if (r.hasQuery) f.write('?${_encodeSpaces(r.query)}');
