@@ -31,19 +31,25 @@ class _QrScanScreenState extends State<QrScanScreen>
 
   @override
   void dispose() {
+    _done = true;
     _scanLine.dispose();
     _controller.dispose();
     super.dispose();
   }
 
+  void _finish([String? value]) {
+    if (_done || !mounted) return;
+    _done = true;
+    if (value != null) HapticFeedback.mediumImpact();
+    Navigator.of(context).pop(value);
+  }
+
   void _onDetect(BarcodeCapture capture) {
-    if (_done) return;
+    if (_done || !mounted) return;
     for (final b in capture.barcodes) {
       final v = b.rawValue;
       if (v != null && v.trim().isNotEmpty) {
-        _done = true;
-        HapticFeedback.mediumImpact();
-        Navigator.of(context).pop(v);
+        _finish(v);
         return;
       }
     }
@@ -84,7 +90,7 @@ class _QrScanScreenState extends State<QrScanScreen>
               child: Row(
                 children: [
                   IconButton.filled(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: _finish,
                     style: IconButton.styleFrom(
                       backgroundColor: alpha(Colors.black, 0.62),
                       foregroundColor: Colors.white,
