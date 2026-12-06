@@ -242,6 +242,27 @@ void main() {
       expect(result.message, contains('12345'));
     });
 
+    test('القيم الرقمية خارج 0 و1 لا تؤكد تصيّدًا', () async {
+      for (final flags in <List<int>>[
+        <int>[2, 1],
+        <int>[1, -1],
+      ]) {
+        mockHttp(
+          (m, u, h, b) => jsonRes(200, <String, Object>{
+            'results': <String, Object>{
+              'in_database': true,
+              'verified': flags[0],
+              'valid': flags[1],
+            },
+          }),
+        );
+        final result = await OnlineIntel.phishTank(sampleUrl);
+        expect(result.status, IntelStatus.info);
+        expect(result.findings.single.confirmed, isFalse);
+        OnlineIntel.resetPhishTankRateLimitForTesting();
+      }
+    });
+
     test('وجود بلاغ غير مؤكد لا يتحول إلى تهديد مؤكد', () async {
       mockHttp(
         (m, u, h, b) => jsonRes(200, <String, Object>{
@@ -421,6 +442,43 @@ void main() {
       expect(r.status, IntelStatus.clean);
       expect(r.findings.single.points, 0);
       expect(r.findings.single.detail, contains('لا يضمن'));
+    });
+
+    test('إحصاءات VirusTotal الناقصة أو غير الصالحة لا تتحول إلى clean', () async {
+      final malformedStats = <Map<String, Object>>[
+        <String, Object>{
+          'malicious': 0,
+          'suspicious': 0,
+          'harmless': 60,
+        },
+        <String, Object>{
+          'malicious': '0',
+          'suspicious': 0,
+          'harmless': 60,
+          'undetected': 10,
+        },
+        <String, Object>{
+          'malicious': -1,
+          'suspicious': 0,
+          'harmless': 60,
+          'undetected': 10,
+        },
+      ];
+      for (final stats in malformedStats) {
+        mockHttp(
+          (m, u, h, b) => jsonRes(200, <String, Object>{
+            'data': <String, Object>{
+              'attributes': <String, Object>{
+                'last_analysis_stats': stats,
+              },
+            },
+          }),
+        );
+        final result =
+            await OnlineIntel.virusTotal('https://a.example.com/', _key);
+        expect(result.status, IntelStatus.error);
+        expect(result.findings, isEmpty);
+      }
     });
 
     test('404 (لم يُفحص) = info مش clean، وبدون نتايج تحليل = info', () async {
