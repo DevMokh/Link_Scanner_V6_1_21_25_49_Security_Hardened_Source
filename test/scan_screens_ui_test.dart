@@ -2,6 +2,7 @@ import 'package:cobra_shield/core/models.dart';
 import 'package:cobra_shield/core/theme.dart';
 import 'package:cobra_shield/screens/history_screen.dart';
 import 'package:cobra_shield/screens/message_scan_screen.dart';
+import 'package:cobra_shield/screens/url_scan_screen.dart';
 import 'package:cobra_shield/services/history_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,30 @@ void main() {
     );
     expect(find.text('افحص من صورة أو لقطة شاشة'), findsOneWidget);
   });
+
+  testWidgets('editing a scanned URL clears its previous report', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_app(const UrlScanScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final input = find.byType(TextField).first;
+    await tester.enterText(input, 'https://example.com/login');
+    await tester.tap(find.text('ابدأ تحليل الرابط'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('النتيجة الأساسية (على جهازك)'), findsOneWidget);
+
+    await tester.enterText(input, 'https://another.example.net/login');
+    await tester.pump();
+
+    expect(find.text('النتيجة الأساسية (على جهازك)'), findsNothing);
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('needs-review filter contains partial and failed scans only', (
     tester,
