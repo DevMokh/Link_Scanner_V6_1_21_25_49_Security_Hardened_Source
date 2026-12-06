@@ -188,16 +188,19 @@ void main() {
       expect(notModified.chain.length, 1);
     });
 
-    test('سيرفر بيرفض HEAD: لا نجرب GET لتجنب استهلاك رابط لمرة واحدة', () async {
-      handler = (req) async {
-        req.response.statusCode = req.method == 'HEAD' ? 405 : 200;
-        await req.response.close();
-      };
-      final r = await LinkExpander.expand('http://127.0.0.1:$port/x');
-      expect(r.failure, ExpandFailure.headRejected);
-      expect(r.error, contains('لم نجرّب GET'));
-      expect(r.statusCode, 405);
-      expect(hits, <String>['HEAD /x']);
-    });
+    test(
+      'سيرفر بيرفض HEAD: لا نجرب GET لتجنب استهلاك رابط لمرة واحدة',
+      () async {
+        handler = (req) async {
+          req.response.statusCode = req.method == 'HEAD' ? 405 : 200;
+          await req.response.close();
+        };
+        final r = await LinkExpander.expand('http://127.0.0.1:$port/x');
+        expect(r.failure, ExpandFailure.headRejected);
+        expect(r.error, contains('لم نجرّب GET'));
+        expect(r.statusCode, 405);
+        expect(hits, <String>['HEAD /x']);
+      },
+    );
   });
 }
