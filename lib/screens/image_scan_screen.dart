@@ -380,6 +380,14 @@ class _ImageScanScreenState extends State<ImageScanScreen> {
                             const SectionTitle('راجع النص المستخرج'),
                             TextField(
                               controller: _ctrl,
+                              onChanged: (_) {
+                                if (_result != null || _ocrReviewed) {
+                                  setState(() {
+                                    _result = null;
+                                    _ocrReviewed = false;
+                                  });
+                                }
+                              },
                               minLines: 5,
                               maxLines: 9,
                               textDirection: TextDirection.rtl,
