@@ -94,6 +94,9 @@ class _SenderToolState extends State<SenderTool> {
               ),
               TextField(
                 controller: _ctrl,
+                onChanged: (_) {
+                  if (_res != null) setState(() => _res = null);
+                },
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.left,
                 keyboardType: TextInputType.text,
@@ -122,7 +125,13 @@ class _SenderToolState extends State<SenderTool> {
                     ChoiceChip(
                       label: Text(c.label),
                       selected: _claim == c,
-                      onSelected: (_) => setState(() => _claim = c),
+                      onSelected: (_) {
+                        if (_claim == c) return;
+                        setState(() {
+                          _claim = c;
+                          _res = null;
+                        });
+                      },
                       selectedColor: alpha(C.accent, 0.22),
                       backgroundColor: C.surface2,
                       side: const BorderSide(color: C.line),
