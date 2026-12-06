@@ -78,8 +78,9 @@ void main() {
     expect(hits, 1);
   });
 
-  test('تحويلة لـ http:// مرفوضة', () async {
-    handler = (req) => redirect(req, 'http://example.com/x');
+  test('HTTPS downgrade على نفس المضيف والمنفذ مرفوض', () async {
+    handler = (req) =>
+        redirect(req, 'http://localhost:${server.port}/x');
     await expectLater(httpRequest('GET', url()), throwsA(isA<HttpException>()));
     expect(hits, 1);
   });
