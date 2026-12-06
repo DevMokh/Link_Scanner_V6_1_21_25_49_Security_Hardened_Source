@@ -85,6 +85,7 @@ void main() {
         expect(expanded.redirected, isTrue);
         expect(expanded.finalUrl, destination);
         expect(expanded.failure, ExpandFailure.dns);
+        expect(expanded.error, contains('paypal.com.account-verify.xyz'));
 
         final finalLocal = AdvancedScanner.analyzeRedirectedDestination(
           expanded,
