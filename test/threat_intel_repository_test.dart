@@ -41,6 +41,25 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  test('isolate-wide process cache never exceeds 256 entries', () async {
+    final repository = ThreatIntelRepository.forTest(
+      clock: () => DateTime.utc(2026, 12, 1, 12),
+    );
+
+    for (var i = 0; i < 300; i++) {
+      await repository.lookup(
+        sourceId: 'google_web_risk',
+        target: 'https://cache-$i.example.test/',
+        fetch: () async => _clean(),
+      );
+    }
+
+    expect(
+      ThreatIntelRepository.processCacheEntriesForTesting,
+      lessThanOrEqualTo(256),
+    );
+  });
+
   test(
     'caches completed clean lookups and does not persist the raw URL',
     () async {
