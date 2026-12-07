@@ -5,7 +5,7 @@ playwright==1.65.2
 pydantic==2.14.4
 
 # Explicitly pin vulnerable transitive dependencies to OSV-fixed releases.
-anyio==4.14.2
+anyio==4.16.0
 certifi==2026.10.18
 h11==0.16.0
 idna==3.15
