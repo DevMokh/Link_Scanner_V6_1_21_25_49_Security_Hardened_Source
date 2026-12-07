@@ -6,6 +6,6 @@ pydantic==2.14.4
 
 # Explicitly pin vulnerable transitive dependencies to OSV-fixed releases.
 anyio==4.14.2
-certifi==2026.10.18
+certifi==2026.11.20
 h11==0.16.0
 idna==3.15
