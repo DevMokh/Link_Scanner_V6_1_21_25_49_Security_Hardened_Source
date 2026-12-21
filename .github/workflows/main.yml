@@ -294,7 +294,7 @@ jobs:
     needs: verify
     # format is intentionally skipped on push; do not let that skip propagate.
     if: ${{ always() && needs.verify.result == 'success' }}
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0
     with:
       download-artifact: pubspec-lock
       scan-args: |-
